@@ -40,6 +40,7 @@
         { key: 'tags_font_size', fallback: '13', kind: 'int', cssVar: '--tags-font-size' },
         { key: 'attachments_font_size', fallback: '13', kind: 'int', cssVar: '--attachments-font-size' },
         { key: 'backlinks_font_size', fallback: '14', kind: 'int', cssVar: '--backlinks-font-size' },
+        { key: 'outline_font_size', fallback: '14', kind: 'int', cssVar: '--outline-font-size' },
         { key: 'settings_font_size', fallback: null, kind: 'int' },
         { key: 'index_icon_scale', fallback: '1.0', kind: 'scale' },
         { key: 'icon_rail_scale', fallback: '1.0', kind: 'scale' },

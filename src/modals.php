@@ -453,6 +453,11 @@ $modalsPasswordDisabledHelp = $modalsPasswordDisabledReason === 'sso_only'
                     <input type="number" id="backlinksFontSizeInput" min="10" max="32" step="1" value="14">
                 </div>
                 <div class="font-size-row">
+                    <label for="outlineFontSizeInput"><?php echo t_h('modals.font_size.outline_label', [], 'Outline (px):'); ?></label>
+                    <span class="font-size-help" tabindex="0" role="img" aria-label="<?php echo t_h('modals.font_size.help.outline'); ?>" data-tooltip="<?php echo t_h('modals.font_size.help.outline'); ?>"><i class="lucide lucide-help-circle"></i></span>
+                    <input type="number" id="outlineFontSizeInput" min="10" max="32" step="1" value="14">
+                </div>
+                <div class="font-size-row">
                     <label for="settingsFontSizeInput"><?php echo t_h('modals.font_size.settings_label', [], 'Settings page (px):'); ?></label>
                     <span class="font-size-help" tabindex="0" role="img" aria-label="<?php echo t_h('modals.font_size.help.settings'); ?>" data-tooltip="<?php echo t_h('modals.font_size.help.settings'); ?>"><i class="lucide lucide-help-circle"></i></span>
                     <input type="number" id="settingsFontSizeInput" min="10" max="32" step="1" value="15">

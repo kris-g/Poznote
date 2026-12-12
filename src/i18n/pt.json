@@ -492,7 +492,7 @@
       "markdown_font": "Escolha a fonte usada no editor markdown.",
       "markdown_default_view_mode": "Escolha se as notas abrem em pré-visualização, edição, pré-visualização em tempo real, texto formatado ou vista dividida.",
       "markdown_new_note_view_mode": "Escolha se uma nota nova abre em vista dividida, em edição, em pré-visualização em tempo real ou em texto formatado. Com a pré-visualização em tempo real ou o texto formatado, as outras notas passam também para essa vista. No celular, uma nota nova nunca abre em vista dividida.",
-      "font_size": "Ajuste o tamanho da fonte das notas, da barra lateral, dos blocos de código, das linhas de caminho da pasta, etiquetas, anexos e backlinks, e da página de configurações.",
+      "font_size": "Ajuste o tamanho da fonte das notas, da barra lateral, dos blocos de código, das linhas de caminho da pasta, etiquetas, anexos e backlinks, do sumário e da página de configurações.",
       "index_icon_scale": "Ajuste o tamanho dos ícones na lista de notas.",
       "icon_rail_scale": "Ajuste o tamanho dos ícones da barra de ícones.",
       "timezone": "Defina o fuso horário usado para exibir datas e horas.",
@@ -753,6 +753,7 @@
       "font_size_tags": "Etiquetas",
       "font_size_attachments": "Anexos",
       "font_size_backlinks": "Backlinks",
+      "font_size_outline": "Sumário",
       "font_size_settings": "Página de configurações"
     },
     "storage_summary": {
@@ -1025,6 +1026,7 @@
       "tags_font_size": "{{size}}px",
       "attachments_font_size": "{{size}}px",
       "backlinks_font_size": "{{size}}px",
+      "outline_font_size": "{{size}}px",
       "settings_font_size": "{{size}}px",
       "format_toolbar_mode_toolbar": "Na barra de ferramentas da nota",
       "format_toolbar_mode_floating": "Flutuante acima da seleção"
@@ -1704,6 +1706,7 @@
       "tags_label": "Etiquetas (px):",
       "attachments_label": "Anexos (px):",
       "backlinks_label": "Backlinks (px):",
+      "outline_label": "Sumário (px):",
       "settings_label": "Página de configurações (px):",
       "reset": "Repor",
       "help": {
@@ -1715,6 +1718,7 @@
         "tags": "As etiquetas acima do título da nota, e o campo para adicionar uma.",
         "attachments": "As ligações para os anexos da nota, acima ou abaixo da nota. As miniaturas de pré-visualização mantêm o seu próprio tamanho.",
         "backlinks": "A linha das notas que ligam para esta, e os excertos que ela expande.",
+        "outline": "A lista dos títulos da nota no painel do sumário.",
         "settings": "O texto desta página de configurações."
       }
     },

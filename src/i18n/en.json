@@ -135,7 +135,7 @@
       "markdown_font": "Choose the font used in the markdown editor.",
       "markdown_default_view_mode": "Choose whether notes open in preview, edit, live preview, rich text or split mode.",
       "markdown_new_note_view_mode": "Choose whether a new note opens in split, edit, live preview or rich text mode. With live preview or rich text, the other notes switch to that view too. On a phone a new note never opens in split mode.",
-      "font_size": "Adjust the font size of notes, sidebar, code blocks, the folder path, tags, attachments and backlinks rows, and the settings page.",
+      "font_size": "Adjust the font size of notes, sidebar, code blocks, the folder path, tags, attachments and backlinks rows, the outline and the settings page.",
       "index_icon_scale": "Adjust the size of the icons in the note list.",
       "icon_rail_scale": "Adjust the size of the icons in the icon sidebar.",
       "timezone": "Set the timezone used to display dates and times.",
@@ -391,6 +391,7 @@
       "font_size_tags": "Tags",
       "font_size_attachments": "Attachments",
       "font_size_backlinks": "Backlinks",
+      "font_size_outline": "Outline",
       "font_size_settings": "Settings page"
     },
     "storage_summary": {
@@ -625,6 +626,7 @@
       "tags_font_size": "{{size}}px",
       "attachments_font_size": "{{size}}px",
       "backlinks_font_size": "{{size}}px",
+      "outline_font_size": "{{size}}px",
       "settings_font_size": "{{size}}px",
       "icon_sidebar_order_configure": "Configure",
       "slash_menu_alt_slash": "Alt + /",
@@ -1151,6 +1153,7 @@
       "tags_label": "Tags (px):",
       "attachments_label": "Attachments (px):",
       "backlinks_label": "Backlinks (px):",
+      "outline_label": "Outline (px):",
       "settings_label": "Settings page (px):",
       "default_value": "{{size}} px is the Default value",
       "preview": "Preview",
@@ -1164,6 +1167,7 @@
         "tags": "The tags above the note title, and the field to add one.",
         "attachments": "The links to the note's attachments, above or below the note. Preview tiles keep their own size.",
         "backlinks": "The row listing the notes that link to this one, and the passages it unfolds.",
+        "outline": "The list of the note's headings in the outline panel.",
         "settings": "The text of this Settings page."
       }
     },

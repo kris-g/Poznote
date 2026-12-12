@@ -1220,10 +1220,10 @@ $localRestoreCardVisible = !empty(LocalBackupService::restorePageBackups());
                 </div>
             </div>
 
-            <!-- Font Size: nine sizes, so a dialog; each badge names what its
+            <!-- Font Size: ten sizes, so a dialog; each badge names what its
                  value sizes when hovered (data-tooltip, css/home/cards.css) -->
             <div class="home-card settings-card-stacks" id="font-size-card">
-                <span class="setting-help" data-tooltip="<?php echo t_h('settings.card_help.font_size', [], 'Adjust the font size of notes, sidebar, menus, code blocks, the folder path, tags, attachments and backlinks rows, and the settings page.'); ?>"><i class="lucide lucide-help-circle"></i></span>
+                <span class="setting-help" data-tooltip="<?php echo t_h('settings.card_help.font_size', [], 'Adjust the font size of notes, sidebar, menus, code blocks, the folder path, tags, attachments and backlinks rows, the outline and the settings page.'); ?>"><i class="lucide lucide-help-circle"></i></span>
                 <div class="home-card-icon">
                     <i class="lucide lucide-type-height"></i>
                 </div>
@@ -1238,6 +1238,7 @@ $localRestoreCardVisible = !empty(LocalBackupService::restorePageBackups());
                         <span id="tags-font-size-badge" class="setting-status" data-tooltip="<?php echo t_h('settings.value_help.font_size_tags', [], 'Tags'); ?>"><?php echo t_h('common.loading'); ?></span>
                         <span id="attachments-font-size-badge" class="setting-status" data-tooltip="<?php echo t_h('settings.value_help.font_size_attachments', [], 'Attachments'); ?>"><?php echo t_h('common.loading'); ?></span>
                         <span id="backlinks-font-size-badge" class="setting-status" data-tooltip="<?php echo t_h('settings.value_help.font_size_backlinks', [], 'Backlinks'); ?>"><?php echo t_h('common.loading'); ?></span>
+                        <span id="outline-font-size-badge" class="setting-status" data-tooltip="<?php echo t_h('settings.value_help.font_size_outline', [], 'Outline'); ?>"><?php echo t_h('common.loading'); ?></span>
                         <span id="settings-font-size-badge" class="setting-status" data-tooltip="<?php echo t_h('settings.value_help.font_size_settings', [], 'Settings page'); ?>"><?php echo t_h('common.loading'); ?></span>
                     </div>
                 </div>

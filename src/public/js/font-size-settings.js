@@ -44,7 +44,8 @@ const PX_FONT_SIZES = [
     { key: 'folder_path_font_size', inputId: 'folderPathFontSizeInput', cssVar: '--folder-path-font-size', fallback: '13' },
     { key: 'tags_font_size', inputId: 'tagsFontSizeInput', cssVar: '--tags-font-size', fallback: '13' },
     { key: 'attachments_font_size', inputId: 'attachmentsFontSizeInput', cssVar: '--attachments-font-size', fallback: '13' },
-    { key: 'backlinks_font_size', inputId: 'backlinksFontSizeInput', cssVar: '--backlinks-font-size', fallback: '14' }
+    { key: 'backlinks_font_size', inputId: 'backlinksFontSizeInput', cssVar: '--backlinks-font-size', fallback: '14' },
+    { key: 'outline_font_size', inputId: 'outlineFontSizeInput', cssVar: '--outline-font-size', fallback: '14' }
 ];
 
 const SETTINGS_FONT_SIZE_INPUT_ID = 'settingsFontSizeInput';
