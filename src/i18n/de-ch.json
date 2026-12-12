@@ -29,7 +29,7 @@
   },
   "settings": {
     "card_help": {
-      "font_size": "Passen Sie die Schriftgrösse von Notizen, Seitenleiste, Codeblöcken, den Zeilen für Ordnerpfad, Tags, Anhänge und Backlinks sowie der Einstellungsseite an.",
+      "font_size": "Passen Sie die Schriftgrösse von Notizen, Seitenleiste, Codeblöcken, den Zeilen für Ordnerpfad, Tags, Anhänge und Backlinks, der Gliederung sowie der Einstellungsseite an.",
       "index_icon_scale": "Passen Sie die Grösse der Symbole in der Notizenliste an.",
       "icon_rail_scale": "Passen Sie die Grösse der Symbole in der Icon-Seitenleiste an.",
       "default_image_border": "Zeigen Sie Bilder in Notizen standardmässig mit Rahmen und ohne Innenabstand an.",

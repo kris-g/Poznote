@@ -135,7 +135,7 @@
       "markdown_font": "Trieu el tipus de lletra de l'editor Markdown.",
       "markdown_default_view_mode": "Trieu si les notes s'obren en mode de previsualització, d'edició, de previsualització en directe, de text enriquit o dividit.",
       "markdown_new_note_view_mode": "Trieu si una nota nova s'obre en mode dividit, d'edició, de previsualització en directe o de text enriquit. Amb la previsualització en directe o el text enriquit, les altres notes també passen a aquesta vista. En un telèfon, una nota nova no s'obre mai en mode dividit.",
-      "font_size": "Ajusteu la mida de la lletra de les notes, la barra lateral, els blocs de codi, les línies de ruta de la carpeta, etiquetes, fitxers adjunts i enllaços entrants i la pàgina de paràmetres.",
+      "font_size": "Ajusteu la mida de la lletra de les notes, la barra lateral, els blocs de codi, les línies de ruta de la carpeta, etiquetes, fitxers adjunts i enllaços entrants, l'esquema i la pàgina de paràmetres.",
       "index_icon_scale": "Ajusteu la mida de les icones de la llista de notes.",
       "icon_rail_scale": "Ajusteu la mida de les icones de la barra lateral d'icones.",
       "timezone": "Definiu el fus horari que es fa servir per mostrar les dates i les hores.",
@@ -391,6 +391,7 @@
       "font_size_tags": "Etiquetes",
       "font_size_attachments": "Fitxers adjunts",
       "font_size_backlinks": "Enllaços entrants",
+      "font_size_outline": "Esquema",
       "font_size_settings": "Pàgina de paràmetres"
     },
     "storage_summary": {
@@ -625,6 +626,7 @@
       "tags_font_size": "{{size}}px",
       "attachments_font_size": "{{size}}px",
       "backlinks_font_size": "{{size}}px",
+      "outline_font_size": "{{size}}px",
       "settings_font_size": "{{size}} px",
       "icon_sidebar_order_configure": "Configura",
       "slash_menu_alt_slash": "Alt + /",
@@ -1151,6 +1153,7 @@
       "tags_label": "Etiquetes (px):",
       "attachments_label": "Fitxers adjunts (px):",
       "backlinks_label": "Enllaços entrants (px):",
+      "outline_label": "Esquema (px):",
       "settings_label": "Pàgina de paràmetres (px):",
       "default_value": "{{size}} px és el valor per defecte",
       "preview": "Previsualització",
@@ -1164,6 +1167,7 @@
         "tags": "Les etiquetes sobre el títol de la nota, i el camp per afegir-ne una.",
         "attachments": "Els enllaços als fitxers adjunts de la nota, a sobre o a sota de la nota. Les miniatures de previsualització mantenen la seva mida.",
         "backlinks": "La fila de les notes que enllacen amb aquesta, i els fragments que desplega.",
+        "outline": "La llista dels títols de la nota al plafó de l'esquema.",
         "settings": "El text d'aquesta pàgina de paràmetres."
       }
     },

@@ -492,7 +492,7 @@
       "markdown_font": "Wählen Sie die Schriftart für den Markdown-Editor.",
       "markdown_default_view_mode": "Festlegen, ob Notizen in der Vorschau, im Bearbeitungsmodus, in der Live-Vorschau, als Rich Text oder geteilt geöffnet werden.",
       "markdown_new_note_view_mode": "Festlegen, ob eine neue Notiz geteilt, im Bearbeitungsmodus, in der Live-Vorschau oder als Rich Text geöffnet wird. Bei Live-Vorschau oder Rich Text wechseln auch die anderen Notizen in diese Ansicht. Auf dem Smartphone öffnet sich eine neue Notiz nie geteilt.",
-      "font_size": "Passen Sie die Schriftgröße von Notizen, Seitenleiste, Codeblöcken, den Zeilen für Ordnerpfad, Tags, Anhänge und Backlinks sowie der Einstellungsseite an.",
+      "font_size": "Passen Sie die Schriftgröße von Notizen, Seitenleiste, Codeblöcken, den Zeilen für Ordnerpfad, Tags, Anhänge und Backlinks, der Gliederung sowie der Einstellungsseite an.",
       "index_icon_scale": "Passen Sie die Größe der Symbole in der Notizenliste an.",
       "icon_rail_scale": "Passen Sie die Größe der Symbole in der Icon-Seitenleiste an.",
       "timezone": "Legen Sie die Zeitzone für die Anzeige von Datum und Uhrzeit fest.",
@@ -753,6 +753,7 @@
       "font_size_tags": "Tags",
       "font_size_attachments": "Anhänge",
       "font_size_backlinks": "Backlinks",
+      "font_size_outline": "Gliederung",
       "font_size_settings": "Einstellungsseite"
     },
     "storage_summary": {
@@ -1025,6 +1026,7 @@
       "tags_font_size": "{{size}}px",
       "attachments_font_size": "{{size}}px",
       "backlinks_font_size": "{{size}}px",
+      "outline_font_size": "{{size}}px",
       "settings_font_size": "{{size}}px",
       "format_toolbar_mode_toolbar": "In der Notiz-Symbolleiste",
       "format_toolbar_mode_floating": "Schwebend über der Auswahl"
@@ -1704,6 +1706,7 @@
       "tags_label": "Tags (px):",
       "attachments_label": "Anhänge (px):",
       "backlinks_label": "Backlinks (px):",
+      "outline_label": "Gliederung (px):",
       "settings_label": "Einstellungsseite (px):",
       "reset": "Zurücksetzen",
       "help": {
@@ -1715,6 +1718,7 @@
         "tags": "Die Tags über dem Notiztitel und das Feld zum Hinzufügen.",
         "attachments": "Die Links zu den Anhängen der Notiz, über oder unter der Notiz. Vorschaukacheln behalten ihre eigene Größe.",
         "backlinks": "Die Zeile mit den Notizen, die auf diese verlinken, und die Textstellen, die sie aufklappt.",
+        "outline": "Die Liste der Überschriften der Notiz im Gliederungsbereich.",
         "settings": "Der Text dieser Einstellungsseite."
       }
     },

@@ -491,7 +491,7 @@
       "markdown_font": "选择 Markdown 编辑器使用的字体。",
       "markdown_default_view_mode": "选择笔记以预览、编辑、实时预览、富文本还是分栏模式打开。",
       "markdown_new_note_view_mode": "选择新建的笔记以分栏、编辑、实时预览还是富文本模式打开。选择实时预览或富文本后，其他笔记也会切换到该视图。在手机上新笔记不会以分栏模式打开。",
-      "font_size": "调整笔记、侧边栏、代码块、文件夹路径/标签/附件/反向链接行以及设置页面的字体大小。",
+      "font_size": "调整笔记、侧边栏、代码块、文件夹路径/标签/附件/反向链接行、大纲以及设置页面的字体大小。",
       "index_icon_scale": "调整笔记列表中图标的大小。",
       "icon_rail_scale": "调整图标侧边栏中图标的大小。",
       "timezone": "设置用于显示日期和时间的时区。",
@@ -752,6 +752,7 @@
       "font_size_tags": "标签",
       "font_size_attachments": "附件",
       "font_size_backlinks": "反向链接",
+      "font_size_outline": "大纲",
       "font_size_settings": "设置页面"
     },
     "storage_summary": {
@@ -1024,6 +1025,7 @@
       "tags_font_size": "{{size}}px",
       "attachments_font_size": "{{size}}px",
       "backlinks_font_size": "{{size}}px",
+      "outline_font_size": "{{size}}px",
       "settings_font_size": "{{size}}px",
       "format_toolbar_mode_toolbar": "在笔记工具栏中",
       "format_toolbar_mode_floating": "浮动在所选内容上方"
@@ -1702,6 +1704,7 @@
       "tags_label": "标签（px）：",
       "attachments_label": "附件（px）：",
       "backlinks_label": "反向链接 (px)：",
+      "outline_label": "大纲 (px)：",
       "settings_label": "设置页面（px）：",
       "reset": "恢复默认",
       "help": {
@@ -1713,6 +1716,7 @@
         "tags": "笔记标题上方的标签，以及添加标签的输入框。",
         "attachments": "笔记上方或下方的附件链接。预览图块保持各自的大小。",
         "backlinks": "列出链接到此笔记的笔记的那一行，以及它展开的摘录。",
+        "outline": "大纲面板中列出的笔记标题。",
         "settings": "此设置页面的文字。"
       }
     },

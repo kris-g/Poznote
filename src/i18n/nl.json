@@ -135,7 +135,7 @@
       "markdown_font": "Kies het lettertype van de Markdown-editor.",
       "markdown_default_view_mode": "Kies of notities openen in voorbeeld-, bewerk-, livevoorbeeld-, rich-text- of gesplitste modus.",
       "markdown_new_note_view_mode": "Kies of een nieuwe notitie opent in gesplitste weergave, bewerkmodus, livevoorbeeld of rich text. Met livevoorbeeld of rich text schakelen de andere notities ook naar die weergave. Op een telefoon opent een nieuwe notitie nooit in gesplitste weergave.",
-      "font_size": "De lettergrootte van notities, zijbalk, codeblokken, de regels voor mappad, tags, bijlagen en backlinks en de instellingenpagina aanpassen.",
+      "font_size": "De lettergrootte van notities, zijbalk, codeblokken, de regels voor mappad, tags, bijlagen en backlinks, het overzicht en de instellingenpagina aanpassen.",
       "index_icon_scale": "De grootte van de pictogrammen in de notitielijst aanpassen.",
       "icon_rail_scale": "De grootte van de pictogrammen in de pictogrammenbalk aanpassen.",
       "timezone": "De tijdzone instellen waarin datums en tijden worden getoond.",
@@ -391,6 +391,7 @@
       "font_size_tags": "Tags",
       "font_size_attachments": "Bijlagen",
       "font_size_backlinks": "Backlinks",
+      "font_size_outline": "Overzicht",
       "font_size_settings": "Instellingenpagina"
     },
     "storage_summary": {
@@ -625,6 +626,7 @@
       "tags_font_size": "{{size}}px",
       "attachments_font_size": "{{size}}px",
       "backlinks_font_size": "{{size}}px",
+      "outline_font_size": "{{size}}px",
       "settings_font_size": "{{size}}px",
       "icon_sidebar_order_configure": "Configureren",
       "slash_menu_alt_slash": "Alt + /",
@@ -1151,6 +1153,7 @@
       "tags_label": "Tags (px):",
       "attachments_label": "Bijlagen (px):",
       "backlinks_label": "Backlinks (px):",
+      "outline_label": "Overzicht (px):",
       "settings_label": "Instellingenpagina (px):",
       "default_value": "{{size}} px is de standaardwaarde",
       "preview": "Voorbeeld",
@@ -1164,6 +1167,7 @@
         "tags": "De tags boven de titel van de notitie, en het veld om er een toe te voegen.",
         "attachments": "De links naar de bijlagen van de notitie, boven of onder de notitie. Voorbeeldtegels houden hun eigen grootte.",
         "backlinks": "De regel met de notities die naar deze linken, en de fragmenten die hij uitklapt.",
+        "outline": "De lijst met de koppen van de notitie in het overzichtspaneel.",
         "settings": "De tekst van deze instellingenpagina."
       }
     },

@@ -943,6 +943,7 @@
             { id: 'tags-font-size-badge', key: 'tags_font_size', default: '13', i18nKey: 'display.badges.tags_font_size', fallback: '' },
             { id: 'attachments-font-size-badge', key: 'attachments_font_size', default: '13', i18nKey: 'display.badges.attachments_font_size', fallback: '' },
             { id: 'backlinks-font-size-badge', key: 'backlinks_font_size', default: '14', i18nKey: 'display.badges.backlinks_font_size', fallback: '' },
+            { id: 'outline-font-size-badge', key: 'outline_font_size', default: '14', i18nKey: 'display.badges.outline_font_size', fallback: '' },
             { id: 'settings-font-size-badge', key: 'settings_font_size', default: settingsFontSizeFallback(), i18nKey: 'display.badges.settings_font_size', fallback: '' }
         ];
 

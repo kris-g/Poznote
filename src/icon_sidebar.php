@@ -538,6 +538,7 @@ $iconSidebarDisplayProfileStrings['labels'] = [
     'tags_font_size' => t('settings.value_help.font_size_tags', [], 'Tags'),
     'attachments_font_size' => t('settings.value_help.font_size_attachments', [], 'Attachments'),
     'backlinks_font_size' => t('settings.value_help.font_size_backlinks', [], 'Backlinks'),
+    'outline_font_size' => t('settings.value_help.font_size_outline', [], 'Outline'),
     'settings_font_size' => t('settings.value_help.font_size_settings', [], 'Settings page'),
     'index_icon_scale' => t('display.cards.index_icon_scale', [], 'Index icon scaling'),
     'icon_rail_scale' => t('display.cards.icon_rail_scale', [], 'Icon sidebar icon scaling'),

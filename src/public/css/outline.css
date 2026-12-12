@@ -102,7 +102,10 @@
     color: var(--pz-text-secondary);
     text-decoration: none;
     border-radius: var(--pz-radius-sm);
-    font-size: 0.875rem;
+    /* --outline-font-size: the Outline field of the Font size dialog
+       (js/font-size-settings.js), 14px by default. The heading levels keep
+       their proportions to it, which were 0.9 / 0.875 / 0.85 / 0.825rem. */
+    font-size: var(--outline-font-size, 14px);
     line-height: 1.4;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -127,7 +130,7 @@
 .outline-nav-link[data-level="1"] {
     font-weight: var(--pz-weight-semibold);
     padding-left: 12px;
-    font-size: 0.9rem;
+    font-size: calc(var(--outline-font-size, 14px) * 0.9 / 0.875);
 }
 
 .outline-nav-link[data-level="2"] {
@@ -136,22 +139,22 @@
 
 .outline-nav-link[data-level="3"] {
     padding-left: 36px;
-    font-size: 0.85rem;
+    font-size: calc(var(--outline-font-size, 14px) * 0.85 / 0.875);
 }
 
 .outline-nav-link[data-level="4"] {
     padding-left: 48px;
-    font-size: 0.85rem;
+    font-size: calc(var(--outline-font-size, 14px) * 0.85 / 0.875);
 }
 
 .outline-nav-link[data-level="5"] {
     padding-left: 60px;
-    font-size: 0.825rem;
+    font-size: calc(var(--outline-font-size, 14px) * 0.825 / 0.875);
 }
 
 .outline-nav-link[data-level="6"] {
     padding-left: 72px;
-    font-size: 0.825rem;
+    font-size: calc(var(--outline-font-size, 14px) * 0.825 / 0.875);
 }
 
 /* Empty state */
@@ -159,7 +162,7 @@
     padding: 32px 12px;
     text-align: center;
     color: var(--pz-text-subtle);
-    font-size: 0.875rem;
+    font-size: var(--outline-font-size, 14px);
 }
 
 .outline-empty-icon {

@@ -447,6 +447,7 @@ if ($center_note_content_enabled && $width_value !== '1' && $width_value !== 'tr
             root.setProperty('--tags-font-size', (store.getItem('tags_font_size') || '13') + 'px');
             root.setProperty('--attachments-font-size', (store.getItem('attachments_font_size') || '13') + 'px');
             root.setProperty('--backlinks-font-size', (store.getItem('backlinks_font_size') || '14') + 'px');
+            root.setProperty('--outline-font-size', (store.getItem('outline_font_size') || '14') + 'px');
         } catch (e) {
             // js/font-size-settings.js applies them once loaded
         }
