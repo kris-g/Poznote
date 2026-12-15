@@ -477,6 +477,24 @@ function getDiaryRoots(PDO $con, string $workspace): array {
 }
 
 /**
+ * The 'YYYY-MM-DD' day a note is the diary entry of, or null when it is not
+ * one: its title must be a diary date and its folder inside a diary subtree
+ * of its workspace. The title is tried first, so an ordinary note costs no
+ * query. Read by note_display.php for "Relative link to diary entry"
+ * (discussion #1882), which words the link from this day.
+ */
+function diaryEntryDateOfNote(PDO $con, string $heading, string $workspace, $folderId): ?string {
+    if ($folderId === null || $folderId === '' || (int)$folderId <= 0 || $workspace === '') {
+        return null;
+    }
+    $date = parseDiaryEntryTitle($heading);
+    if ($date === null) {
+        return null;
+    }
+    return findDiaryRootForFolder($con, $workspace, (int)$folderId) !== null ? $date : null;
+}
+
+/**
  * The diary a folder belongs to: the flagged root reached by walking up the
  * parent chain, or null when the folder is outside every diary subtree.
  * @return array{id: int, name: string}|null

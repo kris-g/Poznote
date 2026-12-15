@@ -367,17 +367,17 @@
     "applied_size_to_all": "Titelgrösse auf alle Notizen angewendet"
   },
   "speed_dial": {
-    "empty": "Deine Schnellwahl ist leer.\n\nUm eine Kachel hinzuzufügen, verwenden Sie «Zur Schnellwahl hinzufügen» im Menü einer Notiz oder eines Ordners, oder geben Sie einer Notiz den Tag «{{tag}}».\n\nEin Klick auf die Kachel öffnet den ersten Link der Notiz oder die Notiz selbst, wenn sie keinen Link enthält.\nIhr Symbol ist das erste Bild der Notiz, sonst das Symbol der Website, sonst der erste Buchstabe des Titels.\n\nEine Notiz mit mehreren Links wird zu einer Kachelgruppe unter ihrem Titel, und eine horizontale Linie (----) beginnt eine neue Reihe.\nEin Klick auf den Titel einer Gruppe öffnet die Notiz, ein Rechtsklick ändert seine Farbe.",
     "tile_size": "Kachelgrösse",
     "help": {
-      "add": "Wähle «Zur Schnellwahl hinzufügen» im Menü einer Notiz oder eines Ordners (bei einem Ordner alle seine Notizen, Unterordner eingeschlossen), oder gib einer Notiz das Tag «{{tag}}».",
-      "boards": "Die Schaltfläche + erstellt eine weitere Schnellwahl, zum Beispiel Arbeit und Zuhause, und Reiter wechseln zwischen ihnen. Jede ist ein Tag, etwa «speed-dial-Arbeit». Ein Rechtsklick auf einen Reiter benennt ihn um oder löscht ihn: Beim Löschen bleiben die Notizen erhalten.",
-      "arrange": "Ziehe Kacheln und Gruppen, um sie zu verschieben. Die Schaltflächen dieser Zeile filtern die Kacheln und ändern ihre Grösse und die Breite der Seite. Das Menü ... unten rechts legt ein Hintergrundbild fest, und die Augen-Schaltfläche blendet aus, was du nicht brauchst."
+      "add": "Wählen Sie «Zur Schnellwahl hinzufügen» im Menü einer Notiz oder eines Ordners, oder geben Sie einer Notiz das Tag «{{tag}}».",
+      "move": "Ziehen Sie eine Karte, einen Link oder eine ganze Gruppe an ihrem Titel: Ein Balken zeigt, wo sie landet. Ein ausserhalb der Gruppen abgelegter Link wird zu einer eigenen Notiz.",
+      "more": "Die Schaltflächen oben filtern die Kacheln, wechseln zur Liste, legen eine weitere Schnellwahl an und ändern die Kachelgrösse. Das Menü ... unten rechts legt ein Hintergrundbild fest."
     },
     "visibility": {
       "edit": "Schaltfläche «Notiz öffnen»",
       "size": "Schaltfläche für die Kachelgrösse"
-    }
+    },
+    "list_icon_size": "Symbolgrösse"
   },
   "embeds": {
     "resize": {

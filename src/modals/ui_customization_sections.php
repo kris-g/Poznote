@@ -321,6 +321,7 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="slash:insert-time" checked><span><?php echo t_h('slash_menu.date_section', [], 'Calendar and time') . ' › ' . t_h('slash_menu.time', [], 'Time'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="slash:insert-datetime" checked><span><?php echo t_h('slash_menu.date_section', [], 'Calendar and time') . ' › ' . t_h('slash_menu.date_time', [], 'Date and time'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="slash:journal-link" checked><span><?php echo t_h('slash_menu.date_section', [], 'Calendar and time') . ' › ' . t_h('slash_menu.journal_link', [], 'Link to diary entry'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="slash:journal-link-relative" checked><span><?php echo t_h('slash_menu.date_section', [], 'Calendar and time') . ' › ' . t_h('slash_menu.journal_link_relative', [], 'Link to diary entry (relative date)'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="slash:excalidraw" checked><span><?php echo t_h('slash_menu.excalidraw', [], 'Excalidraw'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="slash:mermaid" checked><span><?php echo t_h('slash_menu.mermaid', [], 'Mermaid'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="slash:table" checked><span><?php echo t_h('slash_menu.table', [], 'Table'); ?></span></label>
@@ -534,16 +535,19 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-workspace" checked><span><?php echo t_h('speed_dial.visibility.workspace', [], 'Workspace selector'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialFilter" checked><span><?php echo t_h('modals.ui_customization.dashboard_filter_bar', [], 'Filter bar'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-titles" checked><span><?php echo t_h('speed_dial.visibility.group_titles', [], 'Group titles'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-title-border" checked><span><?php echo t_h('speed_dial.visibility.group_title_border', [], 'Group label frame'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-title-background" checked><span><?php echo t_h('speed_dial.visibility.group_title_background', [], 'Group label background'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-rules" checked><span><?php echo t_h('speed_dial.visibility.group_rules', [], 'Group separators'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-frame" checked><span><?php echo t_h('speed_dial.visibility.frame', [], 'Tile frames'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-icons" checked><span><?php echo t_h('speed_dial.visibility.icons', [], 'Tile icons'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-labels" checked><span><?php echo t_h('speed_dial.visibility.labels', [], 'Tile names'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialSwitcher" checked><span><?php echo t_h('speed_dial.visibility.boards', [], 'List of speed dials'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialViewBtn" checked><span><?php echo t_h('speed_dial.visibility.view', [], 'Tiles or list button'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialNewBtn" checked><span><?php echo t_h('speed_dial.new_button', [], 'New speed dial'); ?></span></label>
-    <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialWidthBtn" checked><span><?php echo t_h('page_menu.page_width', [], 'Page width'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialSize" checked><span><?php echo t_h('speed_dial.visibility.size', [], 'Tile size button'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialHelpBtn" checked><span><?php echo t_h('speed_dial.help.button', [], 'How the speed dial works'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-edit" checked><span><?php echo t_h('speed_dial.visibility.edit', [], 'Open the note button'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-add" checked><span><?php echo t_h('speed_dial.visibility.add_link', [], 'Add a link button'); ?></span></label>
 </div>
 </div>
 

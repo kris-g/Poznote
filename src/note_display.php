@@ -853,9 +853,22 @@
                     // one block of characters (issue #1498): css/markdown.css keeps
                     // the entry out of sight while it carries this class.
                     $entry_class = 'noteentry' . ($note_type === 'markdown' ? ' markdown-pending' : '');
+                    // The day this note is the diary entry of: "Relative link to
+                    // diary entry" words its link from it (discussion #1882)
+                    $diary_date_attr = '';
+                    if ($note_type === 'markdown' && function_exists('diaryEntryDateOfNote')) {
+                        try {
+                            $diaryEntryDate = diaryEntryDateOfNote($con, (string)($row['heading'] ?? ''), (string)($row['workspace'] ?? ''), $row['folder_id'] ?? null);
+                        } catch (Throwable $e) {
+                            $diaryEntryDate = null;
+                        }
+                        if ($diaryEntryDate !== null) {
+                            $diary_date_attr = ' data-diary-date="' . $diaryEntryDate . '"';
+                        }
+                    }
                     // spellcheck stays off here: a Markdown note is checked by its
                     // editor (CodeMirror, data-spellcheck on <body>)
-                    echo '<div class="'.$entry_class.'" autocomplete="off" autocapitalize="'.$autocapitalize_attr.'" spellcheck="false" id="entry'.$row['id'].'" data-note-id="'.$row['id'].'" data-note-heading="'.htmlspecialchars($row['heading'] ?? '', ENT_QUOTES).'"'.$placeholder_attr.' contenteditable="'.$entry_editable.'" data-note-type="'.$note_type_attr.'"'.$data_attr.$excalidraw_attr.$linked_note_id_attr.'>'.$display_content.'</div>';
+                    echo '<div class="'.$entry_class.'" autocomplete="off" autocapitalize="'.$autocapitalize_attr.'" spellcheck="false" id="entry'.$row['id'].'" data-note-id="'.$row['id'].'" data-note-heading="'.htmlspecialchars($row['heading'] ?? '', ENT_QUOTES).'"'.$placeholder_attr.' contenteditable="'.$entry_editable.'" data-note-type="'.$note_type_attr.'"'.$data_attr.$excalidraw_attr.$linked_note_id_attr.$diary_date_attr.'>'.$display_content.'</div>';
                     // Under the note, the order the scripts leave once they
                     // ran: tiles right under it (renderAttachmentPreviewsNow()
                     // puts them there), then the backlinks, then the

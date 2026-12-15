@@ -2516,6 +2516,9 @@
     "last_year": "El año pasado",
     "weekday": "Día de la semana",
     "journal_link": "Enlace a la entrada del diario",
+    "journal_link_relative": "Enlace a la entrada del diario (fecha relativa)",
+    "diary_next_weekday": "el próximo {{day}}",
+    "diary_last_weekday": "el {{day}} pasado",
     "tasklist_embed": "Lista de tareas",
     "template": "Plantilla",
     "template_none": "Aún no hay plantillas",
@@ -6177,10 +6180,21 @@
   },
   "speed_dial": {
     "title": "Acceso rápido",
-    "empty": "Tu acceso rápido está vacío.\n\nPara añadir un mosaico, use «Añadir al acceso rápido» en el menú de una nota o carpeta, o asigne la etiqueta «{{tag}}» a una nota.\n\nAl hacer clic en el mosaico se abre el primer enlace de la nota, o la propia nota si no tiene ningún enlace.\nSu icono es la primera imagen de la nota; si no, el icono del sitio; si no, la primera letra del título.\n\nUna nota con varios enlaces se convierte en un grupo de mosaicos bajo su título, y una línea horizontal (----) inicia una nueva fila.\nUn clic en el título de un grupo abre la nota, y un clic derecho cambia su color.",
+    "empty": "Tu acceso rápido está vacío.",
     "edit_note": "Abrir la nota",
     "label_color": "Color de la etiqueta",
     "tile_size": "Tamaño de los mosaicos",
+    "view_list": "Vista de lista",
+    "view_tiles": "Vista de mosaicos",
+    "add_link": {
+      "button": "Añadir un enlace a {{name}}",
+      "title": "Añadir un enlace",
+      "url": "Dirección",
+      "name": "Nombre (opcional)",
+      "confirm": "Añadir",
+      "invalid": "Introduce una dirección web, por ejemplo https://example.com.",
+      "error": "No se pudo añadir el enlace."
+    },
     "add": "Añadir al acceso rápido",
     "added": "Añadido al acceso rápido",
     "add_error": "No se pudo añadir la nota al acceso rápido",
@@ -6206,17 +6220,16 @@
       "title": "Cómo funciona el acceso rápido",
       "intro": "El acceso rápido convierte notas en una página de mosaicos de enlaces, pensada para ser la página de inicio de tu navegador.",
       "add_title": "Añadir un mosaico",
-      "add": "Elige «Añadir al acceso rápido» en el menú de una nota o de una carpeta (en una carpeta, todas sus notas, subcarpetas incluidas), o pon a una nota la etiqueta «{{tag}}».",
-      "tile_title": "Un enlace o ninguno",
-      "tile": "La nota es un mosaico que abre ese enlace, o la propia nota. Su icono es la primera imagen de la nota; si no hay, el icono del sitio; si no, la primera letra del título.",
-      "group_title": "Varios enlaces",
-      "group": "La nota se convierte en un grupo de mosaicos bajo su título, un mosaico por enlace, y una línea horizontal (----) empieza una fila nueva. Un clic en el título del grupo abre la nota, un clic derecho cambia su color.",
-      "boards_title": "Varios accesos rápidos",
-      "boards": "El botón + crea otro acceso rápido, por ejemplo Trabajo y Casa, y unas pastillas permiten pasar de uno a otro. Cada uno es una etiqueta, como «speed-dial-Trabajo». Un clic derecho en una pastilla la renombra o la elimina: eliminarla conserva las notas.",
-      "arrange_title": "Organizar la página",
-      "arrange": "Arrastra los mosaicos y los grupos para moverlos. Los botones de esta fila filtran los mosaicos y cambian su tamaño y el ancho de la página. El menú ... abajo a la derecha pone una imagen de fondo, y el botón del ojo oculta lo que no necesitas.",
+      "add": "Elige «Añadir al acceso rápido» en el menú de una nota o de una carpeta, o pon a una nota la etiqueta «{{tag}}».",
+      "kinds_title": "Un enlace o varios",
+      "kinds": "Una nota con un enlace es un mosaico, una nota con varios es un grupo, un mosaico por enlace. Una línea ---- empieza una nueva fila.",
+      "move_title": "Mover todo",
+      "move": "Arrastra una tarjeta, un enlace o un grupo entero por su título: una barra muestra dónde caerá. Un enlace soltado fuera de los grupos se convierte en una nota propia.",
       "start_title": "Página de inicio del navegador",
-      "start": "Pon esta dirección como página de inicio de tu navegador. focus=1 también oculta la barra de iconos."
+      "start": "Pon esta dirección como página de inicio de tu navegador. focus=1 también oculta la barra de iconos.",
+      "more": "Los botones de arriba filtran los mosaicos, cambian a lista, crean otro acceso rápido y cambian el tamaño de los mosaicos. El menú ... abajo a la derecha pone una imagen de fondo.",
+      "example_alt": "Un ejemplo: un grupo de cuatro enlaces y luego cuatro mosaicos de un enlace cada uno",
+      "example_list_alt": "El mismo acceso rápido en lista: el grupo en una columna y los cuatro mosaicos de un enlace en otra"
     },
     "visibility": {
       "title": "Título de la página",
@@ -6226,10 +6239,17 @@
       "edit": "Botón Abrir la nota",
       "frame": "Marcos de los mosaicos",
       "group_titles": "Títulos de los grupos",
+      "group_title_border": "Marco de las etiquetas de grupo",
+      "group_title_background": "Fondo de las etiquetas de grupo",
       "group_rules": "Separadores de los grupos",
       "size": "Botón de tamaño de los mosaicos",
-      "boards": "Lista de accesos rápidos"
-    }
+      "boards": "Lista de accesos rápidos",
+      "view": "Botón mosaicos o lista",
+      "add_link": "Botón Añadir un enlace"
+    },
+    "new_column": "Nueva columna",
+    "link_changed": "La nota ha cambiado desde que se cargó la página. Recarga la página e inténtalo de nuevo.",
+    "list_icon_size": "Tamaño de los iconos"
   },
   "embeds": {
     "blocked": {

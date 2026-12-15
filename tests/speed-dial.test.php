@@ -81,7 +81,7 @@ test('the colours of the labels only keep notes and hex colours', function () {
 test('the size of the tiles is a width the slider offers', function () {
     assertSame(140, poznoteSpeedDialTileSize('140'));
     assertSame(260, poznoteSpeedDialTileSize(9999));
-    assertSame(80, poznoteSpeedDialTileSize('-5'));
+    assertSame(60, poznoteSpeedDialTileSize('-5'));
     assertSame(150, poznoteSpeedDialTileSize('147'));
     assertSame(140, poznoteSpeedDialTileSize('large'));
     assertSame(140, poznoteSpeedDialTileSize('1px;}'));
@@ -121,3 +121,38 @@ test('only a named speed dial has a background key, the same whatever the case',
     assertSame(poznoteSpeedDialBackgroundKey('speed-dial-A'), poznoteSpeedDialBackgroundKey('speed-dial-a'));
     assertTrue(preg_match('/^[0-9a-f]{10}$/', poznoteSpeedDialBackgroundKey('speed-dial-a')) === 1);
 });
+
+test('a link without a name is named after its site, www. left out', function () {
+    assertSame('youtube.com', poznoteSpeedDialHostLabel('https://www.youtube.com/watch?v=1'));
+    assertSame('discuss.pixls.us', poznoteSpeedDialHostLabel('https://discuss.pixls.us/'));
+    assertSame('wwwhat.example', poznoteSpeedDialHostLabel('http://wwwhat.example'));
+});
+
+test('list columns: note ids to a column from 1 to the most, anything else refused', function () {
+    assertSame([12 => 1, 13 => 2], poznoteSpeedDialNormalizeColumns(['12' => 1, '13' => '2']));
+    assertSame([], poznoteSpeedDialNormalizeColumns([]));
+    assertSame([5 => POZNOTE_SPEED_DIAL_MAX_COLUMNS], poznoteSpeedDialNormalizeColumns([5 => POZNOTE_SPEED_DIAL_MAX_COLUMNS]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns([5 => POZNOTE_SPEED_DIAL_MAX_COLUMNS + 1]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns([5 => 0]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns([5 => -1]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns([5 => 1.5]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns(['a' => 1]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns([0 => 1]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns([5 => [1]]));
+    assertSame(null, poznoteSpeedDialNormalizeColumns('1'));
+});
+
+test('each link knows its line, movable when alone on it', function () {
+    $raw = "---\ntitle: x\n---\n# Links\r\n\n- [A](https://a.example)\n- https://b.example and https://c.example\n\n```\nhttps://code.example\n```\n\n----\n[D <b>bold</b>](https://d.example)";
+    assertSame([
+        ['line' => 5, 'movable' => true],
+        ['line' => 6, 'movable' => false],
+        ['line' => 6, 'movable' => false],
+        ['line' => 13, 'movable' => true],
+    ], poznoteSpeedDialLinkLines($raw));
+    $rows = poznoteSpeedDialParseMarkdown($raw);
+    assertSame(2, count($rows));
+    assertSame('D bold', $rows[1][0]['label']);
+    assertSame([], poznoteSpeedDialLinkLines("no link here"));
+});
+

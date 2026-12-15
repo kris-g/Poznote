@@ -2516,6 +2516,9 @@
     "last_year": "Letztes Jahr",
     "weekday": "Wochentag",
     "journal_link": "Link zum Tagebucheintrag",
+    "journal_link_relative": "Link zum Tagebucheintrag (relatives Datum)",
+    "diary_next_weekday": "nächsten {{day}}",
+    "diary_last_weekday": "letzten {{day}}",
     "tasklist_embed": "Aufgabenliste",
     "template": "Vorlage",
     "template_none": "Noch keine Vorlagen",
@@ -6176,10 +6179,21 @@
   },
   "speed_dial": {
     "title": "Schnellwahl",
-    "empty": "Deine Schnellwahl ist leer.\n\nUm eine Kachel hinzuzufügen, verwenden Sie „Zur Schnellwahl hinzufügen“ im Menü einer Notiz oder eines Ordners, oder geben Sie einer Notiz den Tag „{{tag}}“.\n\nEin Klick auf die Kachel öffnet den ersten Link der Notiz oder die Notiz selbst, wenn sie keinen Link enthält.\nIhr Symbol ist das erste Bild der Notiz, sonst das Symbol der Website, sonst der erste Buchstabe des Titels.\n\nEine Notiz mit mehreren Links wird zu einer Kachelgruppe unter ihrem Titel, und eine horizontale Linie (----) beginnt eine neue Reihe.\nEin Klick auf den Titel einer Gruppe öffnet die Notiz, ein Rechtsklick ändert seine Farbe.",
+    "empty": "Deine Schnellwahl ist leer.",
     "edit_note": "Notiz öffnen",
     "label_color": "Farbe des Labels",
     "tile_size": "Kachelgröße",
+    "view_list": "Listenansicht",
+    "view_tiles": "Kachelansicht",
+    "add_link": {
+      "button": "Link zu {{name}} hinzufügen",
+      "title": "Link hinzufügen",
+      "url": "Adresse",
+      "name": "Name (optional)",
+      "confirm": "Hinzufügen",
+      "invalid": "Gib eine Webadresse ein, zum Beispiel https://example.com.",
+      "error": "Der Link konnte nicht hinzugefügt werden."
+    },
     "add": "Zur Schnellwahl hinzufügen",
     "added": "Zur Schnellwahl hinzugefügt",
     "add_error": "Die Notiz konnte nicht zur Schnellwahl hinzugefügt werden",
@@ -6205,17 +6219,16 @@
       "title": "So funktioniert die Schnellwahl",
       "intro": "Die Schnellwahl macht aus Notizen eine Seite mit Link-Kacheln, gedacht als Startseite deines Browsers.",
       "add_title": "Kachel hinzufügen",
-      "add": "Wähle „Zur Schnellwahl hinzufügen“ im Menü einer Notiz oder eines Ordners (bei einem Ordner alle seine Notizen, Unterordner eingeschlossen), oder gib einer Notiz das Tag „{{tag}}“.",
-      "tile_title": "Ein Link oder keiner",
-      "tile": "Die Notiz ist eine Kachel, die diesen Link öffnet, oder die Notiz selbst. Ihr Symbol ist das erste Bild der Notiz, sonst das Symbol der Website, sonst der erste Buchstabe des Titels.",
-      "group_title": "Mehrere Links",
-      "group": "Die Notiz wird zu einer Gruppe von Kacheln unter ihrem Titel, eine Kachel pro Link, und eine waagerechte Linie (----) beginnt eine neue Reihe. Ein Klick auf den Titel der Gruppe öffnet die Notiz, ein Rechtsklick ändert ihre Farbe.",
-      "boards_title": "Mehrere Schnellwahlen",
-      "boards": "Die Schaltfläche + erstellt eine weitere Schnellwahl, zum Beispiel Arbeit und Zuhause, und Reiter wechseln zwischen ihnen. Jede ist ein Tag, etwa „speed-dial-Arbeit“. Ein Rechtsklick auf einen Reiter benennt ihn um oder löscht ihn: Beim Löschen bleiben die Notizen erhalten.",
-      "arrange_title": "Seite anordnen",
-      "arrange": "Ziehe Kacheln und Gruppen, um sie zu verschieben. Die Schaltflächen dieser Zeile filtern die Kacheln und ändern ihre Größe und die Breite der Seite. Das Menü ... unten rechts legt ein Hintergrundbild fest, und die Augen-Schaltfläche blendet aus, was du nicht brauchst.",
+      "add": "Wählen Sie „Zur Schnellwahl hinzufügen“ im Menü einer Notiz oder eines Ordners, oder geben Sie einer Notiz das Tag „{{tag}}“.",
+      "kinds_title": "Ein Link oder mehrere",
+      "kinds": "Eine Notiz mit einem Link ist eine Kachel, eine Notiz mit mehreren ist eine Gruppe, eine Kachel pro Link. Eine Zeile ---- beginnt eine neue Reihe.",
+      "move_title": "Alles verschieben",
+      "move": "Ziehen Sie eine Karte, einen Link oder eine ganze Gruppe an ihrem Titel: Ein Balken zeigt, wo sie landet. Ein außerhalb der Gruppen abgelegter Link wird zu einer eigenen Notiz.",
       "start_title": "Startseite des Browsers",
-      "start": "Lege diese Adresse als Startseite deines Browsers fest. focus=1 blendet zusätzlich die Symbolleiste aus."
+      "start": "Lege diese Adresse als Startseite deines Browsers fest. focus=1 blendet zusätzlich die Symbolleiste aus.",
+      "more": "Die Schaltflächen oben filtern die Kacheln, wechseln zur Liste, legen eine weitere Schnellwahl an und ändern die Kachelgröße. Das Menü ... unten rechts legt ein Hintergrundbild fest.",
+      "example_alt": "Ein Beispiel: eine Gruppe mit vier Links, dann vier Kacheln mit je einem Link",
+      "example_list_alt": "Dieselbe Schnellwahl als Liste: die Gruppe in einer Spalte, die vier Kacheln mit einem Link in einer anderen"
     },
     "visibility": {
       "title": "Seitentitel",
@@ -6225,10 +6238,17 @@
       "edit": "Schaltfläche „Notiz öffnen“",
       "frame": "Kachelrahmen",
       "group_titles": "Gruppentitel",
+      "group_title_border": "Rahmen der Gruppenlabels",
+      "group_title_background": "Hintergrund der Gruppenlabels",
       "group_rules": "Gruppentrennlinien",
       "size": "Schaltfläche für die Kachelgröße",
-      "boards": "Liste der Schnellwahlen"
-    }
+      "boards": "Liste der Schnellwahlen",
+      "view": "Schaltfläche Kacheln oder Liste",
+      "add_link": "Schaltfläche Link hinzufügen"
+    },
+    "new_column": "Neue Spalte",
+    "link_changed": "Die Notiz wurde seit dem Laden der Seite geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "list_icon_size": "Symbolgröße"
   },
   "embeds": {
     "blocked": {

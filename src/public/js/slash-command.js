@@ -1324,6 +1324,8 @@
     //   { mode: 'fixed', date }  no popup (today, tomorrow, a weekday...)
     //   { mode: 'journal' }   calendar, inserts a link to that day's diary
     //                         entry (diary.php?date=, which opens or creates it)
+    //   { mode: 'journal', relativeTo: 'YYYY-MM-DD' }  same link, worded from
+    //                         that day ("tomorrow", "next Friday"...)
     // resolveSlashDateRequest() turns a request into { text, href? } and each
     // editor kind (Markdown, plain input) inserts that result its own way.
 
@@ -1378,6 +1380,43 @@
             .catch(function () { return fallback; });
     }
 
+    // The words for a day seen from another (discussion #1882): the diary
+    // entry the link is written in, so "tomorrow" stays true when the entry
+    // is reread later. Today, tomorrow and yesterday come from Intl; another
+    // day of the same Monday-first week is its weekday name ("Friday"), a day
+    // of the following or previous week "next Friday" / "last Tuesday".
+    // Further away: null, the caller keeps the date.
+    function relativeDiaryDayLabel(referenceIso, date) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(referenceIso || '');
+        if (!match || !date) return null;
+        const reference = new Date(parseInt(match[1], 10), parseInt(match[2], 10) - 1, parseInt(match[3], 10));
+        // Counted on UTC days so a daylight saving change does not shift it
+        const days = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+            - Date.UTC(reference.getFullYear(), reference.getMonth(), reference.getDate())) / 86400000);
+        const lang = document.documentElement.lang || undefined;
+        if (Math.abs(days) <= 1) {
+            try {
+                return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(days, 'day');
+            } catch (e) {
+                return null;
+            }
+        }
+        const mondayIndex = function (d) { return (d.getDay() + 6) % 7; };
+        const weeks = Math.round((days + mondayIndex(reference) - mondayIndex(date)) / 7);
+        if (Math.abs(weeks) > 1) return null;
+        let name;
+        try {
+            name = date.toLocaleDateString(lang, { weekday: 'long' });
+        } catch (e) {
+            name = date.toLocaleDateString(undefined, { weekday: 'long' });
+        }
+        if (weeks === 0) return name;
+        const t = window.t || function (key, params, fallback) { return fallback.replace('{{day}}', params.day); };
+        return weeks > 0
+            ? t('slash_menu.diary_next_weekday', { day: name }, 'next ' + name)
+            : t('slash_menu.diary_last_weekday', { day: name }, 'last ' + name);
+    }
+
     // Shows the popup the request needs (if any), then calls onResult with
     // { text, href? }. onDismiss runs when the popup is closed without a pick.
     function resolveSlashDateRequest(anchorRect, request, onResult, onDismiss) {
@@ -1402,11 +1441,17 @@
             options = { timeOnly: true, initialTime: nowTime };
         } else if (mode === 'datetime') {
             options = { withTime: true, initialTime: nowTime };
+        } else if (mode === 'journal' && request.relativeTo) {
+            // Picked around the entry's day, the day the words count from
+            options = { initialDate: request.relativeTo };
         }
 
         showSlashDatePicker(anchorRect, function (date, time) {
             if (mode === 'journal') {
-                resolveJournalLink(date).then(onResult);
+                resolveJournalLink(date).then(function (result) {
+                    const relative = request.relativeTo ? relativeDiaryDayLabel(request.relativeTo, date) : null;
+                    onResult(relative ? { text: relative, href: result.href } : result);
+                });
                 return;
             }
             if (mode === 'date') {
@@ -1439,8 +1484,10 @@
     // The Date section. It keeps the 'date' id so the existing "slash:date"
     // customization hides all of it. insert(request) inserts in the current
     // editor; withJournalLink adds the diary link entry (notes only, a plain
-    // input cannot hold a link).
-    function buildDateSection(t, insert, withJournalLink) {
+    // input cannot hold a link). diaryDate is the day the note is the diary
+    // entry of (data-diary-date, note_display.php): only there is the relative
+    // diary link offered, since relative words elsewhere would go stale.
+    function buildDateSection(t, insert, withJournalLink, diaryDate) {
         const lang = document.documentElement.lang || undefined;
         const englishWeekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -1505,6 +1552,9 @@
         ];
         if (withJournalLink) {
             items.push({ id: 'journal-link', icon: 'lucide-book-open', label: t('slash_menu.journal_link', null, 'Link to diary entry'), action: function () { insert({ mode: 'journal' }); } });
+            if (/^\d{4}-\d{2}-\d{2}$/.test(diaryDate || '')) {
+                items.push({ id: 'journal-link-relative', icon: 'lucide-history', label: t('slash_menu.journal_link_relative', null, 'Link to diary entry (relative date)'), action: function () { insert({ mode: 'journal', relativeTo: diaryDate }); } });
+            }
         }
 
         // Not labelled "Date": the search flattens every entry of a section
@@ -1558,6 +1608,7 @@
         'record-audio': true,
         'template': true,
         'journal-link': true,
+        'journal-link-relative': true,
         'tasklist-embed': true,
         'note-embed': true,
         'block-reference': true,
@@ -2350,7 +2401,10 @@
                 ]
             },
             ...buildDiagramItems(t, common),
-            buildDateSection(t, insertDateMarkdown, true),
+            buildDateSection(t, insertDateMarkdown, true, (function () {
+                var entry = markdownEditor && markdownEditor.closest ? markdownEditor.closest('.noteentry') : null;
+                return entry ? (entry.getAttribute('data-diary-date') || '') : '';
+            })()),
             {
                 id: 'link-menu',
                 icon: 'lucide-link',

@@ -5,9 +5,15 @@
  */
 
 const POZNOTE_SPEED_DIAL_TAG = 'speed-dial';
-const POZNOTE_SPEED_DIAL_TILE_MIN = 80;
+const POZNOTE_SPEED_DIAL_TILE_MIN = 60;
 const POZNOTE_SPEED_DIAL_TILE_MAX = 260;
 const POZNOTE_SPEED_DIAL_TILE_DEFAULT = 140;
+/** The icons of the list view (discussion #1881), a choice kept in the browser (js/speed-dial.js). */
+const POZNOTE_SPEED_DIAL_LIST_ICON_MIN = 16;
+const POZNOTE_SPEED_DIAL_LIST_ICON_MAX = 48;
+const POZNOTE_SPEED_DIAL_LIST_ICON_DEFAULT = 20;
+/** Most columns the list view can be arranged in (entries.speed_dial_column). */
+const POZNOTE_SPEED_DIAL_MAX_COLUMNS = 12;
 
 /**
  * @param string $tags entries.tags, comma separated
@@ -119,7 +125,55 @@ function poznoteSpeedDialImage(string $src): ?string {
 
 /** @return array{url: string, label: string, image: ?string} */
 function poznoteSpeedDialLink(string $url, string $label, ?string $image = null): array {
-    return ['url' => $url, 'label' => trim($label), 'image' => $image !== null ? poznoteSpeedDialImage($image) : null];
+    // Blanked HTML or code inside a label leaves runs of spaces
+    $label = trim(preg_replace('/\s{2,}/u', ' ', $label) ?? $label);
+    return ['url' => $url, 'label' => $label, 'image' => $image !== null ? poznoteSpeedDialImage($image) : null];
+}
+
+/**
+ * The links and the rules of a markdown note, in order, each with the line it
+ * is on (from 0, counted after "\r\n" became "\n"). What the view must not
+ * read (front matter, code, HTML) is blanked rather than removed, so that the
+ * lines stay those of the note.
+ *
+ * @return array<int, array{link: ?array{url: string, label: string, image: ?string}, line: int}>
+ */
+function poznoteSpeedDialScan(string $raw): array {
+    // Neither front matter (its rule is no separator), nor code, nor the HTML a
+    // markdown note can hold: a diagram carries addresses in its attributes.
+    $blank = static fn(array $m): string => preg_replace('/[^\n]/', ' ', $m[0]) ?? '';
+    $text = str_replace("\r\n", "\n", $raw);
+    $text = preg_replace_callback('/\A---\R.*?\R---\R/s', $blank, $text) ?? $text;
+    $text = preg_replace_callback('/^ {0,3}(```|~~~).*?^ {0,3}\1[^\n]*$/ms', $blank, $text) ?? $text;
+    $text = preg_replace_callback('/`[^`\n]*`/', $blank, $text) ?? $text;
+    $text = preg_replace_callback('/<(?!https?:\/\/)[a-z\/!][^>]*>/i', $blank, $text) ?? $text;
+
+    $target = '\(\s*<?((?:[^()\s<>]|\([^()\s]*\))+)>?(?:\s+"([^"]*)")?\s*\)';
+    $pattern = '/\[\s*!\[([^\]]*)\]' . $target . '\s*\]' . $target  // 1-5 image link
+        . '|!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)'                   // image alone
+        . '|\[([^\]]*)\]' . $target                                 // 6-8 text link
+        . '|^(?: {0,3})(?:-{3,}|\*{3,}|_{3,})[ \t]*$'               // rule
+        . '|https?:\/\/[^\s<>"\'\]]+/mi';                           // bare address
+    if (!preg_match_all($pattern, $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL)) return [];
+
+    $found = [];
+    foreach ($matches as $set) {
+        $m = array_map(static fn($group) => $group[0], $set);
+        $line = substr_count($text, "\n", 0, $set[0][1]);
+        if (($m[4] ?? null) !== null) {
+            if (!poznoteSpeedDialIsWebUrl($m[4])) continue;
+            $label = $m[5] ?? $m[3] ?? '';
+            $found[] = ['link' => poznoteSpeedDialLink($m[4], $label !== '' ? $label : (string)$m[1], $m[2]), 'line' => $line];
+        } elseif (($m[7] ?? null) !== null) {
+            if (!poznoteSpeedDialIsWebUrl($m[7])) continue;
+            $found[] = ['link' => poznoteSpeedDialLink($m[7], $m[8] ?? (string)$m[6]), 'line' => $line];
+        } elseif (stripos($m[0], 'http') === 0) {
+            $found[] = ['link' => poznoteSpeedDialLink(rtrim($m[0], '.,;:!?)…'), ''), 'line' => $line];
+        } elseif ($m[0][0] !== '!') {
+            $found[] = ['link' => null, 'line' => $line];
+        }
+    }
+    return $found;
 }
 
 /**
@@ -131,37 +185,37 @@ function poznoteSpeedDialLink(string $url, string $label, ?string $image = null)
  * @return array<int, array<int, array{url: string, label: string, image: ?string}>>
  */
 function poznoteSpeedDialParseMarkdown(string $raw): array {
-    // Neither front matter (its rule is no separator), nor code, nor the HTML a
-    // markdown note can hold: a diagram carries addresses in its attributes.
-    $text = preg_replace('/\A---\R.*?\R---\R/s', '', str_replace("\r\n", "\n", $raw)) ?? $raw;
-    $text = preg_replace('/^ {0,3}(```|~~~).*?^ {0,3}\1[^\n]*$/ms', '', $text) ?? $text;
-    $text = preg_replace('/`[^`\n]*`/', '', $text) ?? $text;
-    $text = preg_replace('/<(?!https?:\/\/)[a-z\/!][^>]*>/i', '', $text) ?? $text;
-
-    $target = '\(\s*<?((?:[^()\s<>]|\([^()\s]*\))+)>?(?:\s+"([^"]*)")?\s*\)';
-    $pattern = '/\[\s*!\[([^\]]*)\]' . $target . '\s*\]' . $target  // 1-5 image link
-        . '|!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)'                   // image alone
-        . '|\[([^\]]*)\]' . $target                                 // 6-8 text link
-        . '|^(?: {0,3})(?:-{3,}|\*{3,}|_{3,})[ \t]*$'               // rule
-        . '|https?:\/\/[^\s<>"\'\]]+/mi';                           // bare address
-    if (!preg_match_all($pattern, $text, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL)) return [];
-
     $rows = [[]];
-    foreach ($matches as $m) {
-        if (($m[4] ?? null) !== null) {
-            if (!poznoteSpeedDialIsWebUrl($m[4])) continue;
-            $label = $m[5] ?? $m[3] ?? '';
-            $rows[count($rows) - 1][] = poznoteSpeedDialLink($m[4], $label !== '' ? $label : (string)$m[1], $m[2]);
-        } elseif (($m[7] ?? null) !== null) {
-            if (!poznoteSpeedDialIsWebUrl($m[7])) continue;
-            $rows[count($rows) - 1][] = poznoteSpeedDialLink($m[7], $m[8] ?? (string)$m[6]);
-        } elseif (stripos($m[0], 'http') === 0) {
-            $rows[count($rows) - 1][] = poznoteSpeedDialLink(rtrim($m[0], '.,;:!?)…'), '');
-        } elseif ($m[0][0] !== '!') {
+    foreach (poznoteSpeedDialScan($raw) as $entry) {
+        if ($entry['link'] !== null) {
+            $rows[count($rows) - 1][] = $entry['link'];
+        } else {
             $rows[] = [];
         }
     }
     return array_filter($rows) ? $rows : [];
+}
+
+/**
+ * Where each link of a markdown note stands, in the order of
+ * poznoteSpeedDialParseMarkdown()'s links (discussion #1881): its line, and
+ * whether the view may move it, which is when that line holds it alone. A
+ * link moved by the view takes its whole line along.
+ *
+ * @return array<int, array{line: int, movable: bool}>
+ */
+function poznoteSpeedDialLinkLines(string $raw): array {
+    $entries = poznoteSpeedDialScan($raw);
+    $perLine = [];
+    foreach ($entries as $entry) {
+        $perLine[$entry['line']] = ($perLine[$entry['line']] ?? 0) + 1;
+    }
+    $lines = [];
+    foreach ($entries as $entry) {
+        if ($entry['link'] === null) continue;
+        $lines[] = ['line' => $entry['line'], 'movable' => $perLine[$entry['line']] === 1];
+    }
+    return $lines;
 }
 
 /**
@@ -180,17 +234,41 @@ function poznoteSpeedDialNormalizeLabelColors(array $value): array {
     return $colors;
 }
 
-/** The width of the tiles in px, setting speed_dial_tile_size: what the slider of the view offers. */
-function poznoteSpeedDialTileSize($size): int {
-    if (!is_numeric($size)) return POZNOTE_SPEED_DIAL_TILE_DEFAULT;
-    return (int)(round(max(POZNOTE_SPEED_DIAL_TILE_MIN, min(POZNOTE_SPEED_DIAL_TILE_MAX, (float)$size)) / 10) * 10);
+/**
+ * The columns the list view sends after a drop (discussion #1881): note id =>
+ * column, from 1 to POZNOTE_SPEED_DIAL_MAX_COLUMNS. Null when anything in it
+ * is not that, so that a bad request changes nothing.
+ *
+ * @return array<int, int>|null
+ */
+function poznoteSpeedDialNormalizeColumns($value): ?array {
+    if (!is_array($value) || count($value) > 2000) return null;
+    $columns = [];
+    foreach ($value as $noteId => $column) {
+        if (!ctype_digit((string)$noteId) || (int)$noteId <= 0) return null;
+        if (!is_int($column) && !(is_string($column) && ctype_digit($column))) return null;
+        $column = (int)$column;
+        if ($column < 1 || $column > POZNOTE_SPEED_DIAL_MAX_COLUMNS) return null;
+        $columns[(int)$noteId] = $column;
+    }
+    return $columns;
 }
 
 /**
- * The favicon of a link's site, for a tile with no image of its own.
+ * The name of a link written without one: its site, "www." left out, as the
+ * browsers' bookmarks show it.
  */
-function poznoteSpeedDialFavicon(string $url): ?string {
-    $site = parse_url($url);
-    if (empty($site['host']) || empty($site['scheme'])) return null;
-    return $site['scheme'] . '://' . $site['host'] . (isset($site['port']) ? ':' . $site['port'] : '') . '/favicon.ico';
+function poznoteSpeedDialHostLabel(string $url): string {
+    $host = (string)parse_url($url, PHP_URL_HOST);
+    return preg_replace('/^www\./i', '', $host) ?? $host;
+}
+
+/**
+ * The width of the tiles in px, what the slider of the view offers. Kept in the
+ * browser since discussion #1881: the account setting speed_dial_tile_size is
+ * only where a browser that has stored nothing yet starts from.
+ */
+function poznoteSpeedDialTileSize($size): int {
+    if (!is_numeric($size)) return POZNOTE_SPEED_DIAL_TILE_DEFAULT;
+    return (int)(round(max(POZNOTE_SPEED_DIAL_TILE_MIN, min(POZNOTE_SPEED_DIAL_TILE_MAX, (float)$size)) / 10) * 10);
 }

@@ -4,6 +4,10 @@
  * that long. So the icons are only asked for once the page has loaded, and an
  * icon only covers the letter under it once it is there. Listening in the
  * capture phase: load and error do not bubble.
+ * The icon of a link's site is not guessed (discussion #1881): the server reads
+ * the page once and lists the icons it declares (lib/favicon.php), tried here
+ * one after the other. A link the server has no answer for yet is asked for in
+ * small batches, api/v1/speed-dial/favicons.php.
  * The filter bar narrows the tiles down by title or link; Settings can hide it
  * (card:speedDialFilter).
  *
@@ -12,25 +16,586 @@
  * saved through POST /api/v1/notes/reorder. Not while the filter is on: a rank
  * among the tiles it leaves has no meaning.
  */
-window.addEventListener('load', function () {
-    document.querySelectorAll('.speed-dial-icon img[data-src]').forEach(function (img) {
-        img.src = img.getAttribute('data-src');
+
+// Tiles or list, the tile size and the list's icon size: choices of this
+// browser (discussion #1881), kept per account through __poznoteUserStorage
+// (js/theme-init.js), never in the account. speed_dial.php calls
+// speedDialApplyStoredDisplay() in the head, so the sizes are on <html> before
+// the first paint, and speedDialSyncDisplay() right after the grid, so the
+// grid and the buttons show the view kept before they are drawn.
+(function () {
+    var KEY_VIEW = 'speed_dial_view';
+    var KEY_TILE = 'speed_dial_tile_size';
+    var KEY_ICON = 'speed_dial_list_icon_size';
+    var bounds = { tile: [60, 260, 140, 10], icon: [16, 48, 20, 2] };
+
+    function storage() {
+        return window.__poznoteUserStorage || null;
+    }
+
+    function read(key) {
+        var store = storage();
+        try { return store ? store.getItem(key) : null; } catch (e) { return null; }
+    }
+
+    function write(key, value) {
+        var store = storage();
+        try { if (store) store.setItem(key, String(value)); } catch (e) { /* storage full or refused */ }
+    }
+
+    // A size within its bounds, on its step; the default when unreadable
+    function clampSize(raw, b) {
+        var number = parseFloat(raw);
+        if (raw === null || raw === '' || !isFinite(number)) return b[2];
+        return Math.round(Math.max(b[0], Math.min(b[1], number)) / b[3]) * b[3];
+    }
+
+    window.speedDialStoredView = function () {
+        return read(KEY_VIEW) === 'list' ? 'list' : 'tiles';
+    };
+
+    window.speedDialStoredSize = function (kind) {
+        return clampSize(read(kind === 'icon' ? KEY_ICON : KEY_TILE), bounds[kind]);
+    };
+
+    window.speedDialStoreView = function (view) {
+        write(KEY_VIEW, view === 'list' ? 'list' : 'tiles');
+    };
+
+    window.speedDialStoreSize = function (key, size) {
+        write(key, size);
+    };
+
+    window.speedDialApplyStoredDisplay = function (options) {
+        options = options || {};
+        if (options.tile) bounds.tile = options.tile;
+        if (options.icon) bounds.icon = options.icon;
+        // A browser that has stored nothing yet starts from the account's
+        // tile size of before, and keeps it from then on
+        if (read(KEY_TILE) === null && options.legacyTileSize !== null && options.legacyTileSize !== undefined) {
+            write(KEY_TILE, clampSize(String(options.legacyTileSize), bounds.tile));
+        }
+        var root = document.documentElement;
+        root.style.setProperty('--speed-dial-tile-width', window.speedDialStoredSize('tile') + 'px');
+        root.style.setProperty('--speed-dial-list-icon', window.speedDialStoredSize('icon') + 'px');
+    };
+
+    // The grid, the view button, the size button and its sliders, as kept
+    window.speedDialSyncDisplay = function () {
+        var view = window.speedDialStoredView();
+        var list = view === 'list';
+        var grid = document.getElementById('speedDialGrid');
+        if (grid) grid.classList.toggle('is-list', list);
+
+        var button = document.getElementById('speedDialViewBtn');
+        if (button) {
+            button.setAttribute('data-view', view);
+            var label = button.getAttribute(list ? 'data-label-tiles' : 'data-label-list');
+            button.title = label;
+            button.setAttribute('aria-label', label);
+            var icon = button.querySelector('.lucide');
+            if (icon) icon.className = 'lucide ' + (list ? 'lucide-grid' : 'lucide-layout-list');
+        }
+
+        var sizeButton = document.getElementById('speedDialSizeBtn');
+        if (sizeButton) {
+            // In the list, the slider sizes the icons
+            var sizeLabel = sizeButton.getAttribute(list ? 'data-label-list' : 'data-label-tiles');
+            sizeButton.title = sizeLabel;
+            sizeButton.setAttribute('aria-label', sizeLabel);
+        }
+        document.querySelectorAll('#speedDialSizePopover .speed-dial-size-field').forEach(function (field) {
+            field.hidden = field.getAttribute('data-view') !== view;
+            var slider = field.querySelector('input[type="range"]');
+            var value = field.querySelector('.speed-dial-size-value');
+            if (!slider) return;
+            var size = window.speedDialStoredSize(slider.getAttribute('data-store') === KEY_ICON ? 'icon' : 'tile');
+            slider.value = size;
+            if (value) value.textContent = size;
+        });
+    };
+})();
+
+(function () {
+    var FAVICON_BATCH = 6;
+    var FAVICON_PARALLEL = 2;
+
+    function iconsOf(img) {
+        try {
+            var list = JSON.parse(img.getAttribute('data-icons') || '[]');
+            return Array.isArray(list) ? list : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    // The next icon of the list, or the letter once none is left
+    function tryNextIcon(img) {
+        var list = iconsOf(img);
+        var index = parseInt(img.getAttribute('data-icon-index') || '-1', 10) + 1;
+        if (index >= list.length) {
+            img.remove();
+            return;
+        }
+        img.setAttribute('data-icon-index', String(index));
+        img.src = list[index];
+    }
+
+    function startIcons(img, list) {
+        if (list) img.setAttribute('data-icons', JSON.stringify(list));
+        img.removeAttribute('data-icon-index');
+        img.classList.remove('is-loaded');
+        tryNextIcon(img);
+    }
+
+    function fallbackIcons(url) {
+        try {
+            return [new URL(url).origin + '/favicon.ico'];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function resolveFavicons(pending) {
+        var urls = Object.keys(pending);
+        var batches = [];
+        for (var i = 0; i < urls.length; i += FAVICON_BATCH) batches.push(urls.slice(i, i + FAVICON_BATCH));
+
+        function settle(batch, icons) {
+            batch.forEach(function (url) {
+                var list = icons && Array.isArray(icons[url]) ? icons[url] : null;
+                pending[url].forEach(function (entry) {
+                    // A stale answer already shows: a new one is for the next visit
+                    if (entry.stale) return;
+                    startIcons(entry.img, list || fallbackIcons(url));
+                });
+            });
+        }
+
+        function next() {
+            var batch = batches.shift();
+            if (!batch) return;
+            fetch('api/v1/speed-dial/favicons.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ urls: batch })
+            }).then(function (response) {
+                return response.ok ? response.json() : null;
+            }).catch(function () {
+                return null;
+            }).then(function (result) {
+                settle(batch, result && result.icons);
+                next();
+            });
+        }
+
+        for (var k = 0; k < FAVICON_PARALLEL; k++) next();
+    }
+
+    window.addEventListener('load', function () {
+        document.querySelectorAll('.speed-dial-icon img[data-src]').forEach(function (img) {
+            img.src = img.getAttribute('data-src');
+        });
+
+        var pending = {};
+        document.querySelectorAll('.speed-dial-icon img[data-favicon]').forEach(function (img) {
+            var url = img.getAttribute('data-favicon');
+            var known = img.hasAttribute('data-icons');
+            if (known) startIcons(img, null);
+            if (!known || img.hasAttribute('data-favicon-stale')) {
+                (pending[url] = pending[url] || []).push({ img: img, stale: known });
+            }
+        });
+        resolveFavicons(pending);
+    });
+
+    document.addEventListener('load', function (event) {
+        var target = event.target;
+        if (!target || target.tagName !== 'IMG' || !target.closest('.speed-dial-icon')) return;
+        // A blank pixel some sites answer instead of an error
+        if (target.hasAttribute('data-favicon') && target.naturalWidth > 0 && target.naturalWidth < 8) {
+            tryNextIcon(target);
+            return;
+        }
+        target.classList.add('is-loaded');
+    }, true);
+
+    document.addEventListener('error', function (event) {
+        var target = event.target;
+        if (!target || target.tagName !== 'IMG' || !target.closest('.speed-dial-icon')) return;
+        if (target.hasAttribute('data-favicon')) {
+            tryNextIcon(target);
+        } else {
+            target.remove();
+        }
+    }, true);
+})();
+
+// List view (discussion #1881): the cards stand in columns read from top to
+// bottom. Each card keeps the column it was put in (data-column, saved in
+// entries.speed_dial_column by a drop) and, in it, the order of the notes:
+// nothing rebalances behind the user's back. Before any card was placed, the
+// order is cut into as many runs as there are columns, of balanced heights,
+// each run in its own column; the first drop saves that layout. A card never
+// placed (a note tagged since) joins the shortest column. The list uses the
+// whole window. When there are more columns than fit, the rest wrap below in order (one
+// column on a phone). The
+// columns are centred, each card placed on 1px rows; laid out again when a
+// card or the page changes size (filter, fonts, window). Each card's column
+// is kept in data-layout-column, what a drop starts from.
+(function () {
+    var COLUMN_MIN = 240;
+    var observer = null;
+    var frame = 0;
+    var lastWidth = -1;
+
+    function allCards(grid) {
+        return Array.prototype.filter.call(grid.children, function (child) {
+            return child.classList.contains('speed-dial-item') && !child.classList.contains('speed-dial-ghost');
+        });
+    }
+
+    function cards(grid) {
+        return allCards(grid).filter(function (item) { return !item.hidden; });
+    }
+
+    function storedColumn(item) {
+        return parseInt(item.getAttribute('data-column'), 10) || 0;
+    }
+
+    // Contiguous runs, as few as they can be under the smallest height that
+    // fits them in `columns` runs
+    function partition(heights, columns) {
+        function runsUnder(limit) {
+            var runs = [[]];
+            var sum = 0;
+            heights.forEach(function (h, i) {
+                if (runs[runs.length - 1].length && sum + h > limit) {
+                    runs.push([]);
+                    sum = 0;
+                }
+                runs[runs.length - 1].push(i);
+                sum += h;
+            });
+            return runs;
+        }
+        var low = Math.max.apply(null, heights);
+        var high = heights.reduce(function (a, b) { return a + b; }, 0);
+        while (low < high) {
+            var mid = Math.floor((low + high) / 2);
+            if (runsUnder(mid).length <= columns) high = mid; else low = mid + 1;
+        }
+        return runsUnder(low);
+    }
+
+    // How many columns fit in a width
+    function fitIn(width, gap) {
+        return Math.max(1, Math.floor((width + gap) / (COLUMN_MIN + gap)));
+    }
+
+    // The column (from 1) of every card, hidden ones included
+    function logicalColumns(all, visible, heights, fit) {
+        var columns = new Map();
+        var placed = all.some(function (item) { return storedColumn(item) > 0; });
+        if (!placed) {
+            if (visible.length) {
+                partition(visible.map(function (item) { return heights.get(item); }), Math.min(fit, visible.length))
+                    .forEach(function (run, index) {
+                        run.forEach(function (i) { columns.set(visible[i], index + 1); });
+                    });
+            }
+            var current = 1;
+            all.forEach(function (item) {
+                if (columns.has(item)) current = columns.get(item);
+                else columns.set(item, current);
+            });
+            return columns;
+        }
+        var values = [];
+        all.forEach(function (item) {
+            var value = storedColumn(item);
+            if (value > 0 && values.indexOf(value) === -1) values.push(value);
+        });
+        values.sort(function (a, b) { return a - b; });
+        var totals = values.map(function () { return 0; });
+        all.forEach(function (item) {
+            var value = storedColumn(item);
+            if (!value) return;
+            var column = values.indexOf(value) + 1;
+            columns.set(item, column);
+            totals[column - 1] += heights.get(item) || 0;
+        });
+        all.forEach(function (item) {
+            if (columns.has(item)) return;
+            var shortest = 0;
+            totals.forEach(function (total, i) { if (total < totals[shortest]) shortest = i; });
+            columns.set(item, shortest + 1);
+            totals[shortest] += heights.get(item) || 0;
+        });
+        return columns;
+    }
+
+    function layout(grid) {
+        var all = allCards(grid);
+        var items = cards(grid);
+        var gap = parseFloat(getComputedStyle(grid).getPropertyValue('--speed-dial-list-gap')) || 16;
+        var fit = fitIn(grid.clientWidth, gap);
+        var heights = new Map();
+        items.forEach(function (item) {
+            heights.set(item, Math.max(1, Math.ceil(item.getBoundingClientRect().height + gap)));
+        });
+        var columns = logicalColumns(all, items, heights, fit);
+        var count = 0;
+        all.forEach(function (item) {
+            var column = columns.get(item);
+            item.setAttribute('data-layout-column', String(column));
+            count = Math.max(count, column);
+        });
+        grid.setAttribute('data-layout-columns', String(count));
+        grid.setAttribute('data-layout-fit', String(fit));
+
+        // The columns that have a card to show, in order, wrapping in bands
+        var stacks = [];
+        items.forEach(function (item) {
+            var column = columns.get(item);
+            var stack = stacks.filter(function (entry) { return entry.column === column; })[0];
+            if (!stack) {
+                stack = { column: column, items: [], height: 0 };
+                stacks.push(stack);
+            }
+            stack.items.push(item);
+            stack.height += heights.get(item);
+        });
+        stacks.sort(function (a, b) { return a.column - b.column; });
+        var perRow = Math.max(1, Math.min(fit, stacks.length));
+        grid.style.setProperty('--speed-dial-list-columns', String(perRow));
+        var bandTop = 1;
+        var bandHeight = 0;
+        stacks.forEach(function (stack, index) {
+            if (index && index % perRow === 0) {
+                bandTop += bandHeight;
+                bandHeight = 0;
+            }
+            var row = bandTop;
+            stack.items.forEach(function (item) {
+                item.style.gridColumn = String(index % perRow + 1);
+                item.style.gridRow = row + ' / span ' + heights.get(item);
+                row += heights.get(item);
+            });
+            bandHeight = Math.max(bandHeight, stack.height);
+        });
+        lastWidth = grid.clientWidth;
+    }
+
+    window.speedDialLayoutList = function () {
+        var grid = document.getElementById('speedDialGrid');
+        if (!grid) return;
+        cancelAnimationFrame(frame);
+        if (!grid.classList.contains('is-list') || !window.ResizeObserver) {
+            grid.classList.remove('is-masonry');
+            grid.style.removeProperty('--speed-dial-list-columns');
+            Array.prototype.forEach.call(grid.children, function (item) {
+                item.style.removeProperty('grid-column');
+                item.style.removeProperty('grid-row');
+            });
+            if (observer) observer.disconnect();
+            observer = null;
+            return;
+        }
+        grid.classList.add('is-masonry');
+        layout(grid);
+        if (!observer) {
+            observer = new ResizeObserver(function (entries) {
+                // The grid only counts when its width changed: its height is ours
+                var due = entries.some(function (entry) {
+                    return entry.target !== grid || grid.clientWidth !== lastWidth;
+                });
+                if (!due) return;
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(function () { layout(grid); });
+            });
+            observer.observe(grid);
+        }
+        cards(grid).forEach(function (item) { observer.observe(item); });
+    };
+})();
+
+// Tiles or list: one button showing the other view, kept in this browser
+// (speedDialStoreView above). The size button stays: in the list it sizes the icons.
+document.addEventListener('DOMContentLoaded', function () {
+    window.speedDialSyncDisplay();
+    window.speedDialLayoutList();
+    var button = document.getElementById('speedDialViewBtn');
+    if (!button) return;
+
+    button.addEventListener('click', function () {
+        window.speedDialStoreView(window.speedDialStoredView() === 'list' ? 'tiles' : 'list');
+        window.speedDialSyncDisplay();
+        window.speedDialLayoutList();
     });
 });
 
-document.addEventListener('load', function (event) {
-    var target = event.target;
-    if (target && target.tagName === 'IMG' && target.closest('.speed-dial-icon')) {
-        target.classList.add('is-loaded');
-    }
-}, true);
+// Add a link to a group from its + button: the link is written at the end of
+// the note, as the note writes the others (a list item when it ends with a
+// list), through PATCH api/v1/notes/{id} with the version just read, so the
+// note's locks and a change made meanwhile are respected. The page is then
+// reloaded: the server draws the new tile, its icon included.
+document.addEventListener('DOMContentLoaded', function () {
+    var grid = document.getElementById('speedDialGrid');
+    if (!grid || !grid.hasAttribute('data-can-add')) return;
+    var workspace = document.body.getAttribute('data-workspace') || '';
 
-document.addEventListener('error', function (event) {
-    var target = event.target;
-    if (target && target.tagName === 'IMG' && target.closest('.speed-dial-icon')) {
-        target.remove();
+    function txt(name) {
+        return grid.getAttribute('data-txt-add-' + name) || '';
     }
-}, true);
+
+    // "example.com" is a web address, as the link dialog of the notes reads it
+    function normalizeUrl(value) {
+        value = value.trim();
+        if (!value) return null;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && /^(www\.)?[^\s/:]+\.[a-z]{2,}([/:?#]|$)/i.test(value)) {
+            value = 'https://' + value;
+        }
+        try {
+            var url = new URL(value);
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+            return url.href;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function linkMarkdown(url, name) {
+        var target = url.replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
+        if (!name) return target;
+        return '[' + name.replace(/[\\[\]]/g, '\\$&') + '](' + target + ')';
+    }
+
+    // After the last line, in the shape of that line
+    function appendLink(content, link) {
+        var text = content.replace(/\s+$/, '');
+        if (!text) return link + '\n';
+        var last = text.slice(text.lastIndexOf('\n') + 1);
+        var bullet = last.match(/^(\s*)([-*+])\s+(?!\[[ xX]\])/);
+        if (bullet) return text + '\n' + bullet[1] + bullet[2] + ' ' + link + '\n';
+        var ordered = last.match(/^(\s*)(\d+)([.)])\s+/);
+        if (ordered) return text + '\n' + ordered[1] + (parseInt(ordered[2], 10) + 1) + ordered[3] + ' ' + link + '\n';
+        return text + '\n\n' + link + '\n';
+    }
+
+    function requestJson(url, options) {
+        return fetch(url, options).then(function (response) {
+            return window.readApiJson(response).then(function (data) {
+                if (!response.ok || !data || data.success === false) {
+                    var error = new Error((data && (data.error || data.message)) || ('HTTP ' + response.status));
+                    error.httpStatus = response.status;
+                    throw error;
+                }
+                return data;
+            });
+        });
+    }
+
+    function save(noteId, link, attempt) {
+        var url = 'api/v1/notes/' + encodeURIComponent(noteId) + (workspace ? '?workspace=' + encodeURIComponent(workspace) : '');
+        return requestJson(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (data) {
+            var note = data.note || {};
+            return requestJson(url, {
+                method: 'PATCH',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ content: appendLink(String(note.content || ''), link), if_version: note.version, content_format: 'markdown' })
+            });
+        }).catch(function (error) {
+            // Changed between the read and the write: read it again, once
+            if (error.httpStatus === 409 && attempt < 1) return save(noteId, link, attempt + 1);
+            throw error;
+        });
+    }
+
+    // Same markup as js/modal-alerts.js, so it matches the app's other dialogs
+    function openAddModal(group) {
+        var overlay = document.createElement('div');
+        overlay.className = 'alert-modal-overlay show';
+        overlay.innerHTML =
+            '<div class="alert-modal speed-dial-name-modal speed-dial-add-modal">' +
+                '<div class="alert-modal-header"><h3 class="alert-modal-title"></h3></div>' +
+                '<div class="alert-modal-body">' +
+                    '<label class="speed-dial-add-field"><span class="speed-dial-add-label" data-for="url"></span>' +
+                    '<input type="url" class="speed-dial-name-input" data-field="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>' +
+                    '<label class="speed-dial-add-field"><span class="speed-dial-add-label" data-for="name"></span>' +
+                    '<input type="text" class="speed-dial-name-input" data-field="name" maxlength="200" autocomplete="off"></label>' +
+                    '<p class="speed-dial-name-error" hidden></p>' +
+                '</div>' +
+                '<div class="alert-modal-footer">' +
+                    '<button type="button" class="alert-modal-button secondary"></button>' +
+                    '<button type="button" class="alert-modal-button primary"></button>' +
+                '</div>' +
+            '</div>';
+        var name = group.querySelector('.speed-dial-group-name');
+        overlay.querySelector('.alert-modal-title').textContent = txt('title') + (name ? ' · ' + name.textContent : '');
+        overlay.querySelector('[data-for="url"]').textContent = txt('url');
+        overlay.querySelector('[data-for="name"]').textContent = txt('name');
+        var urlInput = overlay.querySelector('[data-field="url"]');
+        var nameInput = overlay.querySelector('[data-field="name"]');
+        var error = overlay.querySelector('.speed-dial-name-error');
+        var cancel = overlay.querySelector('.secondary');
+        var confirm = overlay.querySelector('.primary');
+        cancel.textContent = txt('cancel');
+        confirm.textContent = txt('confirm');
+        document.body.appendChild(overlay);
+
+        function close() {
+            overlay.remove();
+        }
+
+        function fail(message) {
+            confirm.disabled = false;
+            error.textContent = message;
+            error.hidden = false;
+        }
+
+        function go() {
+            var url = normalizeUrl(urlInput.value);
+            if (!url) {
+                fail(txt('invalid'));
+                urlInput.focus();
+                return;
+            }
+            confirm.disabled = true;
+            error.hidden = true;
+            save(group.getAttribute('data-note-id'), linkMarkdown(url, nameInput.value.trim().replace(/\s+/g, ' ')), 0).then(function () {
+                window.location.reload();
+            }).catch(function (err) {
+                fail(window.apiErrorMessage(err, txt('error')));
+            });
+        }
+
+        cancel.addEventListener('click', close);
+        confirm.addEventListener('click', go);
+        overlay.addEventListener('mousedown', function (event) {
+            if (event.target === overlay) close();
+        });
+        overlay.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                go();
+            } else if (event.key === 'Escape') {
+                event.stopPropagation();
+                close();
+            }
+        });
+        urlInput.focus();
+    }
+
+    grid.addEventListener('click', function (event) {
+        var button = event.target.closest ? event.target.closest('.speed-dial-add') : null;
+        if (!button) return;
+        event.preventDefault();
+        openAddModal(button.closest('.speed-dial-group'));
+    });
+});
 
 // The address shown over a tile opens upwards at the bottom of the window
 document.addEventListener('mouseover', function (event) {
@@ -227,24 +792,17 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('resize', closeMenu);
 });
 
-// Size of the tiles: the button opens a slider, which resizes them as it moves
-// and saves on release, in the setting speed_dial_tile_size. speed_dial.php
-// renders the width on <body>, css/speed-dial.css derives the rest from it.
+// Size of the tiles, or in the list of its icons: the button opens the slider
+// of the view shown, which resizes them as it moves and keeps the size in this
+// browser, under the key the slider names (speed_dial_tile_size,
+// speed_dial_list_icon_size). Both sizes are variables on <html>,
+// css/speed-dial.css derives the rest from them.
 document.addEventListener('DOMContentLoaded', function () {
     var wrapper = document.getElementById('speedDialSize');
     if (!wrapper) return;
 
     var button = document.getElementById('speedDialSizeBtn');
     var popover = document.getElementById('speedDialSizePopover');
-    var slider = document.getElementById('speedDialSizeInput');
-    var value = document.getElementById('speedDialSizeValue');
-    var saved = slider.value;
-
-    function showSize(size) {
-        slider.value = size;
-        value.textContent = size;
-        document.body.style.setProperty('--speed-dial-tile-width', size + 'px');
-    }
 
     function setOpen(open) {
         popover.hidden = !open;
@@ -253,33 +811,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     button.addEventListener('click', function () {
         setOpen(popover.hidden);
-        if (!popover.hidden) slider.focus();
+        var shown = popover.querySelector('.speed-dial-size-field:not([hidden]) input');
+        if (!popover.hidden && shown) shown.focus();
     });
 
-    slider.addEventListener('input', function () {
-        showSize(slider.value);
-    });
+    popover.querySelectorAll('input[type="range"][data-store]').forEach(function (slider) {
+        var value = slider.parentNode.querySelector('.speed-dial-size-value');
 
-    slider.addEventListener('change', function () {
-        var before = saved;
-        var size = slider.value;
-        saved = size;
+        slider.addEventListener('input', function () {
+            value.textContent = slider.value;
+            document.documentElement.style.setProperty(slider.getAttribute('data-var'), slider.value + 'px');
+            if (slider.getAttribute('data-var') === '--speed-dial-list-icon' && window.speedDialLayoutList) window.speedDialLayoutList();
+        });
 
-        fetch('api/v1/settings/speed_dial_tile_size', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            credentials: 'same-origin',
-            body: JSON.stringify({ value: size })
-        }).then(function (response) {
-            return window.readApiJson(response).then(function (data) {
-                if (!response.ok || !data || !data.success) {
-                    throw new Error((data && (data.error || data.message)) || ('HTTP ' + response.status));
-                }
-            });
-        }).catch(function (error) {
-            saved = before;
-            showSize(before);
-            window.modalAlert.alert(window.apiErrorMessage(error), 'error');
+        slider.addEventListener('change', function () {
+            window.speedDialStoreSize(slider.getAttribute('data-store'), slider.value);
         });
     });
 
@@ -296,7 +842,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Colour of a group's label, from its right-click menu, saved straight away in
 // the setting speed_dial_label_colors: note id => #rrggbb. Touch
-// screens keep their own menu: a long press moves the group.
+// screens keep their own menu: a long press moves the group. The menu ends
+// with "Element visibility", opened on the rows of the labels.
 document.addEventListener('DOMContentLoaded', function () {
     var grid = document.getElementById('speedDialGrid');
     var menu = document.getElementById('noteTitleMenu');
@@ -399,11 +946,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // The panel on the "Group titles" row, the label's frame and background
+    // just under it (js/icon-sidebar-colors.js)
+    var visibilityItem = menu.querySelector('[data-speed-dial-visibility]');
+    if (visibilityItem) {
+        visibilityItem.addEventListener('click', function () {
+            closeMenu(false);
+            var contextMenu = window.PoznoteIconContextMenu;
+            if (contextMenu && typeof contextMenu.revealKey === 'function') {
+                contextMenu.revealKey('panel:speed-dial-group-titles');
+            } else {
+                window.location.href = 'settings.php?open=ui-customization';
+            }
+        });
+    }
+
     menu.addEventListener('contextmenu', function (event) { event.preventDefault(); });
     menu.addEventListener('keydown', function (event) {
         if (event.key === 'Tab') {
             // Tabbing cycles inside the menu rather than leaving it open behind the focus
-            var items = Array.prototype.slice.call(swatches);
+            var items = Array.prototype.slice.call(menu.querySelectorAll('.note-title-menu-swatch, .note-title-menu-item'));
             var next = items.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
             event.preventDefault();
             items[(next + items.length) % items.length].focus();
@@ -443,14 +1005,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return workspace !== '' && !isFiltered();
     }
 
-    function syncDraggable() {
-        var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        var draggable = !coarse && tilesReorderable();
-        items.forEach(function (item) {
-            item.setAttribute('draggable', draggable ? 'true' : 'false');
-        });
-    }
-
     function applyFilter() {
         var query = input.value.trim().toLowerCase();
         var shown = 0;
@@ -474,8 +1028,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         grid.classList.toggle('is-filtered', query !== '');
         noResults.hidden = shown > 0;
+        window.speedDialLayoutList();
         input.parentNode.classList.toggle('has-value', input.value !== '');
-        syncDraggable();
     }
 
     input.addEventListener('input', applyFilter);
@@ -484,66 +1038,611 @@ document.addEventListener('DOMContentLoaded', function () {
         applyFilter();
         input.focus();
     });
-    syncDraggable();
 
     // --- Moving a tile ------------------------------------------------------
+    // Nothing moves while a card is dragged but the copy that follows the
+    // pointer (moving the cards live moved far too much, dev 2026-12-15): a
+    // bar shows where it will land, above or below a card of the list or a
+    // group, left or right of a tile, and the cards slide once when it is let
+    // go. In the list, the card takes the column it is dropped in and the
+    // other columns do not move. Every empty spot of the list takes a drop:
+    // while there is room, an empty column on each side starts a new one,
+    // and anywhere else the card goes into the nearest column, under its
+    // card just above the pointer. The columns of every card are saved with
+    // the order (speed_dial_column).
 
-    var dragged = null; // the item being moved, by mouse or finger
+    var dragged = null;     // the item being moved, by mouse or finger
+    var dropTarget = null;  // { item, after } where it lands
+    var reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    // A group takes the whole width: above or below it, not beside it
-    function dropPosition(event, item) {
-        var rect = item.getBoundingClientRect();
-        if (item.classList.contains('speed-dial-group')) {
-            return event.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-        }
-        return event.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
+    function itemAt(element) {
+        var item = element && element.closest ? element.closest('.speed-dial-item') : null;
+        return item && item.parentNode === grid ? item : null;
     }
 
-    // Tile under the pointer or, over a gap, the nearest one, so a drop
-    // between two tiles still lands somewhere.
-    function findDropTarget(event) {
-        if (!event.target || !event.target.closest) return null;
-        var direct = event.target.closest('.speed-dial-item');
-        if (direct && direct !== dragged) {
-            return { tile: direct, position: dropPosition(event, direct) };
+    // Moves done in the DOM, then each card slides from where it was
+    function withSlide(change) {
+        var before = new Map();
+        if (!reducedMotion) {
+            items.forEach(function (item) {
+                if (!item.hidden) before.set(item, item.getBoundingClientRect());
+            });
         }
-        if (direct || !grid.contains(event.target)) return null;
+        change();
+        window.speedDialLayoutList();
+        before.forEach(function (rect, item) {
+            var now = item.getBoundingClientRect();
+            var dx = rect.left - now.left;
+            var dy = rect.top - now.top;
+            if (!dx && !dy) return;
+            item.style.transition = 'none';
+            item.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+            item.getBoundingClientRect();
+            item.style.transition = 'transform 160ms ease';
+            item.style.transform = '';
+        });
+    }
 
-        var best = null;
-        items.forEach(function (tile) {
-            if (tile === dragged) return;
-            var rect = tile.getBoundingClientRect();
-            var dx = event.clientX < rect.left ? rect.left - event.clientX : (event.clientX > rect.right ? event.clientX - rect.right : 0);
-            var dy = event.clientY < rect.top ? rect.top - event.clientY : (event.clientY > rect.bottom ? event.clientY - rect.bottom : 0);
-            var distance = dx * dx + dy * dy;
-            if (!best || distance < best.distance) {
-                best = { tile: tile, distance: distance };
+    grid.addEventListener('transitionend', function (event) {
+        var item = event.target;
+        if (event.propertyName === 'transform' && item.classList && item.classList.contains('speed-dial-item')) {
+            item.style.removeProperty('transition');
+        }
+    });
+
+    function isList() {
+        return grid.classList.contains('is-list');
+    }
+
+    // Above or below a card of the list or a group, left or right of a tile
+    function sideOf(item, x, y) {
+        var rect = item.getBoundingClientRect();
+        if (isList() || item.classList.contains('speed-dial-group')) {
+            return y > rect.top + rect.height / 2;
+        }
+        return x > rect.left + rect.width / 2;
+    }
+
+    // In the list's empty space: left or right of the columns, a new column
+    // (when its zone is there); elsewhere the nearest column sideways, after
+    // its card just above the pointer, or before its first card
+    function emptySpotAt(x, y) {
+        if (!isList()) return null;
+        var shown = Array.prototype.filter.call(items, function (item) { return !item.hidden; });
+        if (!shown.length || y < grid.getBoundingClientRect().top - 8) return null;
+        var rects = new Map();
+        var left = Infinity;
+        var right = -Infinity;
+        shown.forEach(function (item) {
+            var rect = item.getBoundingClientRect();
+            rects.set(item, rect);
+            left = Math.min(left, rect.left);
+            right = Math.max(right, rect.right);
+        });
+        if (x < left && newColumns.start) return { zone: newColumns.start };
+        if (x > right && newColumns.end) return { zone: newColumns.end };
+        var slotLeft = null;
+        var nearest = Infinity;
+        shown.forEach(function (item) {
+            var rect = rects.get(item);
+            var distance = x < rect.left ? rect.left - x : (x > rect.right ? x - rect.right : 0);
+            if (distance < nearest) {
+                nearest = distance;
+                slotLeft = rect.left;
             }
         });
-        return best ? { tile: best.tile, position: dropPosition(event, best.tile) } : null;
+        var above = null;
+        var first = null;
+        shown.forEach(function (item) {
+            var rect = rects.get(item);
+            if (item === dragged || Math.abs(rect.left - slotLeft) > 2) return;
+            if (rect.top <= y && (!above || rect.top > rects.get(above).top)) above = item;
+            if (!first || rect.top < rects.get(first).top) first = item;
+        });
+        if (above) return { item: above, after: true };
+        return first ? { item: first, after: false } : null;
     }
 
-    function clearDropIndicators() {
-        items.forEach(function (tile) {
-            tile.classList.remove('drop-before', 'drop-after');
+    function columnOf(item) {
+        return parseInt(item.getAttribute('data-layout-column'), 10) || 1;
+    }
+
+    // The card next to this one: in the list, the next one of its column
+    function neighbourOf(item, after) {
+        var node = after ? nextItem(item) : previousItem(item);
+        if (isList()) {
+            while (node && columnOf(node) !== columnOf(item)) node = after ? nextItem(node) : previousItem(node);
+        }
+        return node;
+    }
+
+    // Where a drop at this point would land, or null when it would change nothing
+    function landingAt(element, x, y) {
+        if (isLinkDrag()) return linkLandingAt(element, x, y);
+        var zone = element && element.closest ? element.closest('.speed-dial-new-column') : null;
+        var target = zone && (zone === newColumns.start || zone === newColumns.end) ? { zone: zone } : null;
+        var item = target ? null : itemAt(element);
+        if (item && item !== dragged) target = { item: item, after: sideOf(item, x, y) };
+        if (!target && !item) target = emptySpotAt(x, y);
+        if (!target) return null;
+        if (target.zone) {
+            // Alone in the first or the last column: it is there already
+            var alone = !Array.prototype.some.call(items, function (card) {
+                return card !== dragged && !card.hidden && columnOf(card) === columnOf(dragged);
+            });
+            var count = parseInt(grid.getAttribute('data-layout-columns'), 10) || 1;
+            var edge = target.zone === newColumns.start ? 1 : count;
+            return alone && columnOf(dragged) === edge ? null : target;
+        }
+        // Right before or right after itself: no move
+        return neighbourOf(target.item, target.after) === dragged ? null : target;
+    }
+
+    // --- Moving a link of a group -------------------------------------------
+    // A link of a group moves on its own, in both views, within its group or
+    // into another one (let go out of the groups, it becomes a note): its whole line of the note goes along (the server marks
+    // data-movable only on a link alone on its line, data-line being that
+    // line). The line takes the shape of the line it lands next to (list item
+    // or paragraph), and both notes are written through the API with the
+    // version just read, as the + button does.
+
+    function isLinkDrag() {
+        return !!dragged && dragged.parentNode !== grid;
+    }
+
+    function linkTileAt(element) {
+        var tile = element && element.closest ? element.closest('.speed-dial-group .speed-dial-tile[data-line]') : null;
+        return tile && grid.contains(tile) ? tile : null;
+    }
+
+    function linkLandingAt(element, x, y) {
+        var zone = element && element.closest ? element.closest('.speed-dial-new-column') : null;
+        if (zone && (zone === newColumns.start || zone === newColumns.end)) return { zone: zone, newNote: true };
+        var tile = linkTileAt(element);
+        if (tile === dragged) return null;
+        var target = null;
+        if (tile) {
+            var rect = tile.getBoundingClientRect();
+            var after = isList() ? y > rect.top + rect.height / 2 : x > rect.left + rect.width / 2;
+            target = { item: tile, after: after, link: true };
+        } else if (element && element.closest) {
+            // The empty end of a row: after its last link; the title: before
+            // the group's first link
+            var row = element.closest('.speed-dial-group-row');
+            var group = element.closest('.speed-dial-group');
+            var links = (row || group) ? (row || group).querySelectorAll('.speed-dial-tile[data-line]') : [];
+            var candidates = Array.prototype.filter.call(links, function (link) { return link !== dragged; });
+            if (row && candidates.length) target = { item: candidates[candidates.length - 1], after: true, link: true };
+            else if (group && candidates.length) target = { item: candidates[0], after: false, link: true };
+        }
+        if (target) {
+            var neighbour = target.after ? target.item.nextElementSibling : target.item.previousElementSibling;
+            return neighbour === dragged ? null : target;
+        }
+        // Out of the groups: a note of its own, where a card would land
+        var card = itemAt(element);
+        if (card) return card.classList.contains('speed-dial-group') ? null : { item: card, after: sideOf(card, x, y), newNote: true };
+        var spot = emptySpotAt(x, y);
+        if (spot) {
+            spot.newNote = true;
+            return spot;
+        }
+        // The tile view's empty space: at the end
+        if (isList() || y < grid.getBoundingClientRect().top - 8) return null;
+        var last = null;
+        Array.prototype.forEach.call(grid.children, function (child) {
+            if (child.classList.contains('speed-dial-item') && !child.classList.contains('speed-dial-ghost') && !child.hidden) last = child;
+        });
+        return last ? { item: last, after: true, newNote: true } : null;
+    }
+
+    function linkUrlOf(tile) {
+        var link = tile.querySelector('.speed-dial-link[data-url]');
+        return link ? link.getAttribute('data-url') : '';
+    }
+
+    function noteUrl(noteId) {
+        return 'api/v1/notes/' + encodeURIComponent(noteId) + (workspace ? '?workspace=' + encodeURIComponent(workspace) : '');
+    }
+
+    function requestNote(noteId, options) {
+        return fetch(noteUrl(noteId), Object.assign({ credentials: 'same-origin', headers: { 'Accept': 'application/json' } }, options || {})).then(function (response) {
+            return window.readApiJson(response).then(function (data) {
+                if (!response.ok || !data || data.success === false) {
+                    var error = new Error((data && (data.error || data.message)) || ('HTTP ' + response.status));
+                    error.httpStatus = response.status;
+                    throw error;
+                }
+                return data.note || {};
+            });
         });
     }
 
-    function showDropIndicator(target) {
-        clearDropIndicators();
-        if (target) target.tile.classList.add(target.position === 'before' ? 'drop-before' : 'drop-after');
+    function writeNote(noteId, lines, version) {
+        return requestNote(noteId, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                content: lines.map(function (line) { return line.text; }).join('\n'),
+                if_version: version,
+                content_format: 'markdown'
+            })
+        });
     }
 
-    function endDrag() {
-        clearDropIndicators();
-        if (dragged) dragged.classList.remove('is-dragging');
-        dragged = null;
+    var LIST_MARKER = /^(\s*)([-*+]|\d+[.)])\s+/;
+
+    function isBlank(line) {
+        return !line || !line.text.trim();
     }
 
-    // Moved at once; on failure the tile goes back and the error is shown.
-    function moveTile(tile, target) {
-        var previousNext = tile.nextElementSibling;
-        grid.insertBefore(tile, target.position === 'before' ? target.tile : target.tile.nextElementSibling);
+    function linesOf(content) {
+        return String(content || '').replace(/\r\n/g, '\n').split('\n').map(function (text, index) {
+            return { text: text, orig: index };
+        });
+    }
+
+    function lineIndex(lines, orig) {
+        for (var i = 0; i < lines.length; i++) {
+            if (lines[i].orig === orig) return i;
+        }
+        return -1;
+    }
+
+    // Takes the moved line out; a paragraph also gives back one of the blank
+    // lines around it
+    function takeLine(lines, orig, url) {
+        var index = lineIndex(lines, orig);
+        if (index < 0 || lines[index].text.indexOf(url) === -1) throw new Error('changed');
+        var line = lines[index];
+        var count = 1;
+        if (!LIST_MARKER.test(line.text) && (index === 0 || isBlank(lines[index - 1])) && isBlank(lines[index + 1])) {
+            count = lines[index + 1] ? 2 : 1;
+            if (count === 1 && index > 0) index--, count = 2;
+        }
+        lines.splice(index, count);
+        return line;
+    }
+
+    // Puts it back next to the target line, in that line's shape
+    function putLine(lines, line, orig, url, after) {
+        var index = lineIndex(lines, orig);
+        if (index < 0 || lines[index].text.indexOf(url) === -1) throw new Error('changed');
+        var target = lines[index].text;
+        var marker = target.match(LIST_MARKER);
+        var own = line.text.match(LIST_MARKER);
+        var body = own ? line.text.slice(own[0].length) : line.text.replace(/^\s+/, '');
+        var moved = { text: marker ? marker[1] + marker[2] + ' ' + body : body, orig: -1, moved: true };
+        var added = [moved];
+        if (!marker) {
+            // A paragraph of its own, as the links around it
+            if (after) {
+                added.unshift({ text: '', orig: -1 });
+                if (lines[index + 1] && !isBlank(lines[index + 1])) added.push({ text: '', orig: -1 });
+            } else {
+                added.push({ text: '', orig: -1 });
+                if (index > 0 && !isBlank(lines[index - 1])) added.unshift({ text: '', orig: -1 });
+            }
+        }
+        Array.prototype.splice.apply(lines, [after ? index + 1 : index, 0].concat(added));
+    }
+
+    // Where each line of the note went: old line -> new line, and the moved one
+    function lineMap(lines) {
+        var map = {};
+        var moved = -1;
+        lines.forEach(function (line, index) {
+            if (line.moved) moved = index;
+            else if (line.orig >= 0) map[line.orig] = index;
+        });
+        return { map: map, moved: moved };
+    }
+
+    function moveLinkLines(fromId, toId, fromLine, toLine, fromUrl, toUrl, after, attempt) {
+        var same = fromId === toId;
+        return Promise.all([requestNote(fromId), same ? null : requestNote(toId)]).then(function (notes) {
+            var source = linesOf(notes[0].content);
+            var target = same ? source : linesOf(notes[1].content);
+            var line = takeLine(source, fromLine, fromUrl);
+            putLine(target, line, toLine, toUrl, after);
+            var result = {};
+            result[fromId] = lineMap(source);
+            result[toId] = lineMap(target);
+            if (same) return writeNote(fromId, source, notes[0].version).then(function () { return result; });
+            // The link added before it is taken away: a failure in between
+            // leaves it twice, never nowhere
+            return writeNote(toId, target, notes[1].version).then(function () {
+                return writeNote(fromId, source, notes[0].version).catch(function (error) {
+                    error.halfDone = true;
+                    throw error;
+                });
+            }).then(function () { return result; });
+        }).catch(function (error) {
+            // Changed between the read and the write: read again, once
+            if (error.httpStatus === 409 && !error.halfDone && attempt < 1) {
+                return moveLinkLines(fromId, toId, fromLine, toLine, fromUrl, toUrl, after, attempt + 1);
+            }
+            throw error;
+        });
+    }
+
+    function moveLink(tile, target) {
+        var fromGroup = tile.closest('.speed-dial-group');
+        var toGroup = target.item.closest('.speed-dial-group');
+        var fromId = fromGroup.getAttribute('data-note-id');
+        var toId = toGroup.getAttribute('data-note-id');
+        var fromRow = tile.parentNode;
+        var next = tile.nextSibling;
+        var fromLine = parseInt(tile.getAttribute('data-line'), 10);
+        var toLine = parseInt(target.item.getAttribute('data-line'), 10);
+        target.item.parentNode.insertBefore(tile, target.after ? target.item.nextSibling : target.item);
+
+        moveLinkLines(fromId, toId, fromLine, toLine, linkUrlOf(tile), linkUrlOf(target.item), target.after, 0).then(function (result) {
+            // The notes written count as changed: their place is kept
+            return postOrder({ note_id: parseInt(fromId, 10) }).catch(function () { /* the links moved all the same */ }).then(function () {
+                return result;
+            });
+        }).then(function (result) {
+            (fromId === toId ? [fromId] : [fromId, toId]).forEach(function (noteId) {
+                grid.querySelectorAll('.speed-dial-group[data-note-id="' + noteId + '"] .speed-dial-tile[data-line]').forEach(function (link) {
+                    if (link === tile) return;
+                    var line = result[noteId].map[link.getAttribute('data-line')];
+                    if (line !== undefined) link.setAttribute('data-line', String(line));
+                });
+            });
+            tile.setAttribute('data-line', String(result[toId].moved));
+            // A group left with one link, or an empty row, is drawn otherwise
+            if (!fromRow.querySelector('.speed-dial-tile') || fromGroup.querySelectorAll('.speed-dial-tile').length < 2) {
+                window.location.reload();
+            }
+        }).catch(function (error) {
+            if (error.halfDone) {
+                window.location.reload();
+                return;
+            }
+            fromRow.insertBefore(tile, next && next.parentNode === fromRow ? next : null);
+            var message = grid.getAttribute('data-txt-reorder-error');
+            var detail = error.message === 'changed' ? grid.getAttribute('data-txt-link-changed') : (error && window.apiErrorMessage(error));
+            window.modalAlert.alert(detail ? message + ' ' + detail : message, 'error');
+        });
+    }
+
+    // A link let go out of the groups becomes a note of its own, named after
+    // it, in the folder of the note it leaves, placed where it was dropped:
+    // the new note is written first, then the link taken out of its note,
+    // then the new note put in its place (and its column in the list). The
+    // page is then drawn again, the new tile with its icon.
+    // The notes in the order the page shows them, which a rank is taken from:
+    // the cards never placed follow their last change, which writing a link
+    // into a note would otherwise turn into a new place
+    function visibleOrder() {
+        return Array.prototype.filter.call(grid.children, function (child) {
+            return child.classList.contains('speed-dial-item') && !child.classList.contains('speed-dial-ghost');
+        }).map(function (card) { return parseInt(card.getAttribute('data-note-id'), 10); });
+    }
+
+    function postOrder(body) {
+        body.scope = 'speed_dial';
+        body.workspace = workspace;
+        body.board = document.body.getAttribute('data-board') || '';
+        body.visible_order = visibleOrder();
+        return fetch('api/v1/notes/reorder', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(body)
+        }).then(function (response) {
+            return window.readApiJson(response).then(function (data) {
+                if (!response.ok || !data || !data.success) {
+                    throw new Error((data && (data.error || data.message)) || ('HTTP ' + response.status));
+                }
+            });
+        });
+    }
+
+    function newNotePlacement(target) {
+        var cards = Array.prototype.filter.call(grid.children, function (child) {
+            return child.classList.contains('speed-dial-item') && !child.classList.contains('speed-dial-ghost');
+        });
+        var count = parseInt(grid.getAttribute('data-layout-columns'), 10) || 1;
+        if (target.zone) {
+            var start = target.zone.getAttribute('data-side') === 'start';
+            var edge = start ? cards[0] : cards[cards.length - 1];
+            return { targetId: edge ? edge.getAttribute('data-note-id') : null, position: start ? 'before' : 'after', column: start ? 0 : count + 1 };
+        }
+        return { targetId: target.item.getAttribute('data-note-id'), position: target.after ? 'after' : 'before', column: columnOf(target.item) };
+    }
+
+    // Every card's column with the new note's, numbered from 1 without gaps
+    function columnsWith(noteId, column) {
+        var columns = {};
+        var values = [];
+        items.forEach(function (card) {
+            columns[card.getAttribute('data-note-id')] = columnOf(card);
+        });
+        columns[noteId] = column;
+        Object.keys(columns).forEach(function (id) {
+            if (values.indexOf(columns[id]) === -1) values.push(columns[id]);
+        });
+        values.sort(function (a, b) { return a - b; });
+        Object.keys(columns).forEach(function (id) {
+            columns[id] = values.indexOf(columns[id]) + 1;
+        });
+        return columns;
+    }
+
+    function linkToNewNote(tile, target) {
+        var fromId = tile.closest('.speed-dial-group').getAttribute('data-note-id');
+        var fromLine = parseInt(tile.getAttribute('data-line'), 10);
+        var label = (tile.querySelector('.speed-dial-label') || {}).textContent || '';
+        var place = newNotePlacement(target);
+        var list = isList();
+        var created = null;
+        tile.classList.add('is-dragging');
+
+        requestNote(fromId).then(function (note) {
+            var lines = linesOf(note.content);
+            var line = takeLine(lines, fromLine, linkUrlOf(tile));
+            var own = line.text.match(LIST_MARKER);
+            var body = own ? line.text.slice(own[0].length) : line.text.trim();
+            return fetch('api/v1/notes', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    heading: label.trim(),
+                    content: body + '\n',
+                    type: 'markdown',
+                    tags: document.body.getAttribute('data-board') || 'speed-dial',
+                    workspace: workspace,
+                    folder_id: note.folder_id || undefined
+                })
+            }).then(function (response) {
+                return window.readApiJson(response).then(function (data) {
+                    if (!response.ok || !data || !data.note) throw new Error((data && (data.error || data.message)) || ('HTTP ' + response.status));
+                    created = data.note.id;
+                    return writeNote(fromId, lines, note.version);
+                });
+            });
+        }).then(function () {
+            var body = { note_id: created };
+            if (place.targetId) {
+                body.target_note_id = parseInt(place.targetId, 10);
+                body.position = place.position;
+            }
+            if (list) body.columns = columnsWith(created, place.column);
+            return postOrder(body);
+        }).then(function () {
+            window.location.reload();
+        }).catch(function (error) {
+            // The new note is there: what the server holds is drawn again
+            if (created) {
+                window.location.reload();
+                return;
+            }
+            tile.classList.remove('is-dragging');
+            var message = grid.getAttribute('data-txt-reorder-error');
+            var detail = error.message === 'changed' ? grid.getAttribute('data-txt-link-changed') : (error && window.apiErrorMessage(error));
+            window.modalAlert.alert(detail ? message + ' ' + detail : message, 'error');
+        });
+    }
+
+    function markOf(target, on) {
+        if (!target) return;
+        if (target.zone) target.zone.classList.toggle('is-target', on);
+        else if (on) target.item.classList.add(target.after ? 'drop-after' : 'drop-before');
+        else target.item.classList.remove('drop-before', 'drop-after');
+    }
+
+    function aimAt(target) {
+        if (!dragged) return;
+        if (dropTarget && target && dropTarget.item === target.item && dropTarget.zone === target.zone && dropTarget.after === target.after) return;
+        markOf(dropTarget, false);
+        dropTarget = target;
+        markOf(dropTarget, true);
+    }
+
+    // Empty columns left of the list's first one and right of its last one,
+    // while one more fits: a card dropped on either starts a new column
+    var newColumns = { start: null, end: null };
+
+    function showNewColumns() {
+        var count = parseInt(grid.getAttribute('data-layout-columns'), 10) || 0;
+        var fit = parseInt(grid.getAttribute('data-layout-fit'), 10) || 1;
+        var max = parseInt(grid.getAttribute('data-max-columns'), 10) || 12;
+        if (!isList() || !count || count >= fit || count >= max) return;
+        var gridRect = grid.getBoundingClientRect();
+        var first = Infinity;
+        var last = -Infinity;
+        var width = 0;
+        items.forEach(function (item) {
+            if (item.hidden) return;
+            var rect = item.getBoundingClientRect();
+            first = Math.min(first, rect.left);
+            last = Math.max(last, rect.right);
+            width = Math.max(width, rect.width);
+        });
+        var gap = parseFloat(getComputedStyle(grid).getPropertyValue('--speed-dial-list-gap')) || 16;
+        function zone(side, left, zoneWidth) {
+            if (zoneWidth < 100) return null;
+            var element = document.createElement('div');
+            element.className = 'speed-dial-new-column';
+            element.setAttribute('data-side', side);
+            element.textContent = grid.getAttribute('data-txt-new-column') || 'New column';
+            element.style.left = (left - gridRect.left) + 'px';
+            element.style.width = zoneWidth + 'px';
+            element.style.height = Math.max(120, gridRect.height) + 'px';
+            grid.appendChild(element);
+            return element;
+        }
+        var startWidth = Math.min(width, first - gap - gridRect.left);
+        newColumns.start = zone('start', first - gap - startWidth, startWidth);
+        newColumns.end = zone('end', last + gap, Math.min(width, gridRect.right - last - gap));
+    }
+
+    function beginDrag(item) {
+        dragged = item;
+        dropTarget = null;
+        grid.classList.add('is-reordering');
+        document.documentElement.classList.add('speed-dial-dragging');
+        showNewColumns();
+    }
+
+    // A link of a group alone on its line moves on its own
+    function movableLinkAt(element) {
+        var tile = element.closest ? element.closest('.speed-dial-group .speed-dial-tile[data-movable]') : null;
+        return tile && grid.contains(tile) ? tile : null;
+    }
+
+    function previousItem(item) {
+        var node = item.previousElementSibling;
+        while (node && !node.classList.contains('speed-dial-item')) node = node.previousElementSibling;
+        return node;
+    }
+
+    function nextItem(item) {
+        var node = item.nextElementSibling;
+        while (node && !node.classList.contains('speed-dial-item')) node = node.nextElementSibling;
+        return node;
+    }
+
+    function putBack(item, next, columns) {
+        withSlide(function () {
+            grid.insertBefore(item, next && next.parentNode === grid ? next : null);
+            if (columns) {
+                columns.forEach(function (value, card) {
+                    card.setAttribute('data-column', value);
+                });
+            }
+        });
+    }
+
+    // The columns of the list after a drop: each card keeps the one it was
+    // shown in, the dropped card takes its own, numbered from 1 without gaps
+    function placeColumns(item, column) {
+        var columns = {};
+        var values = [];
+        items.forEach(function (card) {
+            var value = card === item ? column : columnOf(card);
+            columns[card.getAttribute('data-note-id')] = value;
+            if (values.indexOf(value) === -1) values.push(value);
+        });
+        values.sort(function (a, b) { return a - b; });
+        items.forEach(function (card) {
+            var id = card.getAttribute('data-note-id');
+            columns[id] = values.indexOf(columns[id]) + 1;
+            card.setAttribute('data-column', String(columns[id]));
+        });
+        return columns;
+    }
+
+    // Saves the place the card was let go at, next to the card before it or,
+    // first in the grid, the one after it, and in the list the columns. On
+    // failure it goes back.
+    function save(item, backTo, columns, oldColumns) {
+        var previous = previousItem(item);
+        var target = previous || nextItem(item);
+        if (!target) return;
 
         fetch('api/v1/notes/reorder', {
             method: 'POST',
@@ -551,9 +1650,11 @@ document.addEventListener('DOMContentLoaded', function () {
             credentials: 'same-origin',
             body: JSON.stringify({
                 scope: 'speed_dial',
-                note_id: parseInt(tile.getAttribute('data-note-id'), 10),
-                target_note_id: parseInt(target.tile.getAttribute('data-note-id'), 10),
-                position: target.position,
+                note_id: parseInt(item.getAttribute('data-note-id'), 10),
+                target_note_id: parseInt(target.getAttribute('data-note-id'), 10),
+                position: previous ? 'after' : 'before',
+                columns: columns || undefined,
+                visible_order: visibleOrder(),
                 workspace: workspace,
                 board: document.body.getAttribute('data-board') || ''
             })
@@ -564,66 +1665,74 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         }).catch(function (error) {
-            grid.insertBefore(tile, previousNext);
+            putBack(item, backTo, oldColumns);
             var detail = error && window.apiErrorMessage(error);
             var message = grid.getAttribute('data-txt-reorder-error');
             window.modalAlert.alert(detail ? message + ' ' + detail : message, 'error');
         });
     }
 
-    // Mouse
-
-    grid.addEventListener('dragstart', function (event) {
-        var tile = event.target && event.target.closest ? event.target.closest('.speed-dial-item') : null;
-        if (!tile || !tilesReorderable()) {
-            event.preventDefault();
+    // Let go where the bar shows: moved there, then saved. Elsewhere, or
+    // Escape: nothing changes.
+    function endDrag(keep) {
+        var item = dragged;
+        var target = dropTarget;
+        dragged = null;
+        dropTarget = null;
+        grid.classList.remove('is-reordering');
+        document.documentElement.classList.remove('speed-dial-dragging');
+        markOf(target, false);
+        [newColumns.start, newColumns.end].forEach(function (zone) { if (zone) zone.remove(); });
+        newColumns = { start: null, end: null };
+        if (!item) return;
+        item.classList.remove('is-dragging');
+        if (!keep || !target) return;
+        if (target.link) {
+            moveLink(item, target);
             return;
         }
-        dragged = tile;
-        // Firefox needs data for the drag to start at all
-        try {
-            event.dataTransfer.setData('text/plain', tile.getAttribute('data-note-id'));
-            event.dataTransfer.effectAllowed = 'move';
-        } catch (error) { /* ignore */ }
-        // Faded once the browser has taken its drag image of the tile
-        setTimeout(function () { tile.classList.add('is-dragging'); }, 0);
-    });
+        if (target.newNote) {
+            linkToNewNote(item, target);
+            return;
+        }
+        var next = item.nextSibling;
+        var list = isList();
+        var oldColumns = new Map();
+        items.forEach(function (card) { oldColumns.set(card, card.getAttribute('data-column') || '0'); });
+        var columns = null;
+        var startZone = !!target.zone && target.zone.getAttribute('data-side') === 'start';
+        withSlide(function () {
+            if (target.zone) {
+                // First or last in the order, next to the card now first or
+                // last in the grid
+                var cards = Array.prototype.filter.call(grid.children, function (card) {
+                    return card !== item && card.classList.contains('speed-dial-item');
+                });
+                if (startZone) grid.insertBefore(item, cards[0] || null);
+                else grid.insertBefore(item, cards.length ? cards[cards.length - 1].nextSibling : null);
+            } else {
+                grid.insertBefore(item, target.after ? target.item.nextSibling : target.item);
+            }
+            if (list) {
+                var count = parseInt(grid.getAttribute('data-layout-columns'), 10) || 1;
+                columns = placeColumns(item, target.zone ? (startZone ? 0 : count + 1) : columnOf(target.item));
+            }
+        });
+        save(item, next, columns, oldColumns);
+    }
 
-    grid.addEventListener('dragover', function (event) {
-        if (!dragged) return;
-        var target = findDropTarget(event);
-        showDropIndicator(target);
-        if (!target) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-    });
-
-    grid.addEventListener('dragleave', function (event) {
-        if (!dragged) return;
-        // Moving between children of the grid is not leaving it
-        if (event.relatedTarget && grid.contains(event.relatedTarget)) return;
-        clearDropIndicators();
-    });
-
-    grid.addEventListener('drop', function (event) {
-        if (!dragged) return;
-        event.preventDefault();
-        var target = findDropTarget(event);
-        var tile = dragged;
-        endDrag();
-        if (target) moveTile(tile, target);
-    });
-
-    // Cancelled drags (Escape, drop outside the grid)
-    grid.addEventListener('dragend', endDrag);
-
-    // Touch
+    // A copy of the card follows the pointer or the finger. Not the browser's
+    // own drag and drop for the mouse: Chromium lost its drop now and then,
+    // and the same code then serves the mouse and the finger.
 
     var LONG_PRESS_MS = 450;
     // How far the finger may wander before a press counts as a scroll, and
     // how far a held tile must move before it is dragged
     var TOUCH_SLOP = 8;
-    var press = null; // the finger currently down on a tile
+    // How far the mouse moves before a press picks the card up
+    var MOUSE_SLOP = 5;
+    var press = null; // the mouse button or the finger down on a card
+    var swallowClick = false;
 
     function activatePress() {
         if (!press || press.active) return;
@@ -634,7 +1743,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function startTouchDrag() {
+    function startGhostDrag() {
         var rect = press.tile.getBoundingClientRect();
         var ghost = press.tile.cloneNode(true);
         ghost.classList.add('speed-dial-ghost');
@@ -642,17 +1751,18 @@ document.addEventListener('DOMContentLoaded', function () {
         ghost.style.top = rect.top + 'px';
         ghost.style.width = rect.width + 'px';
         ghost.style.height = rect.height + 'px';
-        document.body.appendChild(ghost);
-        dragged = press.tile;
-        dragged.classList.add('is-dragging');
+        ghost.style.removeProperty('grid-row-end');
+        // In the grid, which the look of a list card depends on; fixed, so
+        // out of its layout
+        grid.appendChild(ghost);
+        beginDrag(press.tile);
+        press.tile.classList.add('is-dragging');
         press.ghost = ghost;
         press.frame = requestAnimationFrame(autoScroll);
     }
 
-    function updateTouchTarget() {
-        var element = document.elementFromPoint(press.x, press.y);
-        press.target = element ? findDropTarget({ target: element, clientX: press.x, clientY: press.y }) : null;
-        showDropIndicator(press.target);
+    function updateTarget() {
+        aimAt(landingAt(document.elementFromPoint(press.x, press.y), press.x, press.y));
     }
 
     // Scrolls the page while the finger holds a tile near the top or the
@@ -670,7 +1780,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var scroller = document.scrollingElement || document.documentElement;
             var before = scroller.scrollTop;
             scroller.scrollTop = before + speed;
-            if (scroller.scrollTop !== before) updateTouchTarget();
+            if (scroller.scrollTop !== before) updateTarget();
         }
         press.frame = requestAnimationFrame(autoScroll);
     }
@@ -680,21 +1790,100 @@ document.addEventListener('DOMContentLoaded', function () {
         press = null;
         if (!ended) return null;
         clearTimeout(ended.timer);
+        if (ended.mouse) {
+            document.removeEventListener('mousemove', onMouseMove, true);
+            document.removeEventListener('mouseup', onMouseUp, true);
+            document.removeEventListener('keydown', onDragKey, true);
+        }
         if (ended.ghost) {
             cancelAnimationFrame(ended.frame);
             ended.ghost.remove();
-            var tile = dragged;
-            endDrag();
-            if (drop && ended.target) moveTile(tile, ended.target);
+            endDrag(drop);
         }
         return ended;
     }
 
+    // Mouse
+
+    function moveGhost(event) {
+        press.x = event.clientX;
+        press.y = event.clientY;
+        press.ghost.style.transform = 'translate(' + (press.x - press.startX) + 'px, ' + (press.y - press.startY) + 'px)';
+        updateTarget();
+    }
+
+    function onMouseMove(event) {
+        if (!press || !press.mouse) return;
+        if (!press.ghost) {
+            if (Math.abs(event.clientX - press.startX) <= MOUSE_SLOP && Math.abs(event.clientY - press.startY) <= MOUSE_SLOP) return;
+            startGhostDrag();
+        }
+        event.preventDefault();
+        moveGhost(event);
+    }
+
+    function onMouseUp() {
+        if (!press || !press.mouse) return;
+        // A card was carried: the click that follows the release is not a click on it
+        if (press.ghost) {
+            swallowClick = true;
+            setTimeout(function () { swallowClick = false; }, 0);
+        }
+        finishPress(true);
+    }
+
+    function onDragKey(event) {
+        if (event.key !== 'Escape' || !press || !press.ghost) return;
+        event.preventDefault();
+        event.stopPropagation();
+        finishPress(false);
+    }
+
+    grid.addEventListener('mousedown', function (event) {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        // A finger has its long press; its emulated mouse events are not a drag
+        if (event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents) return;
+        var tile = movableLinkAt(event.target) || itemAt(event.target);
+        if (!tile || event.target.closest('.speed-dial-edit, .speed-dial-add') || !tilesReorderable()) return;
+        finishPress(false);
+        // No text selection, which the move would otherwise extend; the
+        // click that follows a press without a move still opens the link
+        event.preventDefault();
+        press = {
+            tile: tile,
+            mouse: true,
+            startX: event.clientX,
+            startY: event.clientY,
+            x: event.clientX,
+            y: event.clientY,
+            active: true,
+            ghost: null,
+            frame: 0,
+            timer: 0
+        };
+        document.addEventListener('mousemove', onMouseMove, true);
+        document.addEventListener('mouseup', onMouseUp, true);
+        document.addEventListener('keydown', onDragKey, true);
+    });
+
+    grid.addEventListener('click', function (event) {
+        if (!swallowClick) return;
+        swallowClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+
+    window.addEventListener('blur', function () {
+        if (press && press.mouse) finishPress(false);
+    });
+
+    // Touch
+
     grid.addEventListener('touchstart', function (event) {
         finishPress(false);
         if (event.touches.length !== 1 || !event.target.closest) return;
-        var tile = event.target.closest('.speed-dial-item');
-        if (!tile || event.target.closest('.speed-dial-edit') || !tilesReorderable()) return;
+        var tile = movableLinkAt(event.target) || itemAt(event.target);
+        if (!tile || event.target.closest('.speed-dial-edit, .speed-dial-add') || !tilesReorderable()) return;
         var touch = event.touches[0];
         press = {
             tile: tile,
@@ -704,7 +1893,6 @@ document.addEventListener('DOMContentLoaded', function () {
             y: touch.clientY,
             active: false,
             ghost: null,
-            target: null,
             frame: 0,
             timer: setTimeout(activatePress, LONG_PRESS_MS)
         };
@@ -726,10 +1914,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (event.cancelable) event.preventDefault();
         if (!press.ghost) {
             if (!moved) return;
-            startTouchDrag();
+            startGhostDrag();
         }
         press.ghost.style.transform = 'translate(' + (press.x - press.startX) + 'px, ' + (press.y - press.startY) + 'px)';
-        updateTouchTarget();
+        updateTarget();
     }, { passive: false });
 
     grid.addEventListener('touchend', function (event) {
@@ -751,19 +1939,38 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-// Help button of the toolbar: what the page is and how to fill it, in a modal.
-// The start page address is written relative in the page and made absolute here.
+// The start page address of the help is written relative in the page and
+// made absolute here: in the modal, and on the page while it is empty
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.speed-dial-help-url[data-path]').forEach(function (url) {
+        try {
+            url.textContent = new URL(url.getAttribute('data-path'), window.location.href).href;
+        } catch (e) { /* keep the relative address */ }
+    });
+});
+
+// The example of the help: the tile view or the list view
+document.addEventListener('click', function (event) {
+    var button = event.target.closest ? event.target.closest('.speed-dial-help-example-switch button[data-example]') : null;
+    if (!button) return;
+    var examples = button.closest('.speed-dial-help-examples');
+    var shown = button.getAttribute('data-example');
+    examples.querySelectorAll('.speed-dial-help-example').forEach(function (image) {
+        image.hidden = image.getAttribute('data-example') !== shown;
+    });
+    examples.querySelectorAll('.speed-dial-help-example-switch button').forEach(function (other) {
+        var on = other === button;
+        other.classList.toggle('is-active', on);
+        other.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+});
+
+// Help button of the toolbar: what the page is and how to fill it, in a modal
 document.addEventListener('DOMContentLoaded', function () {
     var button = document.getElementById('speedDialHelpBtn');
     var modal = document.getElementById('speedDialHelpModal');
     if (!button || !modal) return;
     var closeButton = document.getElementById('speedDialHelpClose');
-    var url = document.getElementById('speedDialHelpStartUrl');
-    if (url) {
-        try {
-            url.textContent = new URL(url.getAttribute('data-path'), window.location.href).href;
-        } catch (e) { /* keep the relative address */ }
-    }
 
     function isOpen() {
         return modal.style.display === 'flex';
@@ -772,6 +1979,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function open() {
         modal.style.display = 'flex';
         modal.scrollTop = 0;
+        var body = modal.querySelector('.speed-dial-help-body');
+        if (body) body.scrollTop = 0;
         // Taller than a phone screen: it opens on its first line, not on the button
         if (closeButton) closeButton.focus({ preventScroll: true });
     }

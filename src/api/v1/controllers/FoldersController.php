@@ -3372,6 +3372,11 @@ class FoldersController {
         $workspaceParam = isset($data['workspace']) ? trim((string)$data['workspace']) : null;
         $scope = isset($data['scope']) ? strtolower(trim((string)$data['scope'])) : 'sidebar';
 
+        if ($scope === 'speed_dial') {
+            $this->reorderSpeedDial($data, $noteId, $targetNoteId, $position, $workspaceParam);
+            return;
+        }
+
         if ($noteId <= 0 || $targetNoteId <= 0) {
             $this->sendError('note_id and target_note_id are required', 400);
             return;
@@ -3417,18 +3422,6 @@ class FoldersController {
         $targetFolderId = $targetNote['folder_id'] !== null ? (int)$targetNote['folder_id'] : null;
         $currentFolderId = $note['folder_id'] !== null ? (int)$note['folder_id'] : null;
         $changesFolder = $currentFolderId !== $targetFolderId;
-
-        if ($scope === 'speed_dial') {
-            $board = (string)($data['board'] ?? POZNOTE_SPEED_DIAL_TAG);
-            if (!poznoteSpeedDialIsBoardTag($board)
-                || !poznoteHasSpeedDialTag((string)$note['tags'], $board) || !poznoteHasSpeedDialTag((string)$targetNote['tags'], $board)) {
-                $this->sendError('Speed dial reordering needs two notes of the speed dial', 400);
-                return;
-            }
-            $this->speedDialBoard = $board;
-            $this->reorderNoteOnBoard($scope, $note, $targetNoteId, $position, $targetWorkspace, $currentFolderId);
-            return;
-        }
 
         if ($scope !== 'sidebar') {
             // Cards are only rearranged among the siblings shown together on
@@ -3551,6 +3544,132 @@ class FoldersController {
                 'target_note_id' => $targetNoteId,
                 'display_order' => $insertIndex + 1,
             ],
+            'share_delta' => 0
+        ]);
+    }
+
+    /**
+     * Scope "speed_dial" of reorderNote(): a rank among the speed dial's tiles
+     * (entries.speed_dial_order) and, from its list view, the columns its
+     * cards stand in (entries.speed_dial_column, discussion #1881).
+     * "columns" maps note ids to a column: the view sends where every card
+     * stands after a drop, so that the cards never placed keep the column
+     * they were shown in. target_note_id may be left out when only the
+     * columns change (a card dropped into a new column). "visible_order",
+     * the note ids in the order the page shows them, is what a rank is taken
+     * from: cards never placed are ranked by their last change, so a link
+     * moved between two notes would otherwise reorder them. Alone, it saves
+     * that order as it is. Every note named must carry the speed dial's tag,
+     * in the workspace of the moved note.
+     */
+    private function reorderSpeedDial(array $data, int $noteId, int $targetNoteId, string $position, ?string $workspaceParam): void {
+        $board = (string)($data['board'] ?? POZNOTE_SPEED_DIAL_TAG);
+        if (!poznoteSpeedDialIsBoardTag($board)) {
+            $this->sendError('Unknown speed dial', 400);
+            return;
+        }
+        $columns = null;
+        if (array_key_exists('columns', $data)) {
+            $columns = poznoteSpeedDialNormalizeColumns($data['columns']);
+            if ($columns === null) {
+                $this->sendError('columns must map note ids to a column from 1 to ' . POZNOTE_SPEED_DIAL_MAX_COLUMNS, 400);
+                return;
+            }
+        }
+        $visibleOrder = [];
+        if (array_key_exists('visible_order', $data)) {
+            $raw = $data['visible_order'];
+            if (!is_array($raw) || count($raw) > 2000 || array_filter($raw, static fn($id) => !is_int($id) && !(is_string($id) && ctype_digit($id)))) {
+                $this->sendError('visible_order must be a list of note ids', 400);
+                return;
+            }
+            $visibleOrder = array_values(array_unique(array_map('intval', $raw)));
+        }
+        if ($noteId <= 0 || ($targetNoteId <= 0 && $columns === null && !$visibleOrder)) {
+            $this->sendError('note_id, and target_note_id, columns or visible_order, are required', 400);
+            return;
+        }
+        if ($targetNoteId > 0 && !in_array($position, ['before', 'after'], true)) {
+            $this->sendError('position must be before or after', 400);
+            return;
+        }
+        if ($noteId === $targetNoteId) {
+            $this->sendError('Note cannot be reordered relative to itself', 400);
+            return;
+        }
+
+        $stmt = $this->db->prepare('SELECT id, folder, folder_id, workspace, tags FROM entries WHERE id = ? AND trash = 0');
+        $stmt->execute([$noteId]);
+        $note = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$note) {
+            $this->sendError('Note not found', 404);
+            return;
+        }
+        $workspace = (string)$note['workspace'];
+        if ($workspaceParam !== null && $workspaceParam !== '' && $workspaceParam !== $workspace) {
+            $this->sendError('Workspace does not match the note', 400);
+            return;
+        }
+
+        // The notes of this speed dial in this workspace
+        $this->speedDialBoard = $board;
+        $onBoard = array_flip($this->getOrderedSpeedDialNoteIds($workspace, 0));
+        if (!isset($onBoard[$noteId]) || ($targetNoteId > 0 && !isset($onBoard[$targetNoteId]))) {
+            $this->sendError('Speed dial reordering needs notes of the speed dial', 400);
+            return;
+        }
+        foreach (array_merge(array_keys($columns ?? []), $visibleOrder) as $id) {
+            if (!isset($onBoard[$id])) {
+                $this->sendError('Speed dial reordering needs notes of the speed dial', 400);
+                return;
+            }
+        }
+
+        if ($columns) {
+            try {
+                $this->db->beginTransaction();
+                $update = $this->db->prepare('UPDATE entries SET speed_dial_column = ? WHERE id = ?');
+                foreach ($columns as $id => $column) {
+                    $update->execute([$column, $id]);
+                }
+                $this->db->commit();
+            } catch (Exception $e) {
+                if ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+                $this->sendError('Failed to save the columns: ' . $e->getMessage(), 500);
+                return;
+            }
+        }
+
+        if ($targetNoteId > 0) {
+            $folderId = $note['folder_id'] !== null ? (int)$note['folder_id'] : null;
+            $this->reorderNoteOnBoard('speed_dial', $note, $targetNoteId, $position, $workspace, $folderId, $visibleOrder);
+            return;
+        }
+
+        if ($visibleOrder) {
+            $ordered = array_merge($visibleOrder, array_values(array_diff(array_keys($onBoard), $visibleOrder)));
+            try {
+                $this->db->beginTransaction();
+                $update = $this->db->prepare('UPDATE entries SET speed_dial_order = ? WHERE id = ?');
+                foreach ($ordered as $index => $id) {
+                    $update->execute([$index + 1, $id]);
+                }
+                $this->db->commit();
+            } catch (Exception $e) {
+                if ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+                $this->sendError('Failed to save the order: ' . $e->getMessage(), 500);
+                return;
+            }
+        }
+
+        $this->sendJson([
+            'success' => true,
+            'message' => 'Columns saved',
+            'note' => ['id' => $noteId, 'workspace' => $workspace, 'scope' => 'speed_dial', 'speed_dial_column' => $columns[$noteId] ?? null],
             'share_delta' => 0
         ]);
     }

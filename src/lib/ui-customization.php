@@ -539,6 +539,7 @@ function poznotePanelUiSelectors(): array {
         // The same chip on the dashboard, where it opens the scope
         'dashboard-scope' => 'body.dashboard-page .poznote-page-title-workspace',
         'speed-dial-edit' => '.speed-dial-edit',
+        'speed-dial-add' => '.speed-dial-add',
         'speed-dial-labels' => '.speed-dial-label',
         'speed-dial-icons' => '.speed-dial-icon',
         'speed-dial-group-titles' => '.speed-dial-group-title',
@@ -643,8 +644,14 @@ function poznoteBuildUiCustomizationRules(array $hiddenKeys) {
                 $rules[] = '.note-embed .note-embed-header { background: transparent !important; border-bottom-color: transparent !important; }';
             } elseif ($id === 'speed-dial-group-rules') {
                 $rules[] = '.speed-dial-group-rule { visibility: hidden !important; }';
+            } elseif ($id === 'speed-dial-group-title-border') {
+                // The border of a group's label: its text stays, in the label's colour
+                $rules[] = '.speed-dial-group-name { border-color: transparent !important; }';
+            } elseif ($id === 'speed-dial-group-title-background') {
+                // The ground of a group's label: its text stays, in the label's colour
+                $rules[] = '.speed-dial-group-name { background: transparent !important; }';
             } elseif ($id === 'speed-dial-frame') {
-                $rules[] = '.speed-dial-tile { border-color: transparent !important; background: transparent !important; }';
+                $rules[] = '.speed-dial-tile, .speed-dial-grid.is-list > .speed-dial-group { border-color: transparent !important; background: transparent !important; }';
             } elseif ($id === 'preview-code-block-delete') {
                 // The bin button of a code block in the markdown preview, which
                 // the preview has no other use for and which a misclick next to
