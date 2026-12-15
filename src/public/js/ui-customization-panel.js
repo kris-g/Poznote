@@ -486,6 +486,15 @@
                 syncNoteControls();
                 return;
             }
+            // Toggle on click: the menu closes for good, the next click on the
+            // button steps to the next view
+            if (e.target.closest && e.target.closest('#markdownViewMenuCycle')) {
+                e.preventDefault();
+                setViewMenuOpen(false);
+                setViewButtonCycles(true);
+                button.focus();
+                return;
+            }
             // The settings entry is a link and follows it; anything else closes
             if (!viewMenu.contains(e.target) || e.target.closest('a')) setViewMenuOpen(false);
         });

@@ -331,10 +331,14 @@ body:has(#ai-chat-panel.ai-chat-open) #edgeAiChatBtn {
 }
 
 /* No right click under a finger. The separator goes with the hint when it
-   has nothing left to separate (no settings entry on another account). */
+   has nothing left to separate (no settings entry on another account).
+   "Toggle on click" of the view menu goes too: the only way back to the
+   menu is the button's right-click menu, so a phone would be stuck. */
 @media (pointer: coarse) {
     .page-more-menu-hint,
-    .page-more-menu-separator:has(+ .page-more-menu-hint) {
+    .page-more-menu-separator:has(+ .page-more-menu-hint),
+    #markdownViewMenuCycle,
+    .page-more-menu-separator:has(+ #markdownViewMenuCycle) {
         display: none;
     }
 }

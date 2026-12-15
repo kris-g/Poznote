@@ -231,9 +231,13 @@ require_once __DIR__ . '/markdown_syntax_content.php';
                     <span><?php echo t_h('common.customize_menu', [], 'Customize this menu'); ?></span>
                 </a>
                 <?php endif; ?>
-                <!-- How to have the click step through the views instead:
-                     the button's right-click menu -->
-                <div class="page-more-menu-hint" role="none"><?php echo t_h('common.right_click_toggle_hint', [], 'Right-click the button to toggle on click instead'); ?></div>
+                <!-- Have the click step through the views instead of opening
+                     this menu (markdown_view_button_cycle); the button's
+                     right-click menu switches it back -->
+                <button type="button" id="markdownViewMenuCycle" class="page-more-menu-item" role="menuitem">
+                    <i class="lucide lucide-repeat"></i>
+                    <span><?php echo t_h('common.click_toggles', [], 'Toggle on click'); ?></span>
+                </button>
             </div>
         </div>
         <?php endif; ?>
