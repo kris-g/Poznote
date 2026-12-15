@@ -644,6 +644,12 @@ function poznoteBuildUiCustomizationRules(array $hiddenKeys) {
                 $rules[] = '.note-embed .note-embed-header { background: transparent !important; border-bottom-color: transparent !important; }';
             } elseif ($id === 'speed-dial-group-rules') {
                 $rules[] = '.speed-dial-group-rule { visibility: hidden !important; }';
+            } elseif ($id === 'speed-dial-group-title-border') {
+                // The border of a group's label: its text stays, in the label's colour
+                $rules[] = '.speed-dial-group-name { border-color: transparent !important; }';
+            } elseif ($id === 'speed-dial-group-title-background') {
+                // The ground of a group's label: its text stays, in the label's colour
+                $rules[] = '.speed-dial-group-name { background: transparent !important; }';
             } elseif ($id === 'speed-dial-frame') {
                 $rules[] = '.speed-dial-tile, .speed-dial-grid.is-list > .speed-dial-group { border-color: transparent !important; background: transparent !important; }';
             } elseif ($id === 'preview-code-block-delete') {

@@ -6080,6 +6080,8 @@
       "edit": "「ノートを開く」ボタン",
       "frame": "タイルの枠",
       "group_titles": "グループのタイトル",
+      "group_title_border": "グループラベルの枠",
+      "group_title_background": "グループラベルの背景",
       "group_rules": "グループの区切り線",
       "size": "タイルサイズのボタン",
       "boards": "スピードダイヤルの一覧",

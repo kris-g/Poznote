@@ -6080,6 +6080,8 @@
       "edit": "Botó Obre la nota",
       "frame": "Marcs dels mosaics",
       "group_titles": "Títols dels grups",
+      "group_title_border": "Marc de les etiquetes de grup",
+      "group_title_background": "Fons de les etiquetes de grup",
       "group_rules": "Separadors dels grups",
       "size": "Botó de mida de les rajoles",
       "boards": "Llista d'accessos ràpids",

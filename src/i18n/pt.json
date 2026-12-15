@@ -6236,6 +6236,8 @@
       "edit": "Botão Abrir a nota",
       "frame": "Molduras dos mosaicos",
       "group_titles": "Títulos dos grupos",
+      "group_title_border": "Moldura das etiquetas de grupo",
+      "group_title_background": "Fundo das etiquetas de grupo",
       "group_rules": "Separadores dos grupos",
       "size": "Botão de tamanho dos mosaicos",
       "boards": "Lista de acessos rápidos",

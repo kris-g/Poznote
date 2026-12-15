@@ -6080,6 +6080,8 @@
       "edit": "Knop De notitie openen",
       "frame": "Tegelkaders",
       "group_titles": "Groepstitels",
+      "group_title_border": "Rand van groepslabels",
+      "group_title_background": "Achtergrond van groepslabels",
       "group_rules": "Groepsscheidingen",
       "size": "Knop Tegelgrootte",
       "boards": "Lijst van snelkiezers",

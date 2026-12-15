@@ -6340,6 +6340,8 @@
       "edit": "Bouton Ouvrir la note",
       "frame": "Cadres des tuiles",
       "group_titles": "Titres des groupes",
+      "group_title_border": "Cadre des étiquettes de groupe",
+      "group_title_background": "Fond des étiquettes de groupe",
       "group_rules": "Séparateurs des groupes",
       "size": "Bouton de taille des tuiles",
       "boards": "Liste des accès rapides",

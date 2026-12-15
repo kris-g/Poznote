@@ -842,7 +842,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Colour of a group's label, from its right-click menu, saved straight away in
 // the setting speed_dial_label_colors: note id => #rrggbb. Touch
-// screens keep their own menu: a long press moves the group.
+// screens keep their own menu: a long press moves the group. The menu ends
+// with "Element visibility", opened on the rows of the labels.
 document.addEventListener('DOMContentLoaded', function () {
     var grid = document.getElementById('speedDialGrid');
     var menu = document.getElementById('noteTitleMenu');
@@ -945,11 +946,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // The panel on the "Group titles" row, the label's frame and background
+    // just under it (js/icon-sidebar-colors.js)
+    var visibilityItem = menu.querySelector('[data-speed-dial-visibility]');
+    if (visibilityItem) {
+        visibilityItem.addEventListener('click', function () {
+            closeMenu(false);
+            var contextMenu = window.PoznoteIconContextMenu;
+            if (contextMenu && typeof contextMenu.revealKey === 'function') {
+                contextMenu.revealKey('panel:speed-dial-group-titles');
+            } else {
+                window.location.href = 'settings.php?open=ui-customization';
+            }
+        });
+    }
+
     menu.addEventListener('contextmenu', function (event) { event.preventDefault(); });
     menu.addEventListener('keydown', function (event) {
         if (event.key === 'Tab') {
             // Tabbing cycles inside the menu rather than leaving it open behind the focus
-            var items = Array.prototype.slice.call(swatches);
+            var items = Array.prototype.slice.call(menu.querySelectorAll('.note-title-menu-swatch, .note-title-menu-item'));
             var next = items.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
             event.preventDefault();
             items[(next + items.length) % items.length].focus();

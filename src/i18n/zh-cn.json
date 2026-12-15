@@ -6332,6 +6332,8 @@
       "edit": "“打开笔记”按钮",
       "frame": "磁贴边框",
       "group_titles": "分组标题",
+      "group_title_border": "分组标签的边框",
+      "group_title_background": "分组标签的背景",
       "group_rules": "分组分隔线",
       "size": "磁贴大小按钮",
       "boards": "快速访问列表",

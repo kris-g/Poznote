@@ -6235,6 +6235,8 @@
       "edit": "Schaltfläche „Notiz öffnen“",
       "frame": "Kachelrahmen",
       "group_titles": "Gruppentitel",
+      "group_title_border": "Rahmen der Gruppenlabels",
+      "group_title_background": "Hintergrund der Gruppenlabels",
       "group_rules": "Gruppentrennlinien",
       "size": "Schaltfläche für die Kachelgröße",
       "boards": "Liste der Schnellwahlen",

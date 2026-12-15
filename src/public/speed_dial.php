@@ -388,6 +388,9 @@ $cache_v = rawurlencode(poznoteBuildAssetCacheVersion(getAppVersion()));
 				<button type="button" class="note-title-menu-swatch" data-color="<?php echo $color['hex']; ?>" style="background-color: <?php echo htmlspecialchars(poznoteIconColorCss($color['hex']), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo $colorName; ?>" aria-label="<?php echo $colorName; ?>"></button>
 				<?php endforeach; ?>
 			</div>
+			<?php // The rows of the labels in Element visibility (js/speed-dial.js) ?>
+			<div class="note-title-menu-separator"></div>
+			<button type="button" class="note-title-menu-item" data-speed-dial-visibility><i class="lucide lucide-eye-off"></i><span><?php echo t_h('modals.ui_customization.panel_title', [], 'Element visibility'); ?></span></button>
 		</div>
 		<?php endif; ?>
 	</div>

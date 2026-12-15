@@ -534,6 +534,8 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-workspace" checked><span><?php echo t_h('speed_dial.visibility.workspace', [], 'Workspace selector'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialFilter" checked><span><?php echo t_h('modals.ui_customization.dashboard_filter_bar', [], 'Filter bar'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-titles" checked><span><?php echo t_h('speed_dial.visibility.group_titles', [], 'Group titles'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-title-border" checked><span><?php echo t_h('speed_dial.visibility.group_title_border', [], 'Group label frame'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-title-background" checked><span><?php echo t_h('speed_dial.visibility.group_title_background', [], 'Group label background'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-rules" checked><span><?php echo t_h('speed_dial.visibility.group_rules', [], 'Group separators'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-frame" checked><span><?php echo t_h('speed_dial.visibility.frame', [], 'Tile frames'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-icons" checked><span><?php echo t_h('speed_dial.visibility.icons', [], 'Tile icons'); ?></span></label>

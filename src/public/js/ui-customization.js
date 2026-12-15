@@ -500,6 +500,8 @@
         'panel:note-scroll-arrows': '.note-scroll-edge-controls',
         'panel:speed-dial-frame': '.speed-dial-tile',
         'panel:speed-dial-group-rules': '.speed-dial-group-rule',
+        'panel:speed-dial-group-title-border': '.speed-dial-group-name',
+        'panel:speed-dial-group-title-background': '.speed-dial-group-name',
         'panel:preview-code-block-delete': '.markdown-preview .code-block-delete-btn',
         'panel:code-block-collapse': '.code-block-collapse-btn, .code-block-collapsed-summary, .markdown-codemirror-host .cm-live-code-collapse, .markdown-codemirror-host .cm-live-code-lines-count',
         'tasklist:frame': '.task-list-container .task-item',
@@ -618,6 +620,12 @@
                     rules.push('.note-embed .note-embed-header { background: transparent !important; border-bottom-color: transparent !important; }');
                 } else if (id === 'speed-dial-group-rules') {
                     rules.push('.speed-dial-group-rule { visibility: hidden !important; }');
+                } else if (id === 'speed-dial-group-title-border') {
+                    // The border of a group's label: its text stays
+                    rules.push('.speed-dial-group-name { border-color: transparent !important; }');
+                } else if (id === 'speed-dial-group-title-background') {
+                    // The ground of a group's label: its text stays
+                    rules.push('.speed-dial-group-name { background: transparent !important; }');
                 } else if (id === 'speed-dial-frame') {
                     rules.push('.speed-dial-tile, .speed-dial-grid.is-list > .speed-dial-group { border-color: transparent !important; background: transparent !important; }');
                 } else if (id === 'preview-code-block-delete') {

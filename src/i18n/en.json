@@ -6080,6 +6080,8 @@
       "edit": "Open the note button",
       "frame": "Tile frames",
       "group_titles": "Group titles",
+      "group_title_border": "Group label frame",
+      "group_title_background": "Group label background",
       "group_rules": "Group separators",
       "size": "Tile size button",
       "boards": "List of speed dials",
