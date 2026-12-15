@@ -122,14 +122,6 @@ test('only a named speed dial has a background key, the same whatever the case',
     assertTrue(preg_match('/^[0-9a-f]{10}$/', poznoteSpeedDialBackgroundKey('speed-dial-a')) === 1);
 });
 
-test('the view is tiles unless the list was chosen', function () {
-    assertSame('list', poznoteSpeedDialView('list'));
-    assertSame('tiles', poznoteSpeedDialView('tiles'));
-    assertSame('tiles', poznoteSpeedDialView(''));
-    assertSame('tiles', poznoteSpeedDialView(null));
-    assertSame('tiles', poznoteSpeedDialView('grid'));
-});
-
 test('a link without a name is named after its site, www. left out', function () {
     assertSame('youtube.com', poznoteSpeedDialHostLabel('https://www.youtube.com/watch?v=1'));
     assertSame('discuss.pixls.us', poznoteSpeedDialHostLabel('https://discuss.pixls.us/'));
@@ -164,10 +156,3 @@ test('each link knows its line, movable when alone on it', function () {
     assertSame([], poznoteSpeedDialLinkLines("no link here"));
 });
 
-test('the list icons: 16 to 48px in steps of 2, 20 when unreadable', function () {
-    assertSame(20, poznoteSpeedDialListIconSize(null));
-    assertSame(20, poznoteSpeedDialListIconSize('big'));
-    assertSame(16, poznoteSpeedDialListIconSize(4));
-    assertSame(48, poznoteSpeedDialListIconSize('300'));
-    assertSame(30, poznoteSpeedDialListIconSize(29.4));
-});

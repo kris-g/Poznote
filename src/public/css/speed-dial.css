@@ -1,5 +1,12 @@
 /* Speed dial (public/speed_dial.php, issue #1714) */
 
+/* The sizes kept by this browser are written over these on <html> by
+   js/speed-dial.js before the first paint (discussion #1881) */
+:root {
+    --speed-dial-tile-width: 140px;
+    --speed-dial-list-icon: 20px;
+}
+
 html.speed-dial-page {
     overflow: auto !important;
     height: auto !important;
@@ -874,14 +881,15 @@ html.speed-dial-dragging * {
     background: var(--pz-bg);
 }
 
-/* The label heads the card, on the left, the + at the right end */
+/* The label heads the card, in the middle as on the tiles, the + at its right */
 .speed-dial-grid.is-list .speed-dial-group-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
     margin: 0 0 6px;
     padding: 0 2px;
-    text-align: left;
+}
+
+/* The same room on both sides, so that a cut label stays in the middle too */
+.speed-dial-grid.is-list .speed-dial-group-title:has(> .speed-dial-add) {
+    grid-template-columns: minmax(24px, 1fr) minmax(0, auto) minmax(24px, 1fr);
 }
 
 .speed-dial-grid.is-list .speed-dial-group-name {
@@ -892,8 +900,6 @@ html.speed-dial-dragging * {
 }
 
 .speed-dial-grid.is-list .speed-dial-add {
-    flex: none;
-    margin-left: auto;
     width: 24px;
     height: 24px;
 }

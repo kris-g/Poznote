@@ -16,6 +16,106 @@
  * saved through POST /api/v1/notes/reorder. Not while the filter is on: a rank
  * among the tiles it leaves has no meaning.
  */
+
+// Tiles or list, the tile size and the list's icon size: choices of this
+// browser (discussion #1881), kept per account through __poznoteUserStorage
+// (js/theme-init.js), never in the account. speed_dial.php calls
+// speedDialApplyStoredDisplay() in the head, so the sizes are on <html> before
+// the first paint, and speedDialSyncDisplay() right after the grid, so the
+// grid and the buttons show the view kept before they are drawn.
+(function () {
+    var KEY_VIEW = 'speed_dial_view';
+    var KEY_TILE = 'speed_dial_tile_size';
+    var KEY_ICON = 'speed_dial_list_icon_size';
+    var bounds = { tile: [60, 260, 140, 10], icon: [16, 48, 20, 2] };
+
+    function storage() {
+        return window.__poznoteUserStorage || null;
+    }
+
+    function read(key) {
+        var store = storage();
+        try { return store ? store.getItem(key) : null; } catch (e) { return null; }
+    }
+
+    function write(key, value) {
+        var store = storage();
+        try { if (store) store.setItem(key, String(value)); } catch (e) { /* storage full or refused */ }
+    }
+
+    // A size within its bounds, on its step; the default when unreadable
+    function clampSize(raw, b) {
+        var number = parseFloat(raw);
+        if (raw === null || raw === '' || !isFinite(number)) return b[2];
+        return Math.round(Math.max(b[0], Math.min(b[1], number)) / b[3]) * b[3];
+    }
+
+    window.speedDialStoredView = function () {
+        return read(KEY_VIEW) === 'list' ? 'list' : 'tiles';
+    };
+
+    window.speedDialStoredSize = function (kind) {
+        return clampSize(read(kind === 'icon' ? KEY_ICON : KEY_TILE), bounds[kind]);
+    };
+
+    window.speedDialStoreView = function (view) {
+        write(KEY_VIEW, view === 'list' ? 'list' : 'tiles');
+    };
+
+    window.speedDialStoreSize = function (key, size) {
+        write(key, size);
+    };
+
+    window.speedDialApplyStoredDisplay = function (options) {
+        options = options || {};
+        if (options.tile) bounds.tile = options.tile;
+        if (options.icon) bounds.icon = options.icon;
+        // A browser that has stored nothing yet starts from the account's
+        // tile size of before, and keeps it from then on
+        if (read(KEY_TILE) === null && options.legacyTileSize !== null && options.legacyTileSize !== undefined) {
+            write(KEY_TILE, clampSize(String(options.legacyTileSize), bounds.tile));
+        }
+        var root = document.documentElement;
+        root.style.setProperty('--speed-dial-tile-width', window.speedDialStoredSize('tile') + 'px');
+        root.style.setProperty('--speed-dial-list-icon', window.speedDialStoredSize('icon') + 'px');
+    };
+
+    // The grid, the view button, the size button and its sliders, as kept
+    window.speedDialSyncDisplay = function () {
+        var view = window.speedDialStoredView();
+        var list = view === 'list';
+        var grid = document.getElementById('speedDialGrid');
+        if (grid) grid.classList.toggle('is-list', list);
+
+        var button = document.getElementById('speedDialViewBtn');
+        if (button) {
+            button.setAttribute('data-view', view);
+            var label = button.getAttribute(list ? 'data-label-tiles' : 'data-label-list');
+            button.title = label;
+            button.setAttribute('aria-label', label);
+            var icon = button.querySelector('.lucide');
+            if (icon) icon.className = 'lucide ' + (list ? 'lucide-grid' : 'lucide-layout-list');
+        }
+
+        var sizeButton = document.getElementById('speedDialSizeBtn');
+        if (sizeButton) {
+            // In the list, the slider sizes the icons
+            var sizeLabel = sizeButton.getAttribute(list ? 'data-label-list' : 'data-label-tiles');
+            sizeButton.title = sizeLabel;
+            sizeButton.setAttribute('aria-label', sizeLabel);
+        }
+        document.querySelectorAll('#speedDialSizePopover .speed-dial-size-field').forEach(function (field) {
+            field.hidden = field.getAttribute('data-view') !== view;
+            var slider = field.querySelector('input[type="range"]');
+            var value = field.querySelector('.speed-dial-size-value');
+            if (!slider) return;
+            var size = window.speedDialStoredSize(slider.getAttribute('data-store') === KEY_ICON ? 'icon' : 'tile');
+            slider.value = size;
+            if (value) value.textContent = size;
+        });
+    };
+})();
+
 (function () {
     var FAVICON_BATCH = 6;
     var FAVICON_PARALLEL = 2;
@@ -321,55 +421,18 @@
     };
 })();
 
-// Tiles or list: one button showing the other view, saved in the setting
-// speed_dial_view. The size button stays: in the list it sizes the icons.
+// Tiles or list: one button showing the other view, kept in this browser
+// (speedDialStoreView above). The size button stays: in the list it sizes the icons.
 document.addEventListener('DOMContentLoaded', function () {
+    window.speedDialSyncDisplay();
     window.speedDialLayoutList();
     var button = document.getElementById('speedDialViewBtn');
-    var grid = document.getElementById('speedDialGrid');
-    if (!button || !grid) return;
-    var sizeButton = document.getElementById('speedDialSizeBtn');
-
-    function show(view) {
-        var list = view === 'list';
-        grid.classList.toggle('is-list', list);
-        button.setAttribute('data-view', view);
-        var label = button.getAttribute(list ? 'data-label-tiles' : 'data-label-list');
-        button.title = label;
-        button.setAttribute('aria-label', label);
-        var icon = button.querySelector('.lucide');
-        if (icon) icon.className = 'lucide ' + (list ? 'lucide-grid' : 'lucide-layout-list');
-        if (sizeButton) {
-            // In the list, the slider sizes the icons
-            var sizeLabel = sizeButton.getAttribute(list ? 'data-label-list' : 'data-label-tiles');
-            sizeButton.title = sizeLabel;
-            sizeButton.setAttribute('aria-label', sizeLabel);
-            document.querySelectorAll('#speedDialSizePopover .speed-dial-size-field').forEach(function (field) {
-                field.hidden = field.getAttribute('data-view') !== view;
-            });
-        }
-        window.speedDialLayoutList();
-    }
+    if (!button) return;
 
     button.addEventListener('click', function () {
-        var before = button.getAttribute('data-view') === 'list' ? 'list' : 'tiles';
-        var view = before === 'list' ? 'tiles' : 'list';
-        show(view);
-        fetch('api/v1/settings/speed_dial_view', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            credentials: 'same-origin',
-            body: JSON.stringify({ value: view })
-        }).then(function (response) {
-            return window.readApiJson(response).then(function (data) {
-                if (!response.ok || !data || !data.success) {
-                    throw new Error((data && (data.error || data.message)) || ('HTTP ' + response.status));
-                }
-            });
-        }).catch(function (error) {
-            show(before);
-            window.modalAlert.alert(window.apiErrorMessage(error), 'error');
-        });
+        window.speedDialStoreView(window.speedDialStoredView() === 'list' ? 'tiles' : 'list');
+        window.speedDialSyncDisplay();
+        window.speedDialLayoutList();
     });
 });
 
@@ -730,10 +793,10 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Size of the tiles, or in the list of its icons: the button opens the slider
-// of the view shown, which resizes them as it moves and saves on release, in
-// the setting the slider names (speed_dial_tile_size, speed_dial_list_icon_size).
-// speed_dial.php renders both sizes on <body>, css/speed-dial.css derives the
-// rest from them.
+// of the view shown, which resizes them as it moves and keeps the size in this
+// browser, under the key the slider names (speed_dial_tile_size,
+// speed_dial_list_icon_size). Both sizes are variables on <html>,
+// css/speed-dial.css derives the rest from them.
 document.addEventListener('DOMContentLoaded', function () {
     var wrapper = document.getElementById('speedDialSize');
     if (!wrapper) return;
@@ -752,42 +815,17 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!popover.hidden && shown) shown.focus();
     });
 
-    popover.querySelectorAll('input[type="range"][data-setting]').forEach(function (slider) {
+    popover.querySelectorAll('input[type="range"][data-store]').forEach(function (slider) {
         var value = slider.parentNode.querySelector('.speed-dial-size-value');
-        var saved = slider.value;
-
-        function showSize(size) {
-            slider.value = size;
-            value.textContent = size;
-            document.body.style.setProperty(slider.getAttribute('data-var'), size + 'px');
-            if (slider.getAttribute('data-var') === '--speed-dial-list-icon' && window.speedDialLayoutList) window.speedDialLayoutList();
-        }
 
         slider.addEventListener('input', function () {
-            showSize(slider.value);
+            value.textContent = slider.value;
+            document.documentElement.style.setProperty(slider.getAttribute('data-var'), slider.value + 'px');
+            if (slider.getAttribute('data-var') === '--speed-dial-list-icon' && window.speedDialLayoutList) window.speedDialLayoutList();
         });
 
         slider.addEventListener('change', function () {
-            var before = saved;
-            var size = slider.value;
-            saved = size;
-
-            fetch('api/v1/settings/' + slider.getAttribute('data-setting'), {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ value: size })
-            }).then(function (response) {
-                return window.readApiJson(response).then(function (data) {
-                    if (!response.ok || !data || !data.success) {
-                        throw new Error((data && (data.error || data.message)) || ('HTTP ' + response.status));
-                    }
-                });
-            }).catch(function (error) {
-                saved = before;
-                showSize(before);
-                window.modalAlert.alert(window.apiErrorMessage(error), 'error');
-            });
+            window.speedDialStoreSize(slider.getAttribute('data-store'), slider.value);
         });
     });
 

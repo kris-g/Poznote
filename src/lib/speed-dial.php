@@ -8,7 +8,7 @@ const POZNOTE_SPEED_DIAL_TAG = 'speed-dial';
 const POZNOTE_SPEED_DIAL_TILE_MIN = 60;
 const POZNOTE_SPEED_DIAL_TILE_MAX = 260;
 const POZNOTE_SPEED_DIAL_TILE_DEFAULT = 140;
-/** The icons of the list view, setting speed_dial_list_icon_size (discussion #1881). */
+/** The icons of the list view (discussion #1881), a choice kept in the browser (js/speed-dial.js). */
 const POZNOTE_SPEED_DIAL_LIST_ICON_MIN = 16;
 const POZNOTE_SPEED_DIAL_LIST_ICON_MAX = 48;
 const POZNOTE_SPEED_DIAL_LIST_ICON_DEFAULT = 20;
@@ -235,14 +235,6 @@ function poznoteSpeedDialNormalizeLabelColors(array $value): array {
 }
 
 /**
- * How the view lays out its notes, setting speed_dial_view (discussion #1881):
- * tiles, or a list with a column per group. One choice for every speed dial.
- */
-function poznoteSpeedDialView($value): string {
-    return $value === 'list' ? 'list' : 'tiles';
-}
-
-/**
  * The columns the list view sends after a drop (discussion #1881): note id =>
  * column, from 1 to POZNOTE_SPEED_DIAL_MAX_COLUMNS. Null when anything in it
  * is not that, so that a bad request changes nothing.
@@ -271,13 +263,11 @@ function poznoteSpeedDialHostLabel(string $url): string {
     return preg_replace('/^www\./i', '', $host) ?? $host;
 }
 
-/** The size of the list view's icons in px, setting speed_dial_list_icon_size, in steps of 2. */
-function poznoteSpeedDialListIconSize($size): int {
-    if (!is_numeric($size)) return POZNOTE_SPEED_DIAL_LIST_ICON_DEFAULT;
-    return (int)(round(max(POZNOTE_SPEED_DIAL_LIST_ICON_MIN, min(POZNOTE_SPEED_DIAL_LIST_ICON_MAX, (float)$size)) / 2) * 2);
-}
-
-/** The width of the tiles in px, setting speed_dial_tile_size: what the slider of the view offers. */
+/**
+ * The width of the tiles in px, what the slider of the view offers. Kept in the
+ * browser since discussion #1881: the account setting speed_dial_tile_size is
+ * only where a browser that has stored nothing yet starts from.
+ */
 function poznoteSpeedDialTileSize($size): int {
     if (!is_numeric($size)) return POZNOTE_SPEED_DIAL_TILE_DEFAULT;
     return (int)(round(max(POZNOTE_SPEED_DIAL_TILE_MIN, min(POZNOTE_SPEED_DIAL_TILE_MAX, (float)$size)) / 10) * 10);

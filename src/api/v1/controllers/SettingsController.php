@@ -827,24 +827,12 @@ class SettingsController {
             return json_encode(poznoteSpeedDialNormalizeLabelColors($decoded), JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE);
         }
 
-        // Size of the tiles of the speed dial (js/speed-dial.js)
+        // Size of the tiles of the speed dial: kept in the browser since
+        // discussion #1881 (js/speed-dial.js), the account value only seeds a
+        // browser that has stored nothing yet. Still accepted for API callers.
         if ($key === 'speed_dial_tile_size') {
             require_once __DIR__ . '/../../../lib/speed-dial.php';
             return (string) poznoteSpeedDialTileSize($value);
-        }
-
-        // Size of the icons of the speed dial's list view (js/speed-dial.js)
-        if ($key === 'speed_dial_list_icon_size') {
-            require_once __DIR__ . '/../../../lib/speed-dial.php';
-            return (string) poznoteSpeedDialListIconSize($value);
-        }
-
-        // Tiles or list on the speed dial (js/speed-dial.js)
-        if ($key === 'speed_dial_view') {
-            if ($value !== 'tiles' && $value !== 'list') {
-                throw new InvalidArgumentException('speed_dial_view must be tiles or list', 400);
-            }
-            return $value;
         }
 
         // Width of the speed dial and of the dashboard (js/page-width.js):
