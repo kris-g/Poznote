@@ -40,21 +40,14 @@ body.speed-dial-page {
     box-sizing: border-box;
 }
 
-/* The slider of the toolbar (js/page-width.js, lib/page-width.php) sizes the
-   grid alone, as a percentage of the room beside the rail; without a setting
-   it is the 1200px column it always was (1160px inside the padding). The
-   title, the speed dials and the toolbar keep that column when the grid gets
-   narrower, and follow it when it gets wider. */
+/* The title, the speed dials and the toolbar keep a 1160px column; the
+   tiles and the list's columns use the whole window (discussion #1881: the
+   page width slider is gone, the columns being the user's). */
 .speed-dial-container > .poznote-page-title,
 .speed-dial-container > .speed-dial-boards,
 .speed-dial-container > .speed-dial-toolbar,
 .speed-dial-container > .speed-dial-empty {
-    max-width: max(1160px, var(--speed-dial-width, 0%));
-    margin-inline: auto;
-}
-
-.speed-dial-container > .speed-dial-grid {
-    max-width: var(--speed-dial-width, 1160px);
+    max-width: 1160px;
     margin-inline: auto;
 }
 
@@ -212,14 +205,21 @@ body.speed-dial-page {
 
 /* The tile size one, a button further left, is centred under it: aligned
    on its right edge it ran over the icon rail on a phone */
-.speed-dial-size:not(.speed-dial-width) > .speed-dial-size-popover {
+.speed-dial-size > .speed-dial-size-popover {
     right: auto;
     left: 50%;
     transform: translateX(-50%);
 }
 
-.speed-dial-size-popover[hidden] {
+.speed-dial-size-popover[hidden],
+.speed-dial-size-field[hidden] {
     display: none;
+}
+
+.speed-dial-size-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .speed-dial-size-popover input {
@@ -265,6 +265,64 @@ body.speed-dial-page {
 .speed-dial-group-title {
     margin-bottom: 14px;
     text-align: center;
+}
+
+/* With the + of the owner: the label stays in the middle, the + at its right */
+.speed-dial-group-title:has(> .speed-dial-add) {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    align-items: center;
+    column-gap: 6px;
+}
+
+.speed-dial-group-title > .speed-dial-group-name {
+    grid-column: 2;
+}
+
+/* Adds a link to the group's note (js/speed-dial.js). Shown with the group
+   under the pointer, always on a touch screen. */
+.speed-dial-add {
+    grid-column: 3;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--pz-radius-pill);
+    background: transparent;
+    color: var(--pz-text-muted);
+    font-size: 15px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.speed-dial-group:hover .speed-dial-add,
+.speed-dial-add:focus-visible {
+    opacity: 1;
+}
+
+.speed-dial-add:hover,
+.speed-dial-add:focus-visible {
+    border-color: var(--pz-border);
+    background: var(--pz-bg);
+    color: var(--pz-accent-text);
+    outline: none;
+}
+
+.speed-dial-add-field {
+    display: block;
+    margin-bottom: 12px;
+}
+
+.speed-dial-add-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--pz-text-muted);
+    font-size: 13px;
 }
 
 /* A label, in the colour of its menu (js/speed-dial.js). Mixed with the page's
@@ -471,64 +529,153 @@ body.speed-dial-page {
     color: var(--pz-accent-text);
 }
 
-/* Dragging, as on the dashboard (css/dashboard.css): the tile fades and the
-   target shows an accent bar on the edge it will land on */
-.speed-dial-item.is-dragging {
-    opacity: 0.45;
+/* Dragging (js/speed-dial.js): the card stays in place, faded, and a bar
+   shows where it will land: beside a tile, above or below a group or a card
+   of the list, in the middle of the gap */
+.speed-dial-item.is-dragging,
+.speed-dial-group .speed-dial-tile.is-dragging {
+    opacity: 0.4;
     transform: none;
 }
 
-.speed-dial-item.drop-before::after,
-.speed-dial-item.drop-after::after {
+.speed-dial-grid > .speed-dial-item.drop-before::after,
+.speed-dial-grid > .speed-dial-item.drop-after::after,
+.speed-dial-group .speed-dial-tile.drop-before::after,
+.speed-dial-group .speed-dial-tile.drop-after::after {
     content: '';
     position: absolute;
-    top: 10px;
-    bottom: 10px;
-    width: 3px;
-    border-radius: var(--pz-radius-sm);
+    top: 6px;
+    bottom: 6px;
+    width: 4px;
+    border-radius: var(--pz-radius-pill);
     background: var(--pz-accent);
     pointer-events: none;
+    /* Over the copy that follows the pointer, which is often right on it */
+    z-index: 1001;
 }
 
-.speed-dial-item.drop-before::after {
-    left: -2px;
+.speed-dial-grid > .speed-dial-item.drop-before::after,
+.speed-dial-group .speed-dial-tile.drop-before::after {
+    left: -10px;
 }
 
-.speed-dial-item.drop-after::after {
-    right: -2px;
+.speed-dial-grid > .speed-dial-item.drop-after::after,
+.speed-dial-group .speed-dial-tile.drop-after::after {
+    right: -10px;
 }
 
-/* Above or below a group, which takes the whole width */
-.speed-dial-group.drop-before::after,
-.speed-dial-group.drop-after::after {
+.speed-dial-grid > .speed-dial-group.drop-before::after,
+.speed-dial-grid > .speed-dial-group.drop-after::after,
+.speed-dial-grid.is-list > .speed-dial-item.drop-before::after,
+.speed-dial-grid.is-list > .speed-dial-item.drop-after::after {
     left: 0;
     right: 0;
+    width: auto;
+    height: 4px;
+}
+
+.speed-dial-grid > .speed-dial-group.drop-before::after,
+.speed-dial-grid.is-list > .speed-dial-item.drop-before::after {
+    top: -10px;
+    bottom: auto;
+}
+
+.speed-dial-grid > .speed-dial-group.drop-after::after,
+.speed-dial-grid.is-list > .speed-dial-item.drop-after::after {
+    top: auto;
+    bottom: -10px;
+}
+
+/* A link of a group, in the list: a line above or below it */
+.speed-dial-grid.is-list .speed-dial-group .speed-dial-tile.drop-before::after,
+.speed-dial-grid.is-list .speed-dial-group .speed-dial-tile.drop-after::after {
+    left: 8px;
+    right: 8px;
     width: auto;
     height: 3px;
 }
 
-.speed-dial-group.drop-before::after {
+.speed-dial-grid.is-list .speed-dial-group .speed-dial-tile.drop-before::after {
     top: -2px;
     bottom: auto;
 }
 
-.speed-dial-group.drop-after::after {
+.speed-dial-grid.is-list .speed-dial-group .speed-dial-tile.drop-after::after {
     top: auto;
     bottom: -2px;
 }
 
-/* The copy that follows a finger */
+/* The hand holds the card wherever the pointer goes */
+html.speed-dial-dragging,
+html.speed-dial-dragging * {
+    cursor: grabbing;
+}
+
+/* Nothing lights up or pops up under a card being moved: no line, no
+   address, no + */
+.speed-dial-grid.is-list.is-reordering .speed-dial-tile:hover {
+    background: transparent;
+}
+
+/* A hovered tile is lifted on a layer of its own, which would put the bar
+   under the copy */
+.speed-dial-grid.is-reordering .speed-dial-tile:hover {
+    z-index: auto;
+    border-color: var(--pz-border);
+    transform: none;
+}
+
+.speed-dial-grid.is-reordering .speed-dial-tile .speed-dial-link[data-url]:hover::after {
+    content: none;
+}
+
+.speed-dial-grid.is-reordering .speed-dial-add,
+.speed-dial-grid.is-reordering .speed-dial-edit {
+    opacity: 0;
+}
+
+/* List view: an empty column right of the last one, shown during a drag
+   while one more fits. A card dropped on it starts a new column. */
+.speed-dial-grid.is-list {
+    position: relative;
+}
+
+.speed-dial-new-column {
+    position: absolute;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 24px;
+    border: 2px dashed var(--pz-border);
+    border-radius: var(--pz-radius-lg);
+    color: var(--pz-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.speed-dial-new-column.is-target {
+    border-color: var(--pz-accent);
+    background: var(--pz-accent-soft);
+    color: var(--pz-accent-text);
+}
+
+/* The copy that follows the pointer or the finger, lifted off the page */
 .speed-dial-ghost {
     position: fixed;
     z-index: 1000;
     margin: 0;
     pointer-events: none;
     transform-origin: center;
+    box-shadow: 0 8px 24px rgba(var(--pz-shadow-rgb), 0.18);
+    opacity: 0.9;
 }
 
 /* No hover to reveal it on a touch screen */
 @media (hover: none) {
-    .speed-dial-edit {
+    .speed-dial-edit,
+    .speed-dial-add {
         opacity: 1;
     }
 
@@ -540,9 +687,110 @@ body.speed-dial-page {
     }
 }
 
-/* Help modal of the toolbar's ? button */
+/* Help modal of the toolbar's ? button: never taller than the screen (the
+   overlay pads 20px above and 16px below), the text scrolling between the
+   title and the Close button */
 .speed-dial-help-modal .modal-content {
+    display: flex;
+    flex-direction: column;
     max-width: 560px;
+    max-height: calc(100vh - 36px);
+    max-height: calc(100dvh - 36px);
+    margin: 0 auto;
+}
+
+.speed-dial-help-modal .modal-content > * {
+    flex-shrink: 0;
+}
+
+.speed-dial-help-modal .speed-dial-help-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* What a speed dial looks like, under the introduction: the tile view or
+   the list view, a switch under the picture */
+.speed-dial-help-examples {
+    margin: 0 0 18px;
+}
+
+.speed-dial-help-example {
+    display: block;
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid var(--pz-border);
+    border-radius: var(--pz-radius-lg);
+}
+
+.speed-dial-help-example[hidden] {
+    display: none;
+}
+
+.speed-dial-help-example-switch {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.speed-dial-help-example-switch button {
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--pz-radius-pill);
+    background: transparent;
+    color: var(--pz-text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.speed-dial-help-example-switch button:hover {
+    color: var(--pz-text);
+}
+
+.speed-dial-help-example-switch button.is-active {
+    border-color: var(--pz-border);
+    background: var(--pz-surface);
+    color: var(--pz-text);
+}
+
+/* The page while it is empty: the help, in a readable column */
+.speed-dial-empty-help {
+    max-width: 560px;
+    margin: 24px auto;
+    text-align: left;
+}
+
+.has-speed-dial-background .speed-dial-empty-help {
+    padding: 20px 24px;
+    border-radius: var(--pz-radius-lg);
+    background: var(--pz-bg);
+}
+
+.speed-dial-empty-title {
+    margin: 0 0 8px;
+    color: var(--pz-text);
+    font-size: 16px;
+    font-weight: var(--pz-weight-semibold);
+    text-align: center;
+}
+
+.speed-dial-empty-help .speed-dial-help-intro {
+    text-align: center;
+}
+
+/* What the buttons of the page do, in a line under the sections */
+.speed-dial-help-more {
+    margin: 18px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--pz-border);
+    color: var(--pz-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .speed-dial-help-intro {
@@ -589,4 +837,157 @@ body.speed-dial-page {
 
 .speed-dial-help-nowrap {
     white-space: nowrap;
+}
+
+/* ---- List view (discussion #1881, setting speed_dial_view) ----
+   The same items, laid out like the bookmarks of a browser: a card per group,
+   a line per link, in centred columns read from top to bottom
+   (js/speed-dial.js places them). The page width decides how many fit;
+   without the script, a grid filled row by row. */
+.speed-dial-grid.is-list {
+    --speed-dial-list-gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 280px));
+    justify-content: center;
+    align-items: start;
+    gap: var(--speed-dial-list-gap);
+}
+
+/* Columns read top to bottom, each card placed on 1px rows by the script */
+.speed-dial-grid.is-list.is-masonry {
+    grid-template-columns: repeat(var(--speed-dial-list-columns, 1), minmax(0, 280px));
+    grid-auto-rows: 1px;
+    row-gap: 0;
+}
+
+.speed-dial-grid.is-list > .speed-dial-item {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    flex: none;
+}
+
+.speed-dial-grid.is-list > .speed-dial-group {
+    padding: 8px 6px 6px;
+    border: 1px solid var(--pz-border);
+    border-radius: var(--pz-radius-lg);
+    background: var(--pz-bg);
+}
+
+/* The label heads the card, on the left, the + at the right end */
+.speed-dial-grid.is-list .speed-dial-group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    padding: 0 2px;
+    text-align: left;
+}
+
+.speed-dial-grid.is-list .speed-dial-group-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.speed-dial-grid.is-list .speed-dial-add {
+    flex: none;
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+}
+
+.speed-dial-grid.is-list .speed-dial-group-row {
+    display: block;
+}
+
+.speed-dial-grid.is-list .speed-dial-group-rule,
+.speed-dial-grid.is-list.is-filtered .speed-dial-group-rule + .speed-dial-group-row {
+    margin: 5px 8px;
+}
+
+/* A line: icon and name, the whole width of the card */
+.speed-dial-grid.is-list .speed-dial-tile {
+    width: auto;
+    border: 0;
+    border-radius: var(--pz-radius);
+    background: transparent;
+    transform: none;
+    transition: background-color 0.15s ease;
+}
+
+.speed-dial-grid.is-list .speed-dial-tile:hover,
+.speed-dial-grid.is-list .speed-dial-tile:focus-within {
+    background: var(--pz-surface-hover);
+    transform: none;
+}
+
+.speed-dial-grid.is-list .speed-dial-link {
+    flex-direction: row;
+    gap: max(10px, calc(var(--speed-dial-list-icon, 20px) * 0.5));
+    padding: 6px 8px;
+    /* The text grows a little with the icons (speed_dial_list_icon_size) */
+    font-size: clamp(14px, calc(var(--speed-dial-list-icon, 20px) * 0.6), 20px);
+}
+
+.speed-dial-grid.is-list .speed-dial-icon {
+    flex: none;
+    width: var(--speed-dial-list-icon, 20px);
+    height: var(--speed-dial-list-icon, 20px);
+    border-radius: var(--pz-radius-sm);
+}
+
+.speed-dial-grid.is-list .speed-dial-icon img {
+    inset: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+}
+
+.speed-dial-grid.is-list .speed-dial-letter {
+    font-size: calc(var(--speed-dial-list-icon, 20px) * 0.6);
+    font-weight: var(--pz-weight-semibold);
+}
+
+.speed-dial-grid.is-list .speed-dial-label {
+    min-width: 0;
+    font-size: inherit;
+}
+
+/* A note with one link, or none, on its own: a card of one line */
+.speed-dial-grid.is-list > .speed-dial-item.speed-dial-tile {
+    border: 1px solid var(--pz-border);
+    border-radius: var(--pz-radius-lg);
+    background: var(--pz-bg);
+}
+
+.speed-dial-grid.is-list > .speed-dial-item.speed-dial-tile:hover,
+.speed-dial-grid.is-list > .speed-dial-item.speed-dial-tile:focus-within {
+    border-color: var(--pz-accent-text);
+    background: var(--pz-bg);
+}
+
+.speed-dial-grid.is-list > .speed-dial-item.speed-dial-tile > .speed-dial-link {
+    padding: 9px 36px 9px 14px;
+}
+
+.speed-dial-grid.is-list .speed-dial-edit {
+    top: 50%;
+    right: 8px;
+    padding: 3px;
+    font-size: 14px;
+    transform: translateY(-50%);
+}
+
+/* The address under the line, from its start */
+@media (hover: hover) {
+    .speed-dial-grid.is-list .speed-dial-link[data-url]:hover::after {
+        left: 8px;
+        transform: none;
+    }
+}
+
+/* Left by the filter: the display rules above would show it again */
+.speed-dial-grid.is-list [hidden] {
+    display: none;
 }

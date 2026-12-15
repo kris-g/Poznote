@@ -833,6 +833,20 @@ class SettingsController {
             return (string) poznoteSpeedDialTileSize($value);
         }
 
+        // Size of the icons of the speed dial's list view (js/speed-dial.js)
+        if ($key === 'speed_dial_list_icon_size') {
+            require_once __DIR__ . '/../../../lib/speed-dial.php';
+            return (string) poznoteSpeedDialListIconSize($value);
+        }
+
+        // Tiles or list on the speed dial (js/speed-dial.js)
+        if ($key === 'speed_dial_view') {
+            if ($value !== 'tiles' && $value !== 'list') {
+                throw new InvalidArgumentException('speed_dial_view must be tiles or list', 400);
+            }
+            return $value;
+        }
+
         // Width of the speed dial and of the dashboard (js/page-width.js):
         // a percentage, empty for the page's own layout
         if ($key === 'speed_dial_width' || $key === 'dashboard_width' || $key === 'attachments_list_width') {

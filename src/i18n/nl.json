@@ -6021,10 +6021,21 @@
   },
   "speed_dial": {
     "title": "Snelkiezer",
-    "empty": "Je snelkiezer is leeg.\n\nOm een tegel toe te voegen, gebruik je \"Toevoegen aan snelkiezer\" in het menu van een notitie of map, of geef je een notitie de tag \"{{tag}}\".\n\nKlikken op de tegel opent de eerste link in de notitie, of de notitie zelf als ze geen link heeft.\nHet pictogram is de eerste afbeelding in de notitie, anders het pictogram van de site, anders de eerste letter van de titel.\n\nEen notitie met meerdere links wordt een groep tegels onder haar titel, en een horizontale lijn (----) begint een nieuwe rij.\nKlikken op de titel van een groep opent de notitie, en met de rechtermuisknop wijzig je de kleur.",
+    "empty": "Je snelkiezer is leeg.",
     "edit_note": "De notitie openen",
     "label_color": "Labelkleur",
     "tile_size": "Tegelgrootte",
+    "view_list": "Lijstweergave",
+    "view_tiles": "Tegelweergave",
+    "add_link": {
+      "button": "Een link toevoegen aan {{name}}",
+      "title": "Link toevoegen",
+      "url": "Adres",
+      "name": "Naam (optioneel)",
+      "confirm": "Toevoegen",
+      "invalid": "Voer een webadres in, zoals https://example.com.",
+      "error": "De link kon niet worden toegevoegd."
+    },
     "add": "Toevoegen aan snelkiezer",
     "added": "Toegevoegd aan de snelkiezer",
     "add_error": "De notitie kon niet aan de snelkiezer worden toegevoegd",
@@ -6050,17 +6061,16 @@
       "title": "Zo werkt de snelkiezer",
       "intro": "De snelkiezer maakt van notities een pagina met linktegels, bedoeld als startpagina van je browser.",
       "add_title": "Een tegel toevoegen",
-      "add": "Kies \"Toevoegen aan snelkiezer\" in het menu van een notitie of een map (bij een map al zijn notities, submappen inbegrepen), of geef een notitie de tag \"{{tag}}\".",
-      "tile_title": "Eén link of geen",
-      "tile": "De notitie is een tegel die deze link opent, of de notitie zelf. Het pictogram is de eerste afbeelding van de notitie, anders het pictogram van de site, anders de eerste letter van de titel.",
-      "group_title": "Meerdere links",
-      "group": "De notitie wordt een groep tegels onder haar titel, één tegel per link, en een horizontale lijn (----) begint een nieuwe rij. Klikken op de titel van de groep opent de notitie, rechtsklikken verandert de kleur.",
-      "boards_title": "Meerdere snelkiezers",
-      "boards": "De knop + maakt nog een snelkiezer, bijvoorbeeld Werk en Thuis, en met tabjes wissel je tussen ze. Elke snelkiezer is een tag, zoals \"speed-dial-Werk\". Rechtsklik op een tabje om het te hernoemen of te verwijderen: bij verwijderen blijven de notities bewaard.",
-      "arrange_title": "De pagina indelen",
-      "arrange": "Sleep tegels en groepen om ze te verplaatsen. De knoppen in deze rij filteren de tegels en veranderen hun grootte en de breedte van de pagina. Het menu ... rechtsonder stelt een achtergrondafbeelding in, en de oogknop verbergt wat je niet nodig hebt.",
+      "add": "Kies \"Toevoegen aan snelkiezer\" in het menu van een notitie of map, of geef een notitie de tag \"{{tag}}\".",
+      "kinds_title": "Eén link of meer",
+      "kinds": "Een notitie met één link is een tegel, een notitie met meer links is een groep, één tegel per link. Een regel ---- begint een nieuwe rij.",
+      "move_title": "Alles verplaatsen",
+      "move": "Sleep een kaart, een link, of een hele groep aan zijn titel: een balk toont waar hij terechtkomt. Een link die je buiten de groepen loslaat, wordt een eigen notitie.",
       "start_title": "Startpagina van de browser",
-      "start": "Stel dit adres in als startpagina van je browser. focus=1 verbergt ook de pictogrambalk."
+      "start": "Stel dit adres in als startpagina van je browser. focus=1 verbergt ook de pictogrambalk.",
+      "more": "De knoppen bovenaan filteren de tegels, schakelen naar een lijst, maken een andere snelkiezer en veranderen de tegelgrootte. Het menu ... rechtsonder stelt een achtergrondafbeelding in.",
+      "example_alt": "Een voorbeeld: een groep van vier links, daarna vier tegels met elk één link",
+      "example_list_alt": "Dezelfde snelkiezer als lijst: de groep in één kolom, de vier tegels met één link in een andere"
     },
     "visibility": {
       "title": "Paginatitel",
@@ -6072,8 +6082,13 @@
       "group_titles": "Groepstitels",
       "group_rules": "Groepsscheidingen",
       "size": "Knop Tegelgrootte",
-      "boards": "Lijst van snelkiezers"
-    }
+      "boards": "Lijst van snelkiezers",
+      "view": "Knop tegels of lijst",
+      "add_link": "Knop Link toevoegen"
+    },
+    "new_column": "Nieuwe kolom",
+    "link_changed": "De notitie is gewijzigd sinds de pagina werd geladen. Laad de pagina opnieuw en probeer het nog eens.",
+    "list_icon_size": "Pictogramgrootte"
   },
   "embeds": {
     "blocked": {

@@ -22,7 +22,6 @@ const POZNOTE_PAGE_WIDTH_MAX = 100;
 // reads, the content it sizes, and the width it has without a value (null: a
 // layout of its own, which no percentage matches).
 const POZNOTE_PAGE_WIDTH_PAGES = [
-    'speed-dial' => ['storage' => 'page_width_speed_dial', 'setting' => 'speed_dial_width', 'var' => '--speed-dial-width', 'column' => '.speed-dial-grid', 'default' => null],
     'dashboard' => ['storage' => 'page_width_dashboard', 'setting' => 'dashboard_width', 'var' => '--dashboard-width', 'column' => '.dashboard-content', 'default' => 100],
     // attachments_list.php: its own column (900px as a list, 1100px as a grid) without a setting
     'attachments' => ['storage' => 'page_width_attachments', 'setting' => 'attachments_list_width', 'var' => '--attachments-list-width', 'column' => '.attachments-list-container', 'default' => null],

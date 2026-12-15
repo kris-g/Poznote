@@ -6021,10 +6021,21 @@
   },
   "speed_dial": {
     "title": "Speed dial",
-    "empty": "Your speed dial is empty.\n\nTo add a tile, use \"Add to speed dial\" in the menu of a note or folder, or give a note the tag \"{{tag}}\".\n\nClicking the tile opens the first link in the note, or the note itself if it has no link.\nIts icon is the first image in the note, otherwise the site's icon, otherwise the first letter of the title.\n\nA note with several links becomes a group of tiles under its title, and a horizontal line (----) starts a new row.\nClicking the title of a group opens the note, and right-clicking it changes its color.",
+    "empty": "Your speed dial is empty.",
     "edit_note": "Open the note",
     "label_color": "Label color",
     "tile_size": "Tile size",
+    "view_list": "List view",
+    "view_tiles": "Tile view",
+    "add_link": {
+      "button": "Add a link to {{name}}",
+      "title": "Add a link",
+      "url": "Address",
+      "name": "Name (optional)",
+      "confirm": "Add",
+      "invalid": "Enter a web address, such as https://example.com.",
+      "error": "Could not add the link."
+    },
     "add": "Add to speed dial",
     "added": "Added to the speed dial",
     "add_error": "Could not add the note to the speed dial",
@@ -6050,17 +6061,16 @@
       "title": "How the speed dial works",
       "intro": "The speed dial turns notes into a page of link tiles, made to be your browser's start page.",
       "add_title": "Add a tile",
-      "add": "Choose \"Add to speed dial\" in the menu of a note or a folder (for a folder, all its notes, subfolders included), or give a note the tag \"{{tag}}\".",
-      "tile_title": "One link or none",
-      "tile": "The note is a tile that opens this link, or the note itself. Its icon is the first image of the note, otherwise the site's icon, otherwise the first letter of the title.",
-      "group_title": "Several links",
-      "group": "The note becomes a group of tiles under its title, one tile per link, and a horizontal line (----) starts a new row. Clicking the title of the group opens the note, right-clicking it changes its color.",
-      "boards_title": "Several speed dials",
-      "boards": "The + button creates another speed dial, for example Work and Home, and pills switch between them. Each one is a tag, such as \"speed-dial-Work\". Right-click a pill to rename or delete it: deleting keeps the notes.",
-      "arrange_title": "Arrange the page",
-      "arrange": "Drag tiles and groups to move them. The buttons of this row filter the tiles and change their size and the width of the page. The ... menu at the bottom right sets a background image, and the eye button hides what you do not need.",
+      "add": "Choose \"Add to speed dial\" in the menu of a note or a folder, or give a note the tag \"{{tag}}\".",
+      "kinds_title": "One link or several",
+      "kinds": "A note with one link is a tile, a note with several is a group, one tile per link. A line ---- starts a new row.",
+      "move_title": "Move things around",
+      "move": "Drag a card, a link, or a whole group by its title: a bar shows where it will land. A link dropped outside the groups becomes a note of its own.",
       "start_title": "Browser start page",
-      "start": "Set this address as the start page of your browser. focus=1 also hides the icon rail."
+      "start": "Set this address as the start page of your browser. focus=1 also hides the icon rail.",
+      "more": "The buttons at the top filter the tiles, switch to a list, create another speed dial and change the tile size. The ... menu at the bottom right sets a background image.",
+      "example_alt": "An example: a group of four links, then four tiles of one link each",
+      "example_list_alt": "The same speed dial as a list: the group in one column, the four tiles of one link in another"
     },
     "visibility": {
       "title": "Page title",
@@ -6072,8 +6082,13 @@
       "group_titles": "Group titles",
       "group_rules": "Group separators",
       "size": "Tile size button",
-      "boards": "List of speed dials"
-    }
+      "boards": "List of speed dials",
+      "view": "Tiles or list button",
+      "add_link": "Add a link button"
+    },
+    "new_column": "New column",
+    "link_changed": "The note has changed since the page was loaded. Reload the page and try again.",
+    "list_icon_size": "Icon size"
   },
   "embeds": {
     "blocked": {

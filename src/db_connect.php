@@ -273,6 +273,7 @@ try {
             display_order INTEGER DEFAULT 0,
             dashboard_order INTEGER DEFAULT 0,
             speed_dial_order INTEGER DEFAULT 0,
+            speed_dial_column INTEGER DEFAULT 0,
             kanban_order INTEGER DEFAULT 0,
             locked INTEGER DEFAULT 0,
             updated_source TEXT
@@ -836,6 +837,18 @@ try {
             }
         } catch (Exception $e) {
             error_log('Could not add speed_dial_order column to entries: ' . $e->getMessage());
+        }
+
+        // Ensure speed_dial_column column exists: the column a card was put in
+        // on the speed dial's list view (discussion #1881), 0 when it was never
+        // placed. Its rank in that column is speed_dial_order.
+        try {
+            $cols = $con->query("PRAGMA table_info(entries)")->fetchAll(PDO::FETCH_ASSOC);
+            if (!in_array('speed_dial_column', array_column($cols, 'name'))) {
+                $con->exec("ALTER TABLE entries ADD COLUMN speed_dial_column INTEGER DEFAULT 0");
+            }
+        } catch (Exception $e) {
+            error_log('Could not add speed_dial_column column to entries: ' . $e->getMessage());
         }
 
         // Ensure kanban_order column exists: the position of a card inside a

@@ -539,6 +539,7 @@ function poznotePanelUiSelectors(): array {
         // The same chip on the dashboard, where it opens the scope
         'dashboard-scope' => 'body.dashboard-page .poznote-page-title-workspace',
         'speed-dial-edit' => '.speed-dial-edit',
+        'speed-dial-add' => '.speed-dial-add',
         'speed-dial-labels' => '.speed-dial-label',
         'speed-dial-icons' => '.speed-dial-icon',
         'speed-dial-group-titles' => '.speed-dial-group-title',
@@ -644,7 +645,7 @@ function poznoteBuildUiCustomizationRules(array $hiddenKeys) {
             } elseif ($id === 'speed-dial-group-rules') {
                 $rules[] = '.speed-dial-group-rule { visibility: hidden !important; }';
             } elseif ($id === 'speed-dial-frame') {
-                $rules[] = '.speed-dial-tile { border-color: transparent !important; background: transparent !important; }';
+                $rules[] = '.speed-dial-tile, .speed-dial-grid.is-list > .speed-dial-group { border-color: transparent !important; background: transparent !important; }';
             } elseif ($id === 'preview-code-block-delete') {
                 // The bin button of a code block in the markdown preview, which
                 // the preview has no other use for and which a misclick next to

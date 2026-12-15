@@ -6281,10 +6281,21 @@
   },
   "speed_dial": {
     "title": "Accès rapide",
-    "empty": "Votre accès rapide est vide.\n\nPour ajouter une tuile, utilisez « Ajouter à l'accès rapide » dans le menu d'une note ou d'un dossier, ou donnez le tag « {{tag}} » à une note.\n\nUn clic sur la tuile ouvre le premier lien de la note, ou la note elle-même si elle n'a pas de lien.\nSon icône est la première image de la note, sinon l'icône du site, sinon la première lettre du titre.\n\nUne note avec plusieurs liens devient un groupe de tuiles sous son titre, et une ligne horizontale (----) commence une nouvelle rangée.\nUn clic sur le titre d'un groupe ouvre la note, un clic droit change sa couleur.",
+    "empty": "Votre accès rapide est vide.",
     "edit_note": "Ouvrir la note",
     "label_color": "Couleur de l'étiquette",
     "tile_size": "Taille des tuiles",
+    "view_list": "Vue liste",
+    "view_tiles": "Vue tuiles",
+    "add_link": {
+      "button": "Ajouter un lien à {{name}}",
+      "title": "Ajouter un lien",
+      "url": "Adresse",
+      "name": "Nom (facultatif)",
+      "confirm": "Ajouter",
+      "invalid": "Saisissez une adresse web, par exemple https://example.com.",
+      "error": "Impossible d'ajouter le lien."
+    },
     "add": "Ajouter à l'accès rapide",
     "added": "Ajouté à l'accès rapide",
     "add_error": "Impossible d'ajouter la note à l'accès rapide",
@@ -6310,17 +6321,16 @@
       "title": "Fonctionnement de l'accès rapide",
       "intro": "L'accès rapide transforme des notes en une page de tuiles de liens, faite pour être la page d'accueil de votre navigateur.",
       "add_title": "Ajouter une tuile",
-      "add": "Choisissez « Ajouter à l'accès rapide » dans le menu d'une note ou d'un dossier (pour un dossier, toutes ses notes, sous-dossiers compris), ou donnez à une note l'étiquette « {{tag}} ».",
-      "tile_title": "Un lien ou aucun",
-      "tile": "La note est une tuile qui ouvre ce lien, ou la note elle-même. Son icône est la première image de la note, sinon l'icône du site, sinon la première lettre du titre.",
-      "group_title": "Plusieurs liens",
-      "group": "La note devient un groupe de tuiles sous son titre, une tuile par lien, et une ligne horizontale (----) commence une nouvelle rangée. Un clic sur le titre du groupe ouvre la note, un clic droit change sa couleur.",
-      "boards_title": "Plusieurs accès rapides",
-      "boards": "Le bouton + crée un autre accès rapide, par exemple Travail et Maison, et des pastilles permettent de passer de l'un à l'autre. Chacun est une étiquette, comme « speed-dial-Travail ». Un clic droit sur une pastille la renomme ou la supprime : la supprimer garde les notes.",
-      "arrange_title": "Organiser la page",
-      "arrange": "Faites glisser les tuiles et les groupes pour les déplacer. Les boutons de cette ligne filtrent les tuiles et changent leur taille et la largeur de la page. Le menu ... en bas à droite pose une image de fond, et le bouton en forme d'œil masque ce dont vous n'avez pas besoin.",
+      "add": "Choisissez « Ajouter à l'accès rapide » dans le menu d’une note ou d’un dossier, ou donnez à une note le tag « {{tag}} ».",
+      "kinds_title": "Un lien ou plusieurs",
+      "kinds": "Une note avec un lien est une tuile, une note avec plusieurs liens est un groupe, une tuile par lien. Une ligne ---- commence une nouvelle rangée.",
+      "move_title": "Tout déplacer",
+      "move": "Faites glisser une carte, un lien, ou tout un groupe par son titre : une barre montre où il va tomber. Un lien déposé hors des groupes devient une note à part.",
       "start_title": "Page d'accueil du navigateur",
-      "start": "Mettez cette adresse comme page d'accueil de votre navigateur. focus=1 masque aussi la barre d'icônes."
+      "start": "Mettez cette adresse comme page d'accueil de votre navigateur. focus=1 masque aussi la barre d'icônes.",
+      "more": "Les boutons du haut filtrent les tuiles, passent en liste, créent un autre accès rapide et changent la taille des tuiles. Le menu ... en bas à droite pose une image de fond.",
+      "example_alt": "Un exemple : un groupe de quatre liens, puis quatre tuiles d’un lien chacune",
+      "example_list_alt": "Le même accès rapide en liste : le groupe dans une colonne, les quatre tuiles d’un lien dans une autre"
     },
     "visibility": {
       "title": "Titre de la page",
@@ -6332,8 +6342,13 @@
       "group_titles": "Titres des groupes",
       "group_rules": "Séparateurs des groupes",
       "size": "Bouton de taille des tuiles",
-      "boards": "Liste des accès rapides"
-    }
+      "boards": "Liste des accès rapides",
+      "view": "Bouton tuiles ou liste",
+      "add_link": "Bouton Ajouter un lien"
+    },
+    "new_column": "Nouvelle colonne",
+    "link_changed": "La note a changé depuis le chargement de la page. Rechargez la page et réessayez.",
+    "list_icon_size": "Taille des icônes"
   },
   "embeds": {
     "blocked": {

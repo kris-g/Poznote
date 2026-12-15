@@ -485,6 +485,7 @@
         'speed-dial-workspace': '.speed-dial-container .poznote-page-title-workspace',
         'dashboard-scope': 'body.dashboard-page .poznote-page-title-workspace',
         'speed-dial-edit': '.speed-dial-edit',
+        'speed-dial-add': '.speed-dial-add',
         'speed-dial-labels': '.speed-dial-label',
         'speed-dial-icons': '.speed-dial-icon',
         'speed-dial-group-titles': '.speed-dial-group-title'
@@ -618,7 +619,7 @@
                 } else if (id === 'speed-dial-group-rules') {
                     rules.push('.speed-dial-group-rule { visibility: hidden !important; }');
                 } else if (id === 'speed-dial-frame') {
-                    rules.push('.speed-dial-tile { border-color: transparent !important; background: transparent !important; }');
+                    rules.push('.speed-dial-tile, .speed-dial-grid.is-list > .speed-dial-group { border-color: transparent !important; background: transparent !important; }');
                 } else if (id === 'preview-code-block-delete') {
                     // Issue #1406: the markdown preview edits nothing else, and
                     // the bin sits next to the copy button, so a misclick costs

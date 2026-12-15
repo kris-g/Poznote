@@ -28,9 +28,12 @@ body.has-icon-sidebar.icon-sidebar-collapsed {
 }
 
 /* Focus mode: the rail is a flyout over the page (css/icon-sidebar.css), so
-   the page takes the full width */
-html.focus-mode body.has-icon-sidebar {
-    margin-left: 0;
+   the page takes the full width. Desktop only, like focus mode: on a phone
+   the rail stays (css/icon-sidebar-mobile.css), and the page slid under it. */
+@media (min-width: 801px) {
+    html.focus-mode body.has-icon-sidebar {
+        margin-left: 0;
+    }
 }
 
 /* Hidden on phones, mirroring css/index-mobile.css; css/icon-sidebar-mobile.css
