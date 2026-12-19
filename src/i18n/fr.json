@@ -6308,6 +6308,7 @@
     "label_color": "Couleur de l'étiquette",
     "tile_size": "Taille des tuiles",
     "view_list": "Vue liste",
+    "same_tab": "Ouvrir les liens dans cet onglet",
     "view_tiles": "Vue tuiles",
     "collapse": "Replier",
     "expand": "Déplier",

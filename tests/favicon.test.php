@@ -95,3 +95,23 @@ test('a resolved link is cached apart for restricted and unrestricted requests',
     @rmdir($GLOBALS['poznoteFaviconCacheDir']);
     unset($GLOBALS['poznoteFaviconCacheDir']);
 });
+
+test('a site behind a sign-in prompt gets no icon at all (discussion #1881)', function () {
+    $GLOBALS['poznoteFaviconCacheDir'] = sys_get_temp_dir() . '/poznote-favicon-test-' . bin2hex(random_bytes(4));
+    $url = 'https://favicon-auth.invalid/' . bin2hex(random_bytes(6));
+    $fetch = static fn(string $u, bool $restricted) => ['url' => $u, 'html' => '', 'auth' => true];
+    assertSame([], poznoteFaviconResolve($url, false, $fetch));
+    assertSame([], poznoteFaviconCached($url, false)['icons']);
+    assertSame(false, poznoteFaviconCached($url, false)['stale']);
+    @unlink(poznoteFaviconCacheFile($url, false));
+    @rmdir($GLOBALS['poznoteFaviconCacheDir']);
+    unset($GLOBALS['poznoteFaviconCacheDir']);
+});
+
+test('only the schemes a browser prompts for count as a sign-in prompt', function () {
+    assertSame(true, poznoteFaviconAuthPrompts('Basic realm="Restricted"'));
+    assertSame(true, poznoteFaviconAuthPrompts('digest realm="x", nonce="y"'));
+    assertSame(true, poznoteFaviconAuthPrompts('Negotiate'));
+    assertSame(false, poznoteFaviconAuthPrompts('Bearer realm="api"'));
+    assertSame(false, poznoteFaviconAuthPrompts(''));
+});

@@ -334,6 +334,13 @@ require_once __DIR__ . '/markdown_syntax_content.php';
                     <i class="lucide lucide-image"></i>
                     <span><?php echo t_h('modals.background_image.title', [], 'Background Image Settings'); ?></span>
                 </button>
+                <!-- Links in this tab instead of a new one, for a speed dial
+                     used as the browser's new tab page (discussion #1881,
+                     js/speed-dial.js; kept in this browser) -->
+                <button type="button" id="edgeSpeedDialSameTabBtn" class="page-more-menu-item" role="menuitemcheckbox" aria-checked="false" data-action="toggle-speed-dial-same-tab">
+                    <i class="lucide lucide-arrow-right"></i>
+                    <span><?php echo t_h('speed_dial.same_tab', [], 'Open links in this tab'); ?></span>
+                </button>
                 <?php endif; ?>
                 <button type="button" id="edgeCustomizeBtn" class="page-more-menu-item" role="menuitem" data-action="toggle-ui-customization-panel" aria-controls="uiCustomizationPanel">
                     <i class="lucide lucide-eye-off"></i>

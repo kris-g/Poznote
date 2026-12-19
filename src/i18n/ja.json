@@ -6048,6 +6048,7 @@
     "label_color": "ラベルの色",
     "tile_size": "タイルのサイズ",
     "view_list": "リスト表示",
+    "same_tab": "リンクをこのタブで開く",
     "view_tiles": "タイル表示",
     "collapse": "折りたたむ",
     "expand": "展開",

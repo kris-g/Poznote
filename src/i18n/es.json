@@ -6204,6 +6204,7 @@
     "label_color": "Color de la etiqueta",
     "tile_size": "Tamaño de los mosaicos",
     "view_list": "Vista de lista",
+    "same_tab": "Abrir los enlaces en esta pestaña",
     "view_tiles": "Vista de mosaicos",
     "collapse": "Contraer",
     "expand": "Expandir",

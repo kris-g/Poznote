@@ -193,7 +193,18 @@ function poznoteFaviconFallback(string $url): array
 function poznoteFaviconCacheFile(string $url, bool $restricted): string
 {
     $dir = $GLOBALS['poznoteFaviconCacheDir'] ?? __DIR__ . '/../data/cache/favicons';
-    return $dir . '/' . sha1(($restricted ? 'r|' : 'a|') . $url) . '.json';
+    // v2: answers cached before sign-in protected sites were told apart
+    // still sent the browser to their /favicon.ico (discussion #1881)
+    return $dir . '/' . sha1('v2|' . ($restricted ? 'r|' : 'a|') . $url) . '.json';
+}
+
+/**
+ * Whether a WWW-Authenticate value asks for a scheme the browser answers with
+ * its own sign-in prompt. A Bearer challenge opens nothing.
+ */
+function poznoteFaviconAuthPrompts(string $challenge): bool
+{
+    return preg_match('/^\s*(basic|digest|ntlm|negotiate)\b/i', $challenge) === 1;
 }
 
 /**
@@ -235,14 +246,21 @@ function poznoteFaviconStore(string $url, bool $restricted, array $icons, bool $
  * The head of the page at $url, following up to four redirects, each one
  * checked against the outbound rules. Reading stops at </head>.
  *
- * @return array{url: string, html: string}|null
+ * @return array{url: string, html: string, auth?: bool}|null
  */
 function poznoteFaviconFetchPage(string $url, bool $restricted): ?array
 {
     for ($hop = 0; $hop <= 4; $hop++) {
         $ch = curl_init();
         $body = '';
+        $challenge = '';
         curl_setopt_array($ch, [
+            CURLOPT_HEADERFUNCTION => static function ($ch, $line) use (&$challenge) {
+                if (stripos($line, 'www-authenticate:') === 0) {
+                    $challenge = trim(substr($line, 17));
+                }
+                return strlen($line);
+            },
             CURLOPT_URL => $url,
             CURLOPT_HTTPHEADER => [
                 'Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
@@ -276,6 +294,11 @@ function poznoteFaviconFetchPage(string $url, bool $restricted): ?array
             $url = $redirect;
             continue;
         }
+        // Behind a sign-in prompt: any icon of the site would make the
+        // browser open that prompt over the speed dial
+        if ($status === 401 && poznoteFaviconAuthPrompts($challenge)) {
+            return ['url' => $url, 'html' => '', 'auth' => true];
+        }
         // An error page still tells the site's icon, most often
         return ['url' => $url, 'html' => $body];
     }
@@ -294,6 +317,11 @@ function poznoteFaviconResolve(string $url, bool $restricted, ?callable $fetch =
         $icons = poznoteFaviconFallback($url);
         poznoteFaviconStore($url, $restricted, $icons, true);
         return $icons;
+    }
+    if (!empty($page['auth'])) {
+        // The letter, and nothing asked of the site
+        poznoteFaviconStore($url, $restricted, [], false);
+        return [];
     }
     $icons = poznoteFaviconCandidatesFromHtml($page['html'], $page['url']);
     // Redirected to another site (a short link): its own /favicon.ico is

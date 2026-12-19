@@ -6048,6 +6048,7 @@
     "label_color": "Label color",
     "tile_size": "Tile size",
     "view_list": "List view",
+    "same_tab": "Open links in this tab",
     "view_tiles": "Tile view",
     "collapse": "Collapse",
     "expand": "Expand",

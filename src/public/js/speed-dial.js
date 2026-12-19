@@ -31,6 +31,9 @@
     // columns of the list (JSON lists)
     var KEY_COLLAPSED = 'speed_dial_collapsed';
     var KEY_SPLIT = 'speed_dial_split_groups';
+    // '1': a link opens in this tab, the speed dial being the browser's new
+    // tab page (discussion #1881); new tab otherwise
+    var KEY_SAME_TAB = 'speed_dial_same_tab';
     var bounds = { tile: [60, 260, 140, 10], icon: [16, 48, 20, 2] };
 
     function storage() {
@@ -93,6 +96,14 @@
         storeIds(KEY_COLLAPSED, ids, collapsed);
     };
 
+    window.speedDialSameTab = function () {
+        return read(KEY_SAME_TAB) === '1';
+    };
+
+    window.speedDialStoreSameTab = function (on) {
+        write(KEY_SAME_TAB, on ? '1' : '0');
+    };
+
     window.speedDialSplitIds = function () {
         return readIds(KEY_SPLIT);
     };
@@ -131,6 +142,16 @@
             var icon = button.querySelector('.lucide');
             if (icon) icon.className = 'lucide ' + (list ? 'lucide-grid' : 'lucide-layout-list');
         }
+
+        // Links in this tab or in a new one: only the target changes, so
+        // Ctrl+click and the middle click still open a new tab
+        var sameTab = window.speedDialSameTab();
+        Array.prototype.forEach.call(document.querySelectorAll('.speed-dial-link[data-url]'), function (link) {
+            if (sameTab) link.removeAttribute('target');
+            else link.setAttribute('target', '_blank');
+        });
+        var sameTabEntry = document.getElementById('edgeSpeedDialSameTabBtn');
+        if (sameTabEntry) sameTabEntry.setAttribute('aria-checked', sameTab ? 'true' : 'false');
 
         // Groups spread over the free columns of the list (each its own
         // button, shown in the list only): data-split, read by the layout
@@ -969,6 +990,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
     button.addEventListener('click', function () {
         window.openSpeedDialBackgroundModal(document.body.getAttribute('data-workspace') || '');
+    });
+});
+
+// "Open links in this tab", from the same menu: a choice of this browser, as
+// the speed dial is the new tab page of one browser and not of another
+document.addEventListener('DOMContentLoaded', function () {
+    var entry = document.getElementById('edgeSpeedDialSameTabBtn');
+    if (!entry) return;
+
+    entry.setAttribute('aria-checked', window.speedDialSameTab() ? 'true' : 'false');
+    entry.addEventListener('click', function () {
+        window.speedDialStoreSameTab(!window.speedDialSameTab());
+        window.speedDialSyncDisplay();
     });
 });
 

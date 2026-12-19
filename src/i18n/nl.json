@@ -6048,6 +6048,7 @@
     "label_color": "Labelkleur",
     "tile_size": "Tegelgrootte",
     "view_list": "Lijstweergave",
+    "same_tab": "Links in dit tabblad openen",
     "view_tiles": "Tegelweergave",
     "collapse": "Samenvouwen",
     "expand": "Uitvouwen",
