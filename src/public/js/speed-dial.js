@@ -232,13 +232,14 @@
 
     // A site's icons for a dark theme come first on one, unless the light
     // square behind the icons is shown (Element visibility, "Icon background")
-    function onDarkGround(img) {
+    function onDarkGround() {
+        var custom = window.PoznoteUiCustomization;
         return document.documentElement.getAttribute('data-theme') === 'dark'
-            && getComputedStyle(img.parentElement).backgroundColor === 'rgba(0, 0, 0, 0)';
+            && !!custom && custom.isHidden('panel:speed-dial-icon-ground');
     }
 
     function iconsOf(img) {
-        var dark = img.hasAttribute('data-icons-dark') && onDarkGround(img) ? readList(img, 'data-icons-dark') : [];
+        var dark = img.hasAttribute('data-icons-dark') && onDarkGround() ? readList(img, 'data-icons-dark') : [];
         return dark.concat(readList(img, 'data-icons'));
     }
 
@@ -258,7 +259,7 @@
         if (list) img.setAttribute('data-icons', JSON.stringify(list));
         if (dark) img.setAttribute('data-icons-dark', JSON.stringify(dark));
         img.removeAttribute('data-icon-index');
-        img.setAttribute('data-icons-ground', onDarkGround(img) ? '1' : '0');
+        img.setAttribute('data-icons-ground', onDarkGround() ? '1' : '0');
         img.classList.remove('is-loaded');
         tryNextIcon(img);
     }
@@ -327,16 +328,13 @@
         // Another theme, or the square shown or hidden: the other icon
         function followGround() {
             document.querySelectorAll('.speed-dial-icon img[data-icons-dark]').forEach(function (img) {
-                var now = onDarkGround(img) ? '1' : '0';
+                var now = onDarkGround() ? '1' : '0';
                 if (img.getAttribute('data-icons-ground') === now) return;
                 startIcons(img, null);
             });
         }
         new MutationObserver(followGround).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        // Sent before the new rules are written
-        document.addEventListener('poznote-ui-customization-updated', function () {
-            requestAnimationFrame(followGround);
-        });
+        document.addEventListener('poznote-ui-customization-updated', followGround);
     });
 
     document.addEventListener('load', function (event) {
