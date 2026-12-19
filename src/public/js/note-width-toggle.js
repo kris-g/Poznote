@@ -256,6 +256,81 @@
         });
     });
 
+    // While the thumb is held, two dashed lines down the window show the left
+    // and right edges of the note's content, gone when it is let go (from the
+    // keyboard, a moment after the last key). Not for the dual pane seam. The
+    // same lines as the page width slider's (js/page-width.js).
+    var guides = null;
+    var holding = false;
+    var guideTimer = 0;
+
+    function noteContent(noteId) {
+        var card = getNoteCard(noteId);
+        return card ? card.querySelector('.innernote > .noteentry') : null;
+    }
+
+    function showGuides(noteId) {
+        var split = (typeof window.getMarkdownSplitRatioState === 'function')
+            ? window.getMarkdownSplitRatioState(noteId)
+            : null;
+        var content = split ? null : noteContent(noteId);
+        var rect = content ? content.getBoundingClientRect() : null;
+        if (!rect || !rect.width) {
+            hideGuides();
+            return;
+        }
+        if (!guides) {
+            guides = [0, 1].map(function () {
+                var line = document.createElement('div');
+                line.className = 'page-width-guide';
+                line.setAttribute('aria-hidden', 'true');
+                line.style.cssText = 'position:fixed;top:0;bottom:0;width:0;border-left:2px dashed var(--pz-accent-text);pointer-events:none;z-index:15';
+                document.body.appendChild(line);
+                return line;
+            });
+        }
+        guides[0].style.left = (rect.left - 1) + 'px';
+        guides[1].style.left = (rect.right - 1) + 'px';
+    }
+
+    function hideGuides() {
+        clearTimeout(guideTimer);
+        if (guides) guides.forEach(function (line) { line.remove(); });
+        guides = null;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var row = getRow();
+        if (!row) return;
+        var input = row.querySelector('.page-more-menu-slider-input');
+
+        input.addEventListener('pointerdown', function () {
+            var noteId = row.getAttribute('data-note-id');
+            if (!noteId) return;
+            holding = true;
+            clearTimeout(guideTimer);
+            showGuides(noteId);
+        });
+        ['pointerup', 'pointercancel'].forEach(function (type) {
+            window.addEventListener(type, function () {
+                if (!holding) return;
+                holding = false;
+                hideGuides();
+            });
+        });
+        input.addEventListener('blur', hideGuides);
+        // After the width listener above: the note has its new width
+        input.addEventListener('input', function () {
+            var noteId = row.getAttribute('data-note-id');
+            if (!noteId) return;
+            showGuides(noteId);
+            if (!holding) {
+                clearTimeout(guideTimer);
+                guideTimer = setTimeout(hideGuides, 700);
+            }
+        });
+    });
+
     window.syncNoteWidthSlider = syncNoteWidthSlider;
     // Shared with js/markdown-split-resize.js
     window.showNoteWidthToast = showWidthToast;

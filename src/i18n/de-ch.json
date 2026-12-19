@@ -375,7 +375,8 @@
     },
     "visibility": {
       "edit": "Schaltfläche «Notiz öffnen»",
-      "size": "Schaltfläche für die Kachelgrösse"
+      "size": "Schaltfläche für die Kachelgrösse",
+      "collapse_all": "Schaltfläche «Alle einklappen»"
     },
     "list_icon_size": "Symbolgrösse"
   },

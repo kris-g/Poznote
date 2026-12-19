@@ -6300,6 +6300,12 @@
     "tile_size": "磁贴大小",
     "view_list": "列表视图",
     "view_tiles": "磁贴视图",
+    "collapse": "收起",
+    "expand": "展开",
+    "collapse_all": "全部折叠",
+    "expand_all": "全部展开",
+    "split_group": "将此分组分布到多列",
+    "unsplit_group": "将此分组显示为一列",
     "add_link": {
       "button": "向 {{name}} 添加链接",
       "title": "添加链接",
@@ -6349,6 +6355,7 @@
       "title": "页面标题",
       "workspace": "工作区选择器",
       "icons": "磁贴图标",
+      "icon_ground": "图标背景",
       "labels": "磁贴名称",
       "edit": "“打开笔记”按钮",
       "frame": "磁贴边框",
@@ -6359,7 +6366,10 @@
       "size": "磁贴大小按钮",
       "boards": "快速访问列表",
       "view": "磁贴或列表按钮",
-      "add_link": "添加链接按钮"
+      "collapse_all": "“全部折叠”按钮",
+      "add_link": "添加链接按钮",
+      "collapse": "分组的折叠按钮",
+      "split": "将分组分布到多列的按钮"
     },
     "new_column": "新列",
     "link_changed": "页面加载后笔记已更改。请重新加载页面后重试。",

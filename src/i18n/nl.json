@@ -6048,6 +6048,12 @@
     "tile_size": "Tegelgrootte",
     "view_list": "Lijstweergave",
     "view_tiles": "Tegelweergave",
+    "collapse": "Samenvouwen",
+    "expand": "Uitvouwen",
+    "collapse_all": "Alles samenvouwen",
+    "expand_all": "Alles uitvouwen",
+    "split_group": "Deze groep over meerdere kolommen verdelen",
+    "unsplit_group": "Deze groep in één kolom tonen",
     "add_link": {
       "button": "Een link toevoegen aan {{name}}",
       "title": "Link toevoegen",
@@ -6097,6 +6103,7 @@
       "title": "Paginatitel",
       "workspace": "Werkruimtekiezer",
       "icons": "Tegelpictogrammen",
+      "icon_ground": "Achtergrond van pictogrammen",
       "labels": "Tegelnamen",
       "edit": "Knop De notitie openen",
       "frame": "Tegelkaders",
@@ -6107,7 +6114,10 @@
       "size": "Knop Tegelgrootte",
       "boards": "Lijst van snelkiezers",
       "view": "Knop tegels of lijst",
-      "add_link": "Knop Link toevoegen"
+      "collapse_all": "Knop Alles samenvouwen",
+      "add_link": "Knop Link toevoegen",
+      "collapse": "Inklapknoppen van de groepen",
+      "split": "Knoppen om een groep over kolommen te verdelen"
     },
     "new_column": "Nieuwe kolom",
     "link_changed": "De notitie is gewijzigd sinds de pagina werd geladen. Laad de pagina opnieuw en probeer het nog eens.",

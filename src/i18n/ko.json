@@ -6048,6 +6048,12 @@
     "tile_size": "타일 크기",
     "view_list": "목록 보기",
     "view_tiles": "타일 보기",
+    "collapse": "접기",
+    "expand": "펼치기",
+    "collapse_all": "모두 접기",
+    "expand_all": "모두 펼치기",
+    "split_group": "이 그룹을 여러 열로 나누기",
+    "unsplit_group": "이 그룹을 한 열로 보기",
     "add_link": {
       "button": "{{name}}에 링크 추가",
       "title": "링크 추가",
@@ -6097,6 +6103,7 @@
       "title": "페이지 제목",
       "workspace": "작업 공간 선택기",
       "icons": "타일 아이콘",
+      "icon_ground": "아이콘 배경",
       "labels": "타일 이름",
       "edit": "노트 열기 버튼",
       "frame": "타일 테두리",
@@ -6107,7 +6114,10 @@
       "size": "타일 크기 버튼",
       "boards": "빠른 실행 목록",
       "view": "타일 또는 목록 버튼",
-      "add_link": "링크 추가 버튼"
+      "collapse_all": "모두 접기 버튼",
+      "add_link": "링크 추가 버튼",
+      "collapse": "그룹 접기 버튼",
+      "split": "그룹을 여러 열로 나누는 버튼"
     },
     "new_column": "새 열",
     "link_changed": "페이지를 불러온 뒤 노트가 변경되었습니다. 페이지를 새로 고친 후 다시 시도하세요.",

@@ -6203,6 +6203,12 @@
     "tile_size": "Kachelgröße",
     "view_list": "Listenansicht",
     "view_tiles": "Kachelansicht",
+    "collapse": "Einklappen",
+    "expand": "Ausklappen",
+    "collapse_all": "Alle einklappen",
+    "expand_all": "Alle ausklappen",
+    "split_group": "Diese Gruppe auf mehrere Spalten verteilen",
+    "unsplit_group": "Diese Gruppe in einer Spalte anzeigen",
     "add_link": {
       "button": "Link zu {{name}} hinzufügen",
       "title": "Link hinzufügen",
@@ -6252,6 +6258,7 @@
       "title": "Seitentitel",
       "workspace": "Arbeitsbereichsauswahl",
       "icons": "Kachelsymbole",
+      "icon_ground": "Hintergrund der Symbole",
       "labels": "Kachelnamen",
       "edit": "Schaltfläche „Notiz öffnen“",
       "frame": "Kachelrahmen",
@@ -6262,7 +6269,10 @@
       "size": "Schaltfläche für die Kachelgröße",
       "boards": "Liste der Schnellwahlen",
       "view": "Schaltfläche Kacheln oder Liste",
-      "add_link": "Schaltfläche Link hinzufügen"
+      "collapse_all": "Schaltfläche „Alle einklappen“",
+      "add_link": "Schaltfläche Link hinzufügen",
+      "collapse": "Einklapp-Schaltflächen der Gruppen",
+      "split": "Schaltflächen zum Verteilen einer Gruppe auf Spalten"
     },
     "new_column": "Neue Spalte",
     "link_changed": "Die Notiz wurde seit dem Laden der Seite geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",

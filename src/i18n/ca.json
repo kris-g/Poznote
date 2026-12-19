@@ -6048,6 +6048,12 @@
     "tile_size": "Mida de les rajoles",
     "view_list": "Vista de llista",
     "view_tiles": "Vista de mosaics",
+    "collapse": "Redueix",
+    "expand": "Amplia",
+    "collapse_all": "Redueix-ho tot",
+    "expand_all": "Amplia-ho tot",
+    "split_group": "Repartir aquest grup en diverses columnes",
+    "unsplit_group": "Mostrar aquest grup en una sola columna",
     "add_link": {
       "button": "Afegeix un enllaç a {{name}}",
       "title": "Afegeix un enllaç",
@@ -6097,6 +6103,7 @@
       "title": "Títol de la pàgina",
       "workspace": "Selector d'espai de treball",
       "icons": "Icones dels mosaics",
+      "icon_ground": "Fons de les icones",
       "labels": "Noms dels mosaics",
       "edit": "Botó Obre la nota",
       "frame": "Marcs dels mosaics",
@@ -6107,7 +6114,10 @@
       "size": "Botó de mida de les rajoles",
       "boards": "Llista d'accessos ràpids",
       "view": "Botó mosaics o llista",
-      "add_link": "Botó Afegeix un enllaç"
+      "collapse_all": "Botó Redueix-ho tot",
+      "add_link": "Botó Afegeix un enllaç",
+      "collapse": "Botons per reduir els grups",
+      "split": "Botons per repartir un grup en columnes"
     },
     "new_column": "Columna nova",
     "link_changed": "La nota ha canviat des que es va carregar la pàgina. Torneu a carregar la pàgina i torneu-ho a provar.",

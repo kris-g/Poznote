@@ -6308,6 +6308,12 @@
     "tile_size": "Taille des tuiles",
     "view_list": "Vue liste",
     "view_tiles": "Vue tuiles",
+    "collapse": "Replier",
+    "expand": "Déplier",
+    "collapse_all": "Tout replier",
+    "expand_all": "Tout déplier",
+    "split_group": "Répartir ce groupe sur plusieurs colonnes",
+    "unsplit_group": "Afficher ce groupe sur une seule colonne",
     "add_link": {
       "button": "Ajouter un lien à {{name}}",
       "title": "Ajouter un lien",
@@ -6357,6 +6363,7 @@
       "title": "Titre de la page",
       "workspace": "Sélecteur de workspace",
       "icons": "Icônes des tuiles",
+      "icon_ground": "Fond des icônes",
       "labels": "Noms des tuiles",
       "edit": "Bouton Ouvrir la note",
       "frame": "Cadres des tuiles",
@@ -6367,7 +6374,10 @@
       "size": "Bouton de taille des tuiles",
       "boards": "Liste des accès rapides",
       "view": "Bouton tuiles ou liste",
-      "add_link": "Bouton Ajouter un lien"
+      "collapse_all": "Bouton Tout replier",
+      "add_link": "Bouton Ajouter un lien",
+      "collapse": "Boutons de repli des groupes",
+      "split": "Boutons de répartition des groupes en colonnes"
     },
     "new_column": "Nouvelle colonne",
     "link_changed": "La note a changé depuis le chargement de la page. Rechargez la page et réessayez.",

@@ -35,8 +35,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return isNaN(width) ? null : Math.min(max, Math.max(min, width));
     }
 
-    // The width the page has without a setting: the dashboard's is full
-    // width, the speed dial's is a column of its own, null here
+    // The width the page has without a setting: the dashboard's
+    // and the speed dial's are the full width, null here
     var defaultWidth = readWidth(row.getAttribute('data-default-width'));
     // Stored as '' for the page's own layout; absent (null) until this
     // browser first stores a width, when the former account setting is used
@@ -93,6 +93,50 @@ document.addEventListener('DOMContentLoaded', function () {
         save();
     }
 
+    // While the thumb is held, two dashed lines down the window show the
+    // left and right edges of the content; they go when it is let go (from
+    // the keyboard, a moment after the last key)
+    var guides = null;
+    var holding = false;
+    var guideTimer = 0;
+
+    function showGuides() {
+        if (!column) return;
+        if (!guides) {
+            guides = [0, 1].map(function () {
+                var line = document.createElement('div');
+                line.className = 'page-width-guide';
+                line.setAttribute('aria-hidden', 'true');
+                line.style.cssText = 'position:fixed;top:0;bottom:0;width:0;border-left:2px dashed var(--pz-accent-text);pointer-events:none;z-index:15';
+                document.body.appendChild(line);
+                return line;
+            });
+        }
+        var rect = column.getBoundingClientRect();
+        guides[0].style.left = (rect.left - 1) + 'px';
+        guides[1].style.left = (rect.right - 1) + 'px';
+    }
+
+    function hideGuides() {
+        clearTimeout(guideTimer);
+        if (guides) guides.forEach(function (line) { line.remove(); });
+        guides = null;
+    }
+
+    input.addEventListener('pointerdown', function () {
+        holding = true;
+        clearTimeout(guideTimer);
+        showGuides();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (type) {
+        window.addEventListener(type, function () {
+            if (!holding) return;
+            holding = false;
+            hideGuides();
+        });
+    });
+    input.addEventListener('blur', hideGuides);
+
     // The page follows the thumb as it moves. The width the page has anyway
     // is stored as no setting at all.
     input.addEventListener('input', function () {
@@ -101,6 +145,11 @@ document.addEventListener('DOMContentLoaded', function () {
         apply();
         show();
         save();
+        showGuides();
+        if (!holding) {
+            clearTimeout(guideTimer);
+            guideTimer = setTimeout(hideGuides, 700);
+        }
     });
 
     // Measured when the popover opens: the room changes with the
@@ -118,7 +167,10 @@ document.addEventListener('DOMContentLoaded', function () {
         var setOpen = function (open) {
             popup.hidden = !open;
             toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (!open) return;
+            if (!open) {
+                hideGuides();
+                return;
+            }
 
             if (window.getComputedStyle(popup).position === 'fixed') {
                 var rect = toggle.getBoundingClientRect();

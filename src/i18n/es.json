@@ -6204,6 +6204,12 @@
     "tile_size": "Tamaño de los mosaicos",
     "view_list": "Vista de lista",
     "view_tiles": "Vista de mosaicos",
+    "collapse": "Contraer",
+    "expand": "Expandir",
+    "collapse_all": "Contraer todo",
+    "expand_all": "Expandir todo",
+    "split_group": "Repartir este grupo en varias columnas",
+    "unsplit_group": "Mostrar este grupo en una sola columna",
     "add_link": {
       "button": "Añadir un enlace a {{name}}",
       "title": "Añadir un enlace",
@@ -6253,6 +6259,7 @@
       "title": "Título de la página",
       "workspace": "Selector de espacio de trabajo",
       "icons": "Iconos de los mosaicos",
+      "icon_ground": "Fondo de los iconos",
       "labels": "Nombres de los mosaicos",
       "edit": "Botón Abrir la nota",
       "frame": "Marcos de los mosaicos",
@@ -6263,7 +6270,10 @@
       "size": "Botón de tamaño de los mosaicos",
       "boards": "Lista de accesos rápidos",
       "view": "Botón mosaicos o lista",
-      "add_link": "Botón Añadir un enlace"
+      "collapse_all": "Botón Contraer todo",
+      "add_link": "Botón Añadir un enlace",
+      "collapse": "Botones para contraer los grupos",
+      "split": "Botones para repartir un grupo en columnas"
     },
     "new_column": "Nueva columna",
     "link_changed": "La nota ha cambiado desde que se cargó la página. Recarga la página e inténtalo de nuevo.",

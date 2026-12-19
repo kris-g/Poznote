@@ -540,9 +540,11 @@ function poznotePanelUiSelectors(): array {
         'dashboard-scope' => 'body.dashboard-page .poznote-page-title-workspace',
         'speed-dial-edit' => '.speed-dial-edit',
         'speed-dial-add' => '.speed-dial-add',
+        'speed-dial-collapse' => '.speed-dial-collapse',
+        'speed-dial-split' => '.speed-dial-split',
         'speed-dial-labels' => '.speed-dial-label',
         'speed-dial-icons' => '.speed-dial-icon',
-        'speed-dial-group-titles' => '.speed-dial-group-title',
+        'speed-dial-group-titles' => '.speed-dial-group-name',
     ];
 }
 
@@ -650,6 +652,9 @@ function poznoteBuildUiCustomizationRules(array $hiddenKeys) {
             } elseif ($id === 'speed-dial-group-title-background') {
                 // The ground of a group's label: its text stays, in the label's colour
                 $rules[] = '.speed-dial-group-name { background: transparent !important; }';
+            } elseif ($id === 'speed-dial-icon-ground') {
+                // The light square behind each icon (discussion #1881): the icon stays
+                $rules[] = '.speed-dial-icon, .speed-dial-icon img { background: transparent !important; }';
             } elseif ($id === 'speed-dial-frame') {
                 $rules[] = '.speed-dial-tile, .speed-dial-grid.is-list > .speed-dial-group { border-color: transparent !important; background: transparent !important; }';
             } elseif ($id === 'preview-code-block-delete') {
