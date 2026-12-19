@@ -586,7 +586,8 @@
       "idle_signout": "Dieses Konto nach so vielen Minuten ohne Nutzung von Poznote automatisch abmelden, bis zu 1440; 0 schaltet es aus. Die geöffnete Notiz wird zuerst gespeichert. Die Offline-Kopien Ihrer Notizen bleiben im Browser und können nicht ohne Ihr Passwort geöffnet werden, es sei denn, Sie lassen sie mit der Einstellung darunter löschen. Nur solange Poznote online ist: Die Offline-Version bleibt geöffnet, bis Sie sich selbst abmelden.",
       "idle_signout_erase_offline": "Bei einer automatischen Abmeldung auch die Offline-Kopien Ihrer Notizen aus dem Browser entfernen, wie es die Schaltfläche Abmelden immer tut. Ausgeschaltet bleiben sie erhalten, aber niemand kann sie ohne Ihr Passwort öffnen: Die Offline-Version fragt danach, und ein Konto, das sich per SSO anmeldet, hat keinen Offline-Zugriff, bis es sich wieder online anmeldet.",
       "pre7_conversion": "Für jedes Konto anzeigen, wie viele Rich-Text-Notizen das Update auf 7.0 in Markdown umgewandelt hat, und die vor der Umwandlung angelegte Sicherung löschen.",
-      "mcp_server": "Zeigt, wie der von KI-Assistenten genutzte MCP-Server geschützt ist, laut seiner letzten Meldung an diese Instanz, und wie man ein Token verlangt."
+      "mcp_server": "Zeigt, wie der von KI-Assistenten genutzte MCP-Server geschützt ist, laut seiner letzten Meldung an diese Instanz, und wie man ein Token verlangt.",
+      "tree_follow": "Lege fest, wann die Notizliste die Ordner der geöffneten Notiz öffnet und zu ihr scrollt: ein Klick in Favoriten oder Letzte Notizen, ein gefolgter Link, die Schnellauswahl und jede andere Art."
     },
     "card_notes": {
       "slash_menu_trigger_mobile": "Auf Mobilgeräten hat die Leiste über der Tastatur eine +-Schaltfläche, die unabhängig von dieser Einstellung dasselbe Menü öffnet."
@@ -1067,8 +1068,25 @@
     "customize": "Seitenleiste anpassen",
     "customize_hint": "Auswählen, welche Elemente der Seitenleiste angezeigt werden",
     "follow_note": "Geöffnete Notiz verfolgen",
-    "unfollow_note": "Geöffnete Notiz nicht mehr verfolgen",
-    "follow_note_hint": "Öffnet die Ordner der angezeigten Notiz und scrollt die Liste zu ihr, egal wie sie geöffnet wurde."
+    "follow_note_hint": "Lege in den Einstellungen fest, wann die Liste die Ordner der angezeigten Notiz öffnet und zu ihr scrollt.",
+    "follow_note_description": "Wenn eine Notiz auf eine der unten angehakten Arten geöffnet wird, öffnet die Liste ihre Ordner und scrollt zu ihr. So geöffnete Ordner bleiben beim nächsten Mal nicht geöffnet.",
+    "follow_note_cases": {
+      "favorites": "Klick in Favoriten",
+      "favorites_help": "Eine im Bereich Favoriten der Liste angeklickte Notiz.",
+      "recent": "Klick in Letzte Notizen",
+      "recent_help": "Eine im Bereich Letzte Notizen der Liste angeklickte Notiz.",
+      "links": "Aus einer Notiz gefolgter Link",
+      "links_help": "Ein Link zu einer Notiz, einem Ordner oder einem Tagebucheintrag.",
+      "quick_open": "Schnellauswahl",
+      "quick_open_help": "Eine mit Strg+O gewählte Notiz oder ein Ordner.",
+      "mobile_landing": "Beim Öffnen der App angezeigte Notiz, auf dem Smartphone",
+      "mobile_landing_help": "Die Notiz hinter der Liste, wenn die App lädt oder du den Arbeitsbereich wechselst.",
+      "other": "Jede andere Art",
+      "other_help": "Ein Tab, Alt+Hoch/Runter, Zurück und Vorwärts, die beim Laden der Seite angezeigte Notiz."
+    },
+    "follow_note_status_all": "Immer",
+    "follow_note_status_none": "Nie",
+    "follow_note_status_some": "{{count}} von {{total}}"
   },
   "home": {
     "title": "Dashboard",
@@ -5824,6 +5842,7 @@
     "tree_select_range": "Alle Zeilen bis zu dieser auswählen",
     "tree_delete": "Ausgewählte Notizen und Ordner in den Papierkorb verschieben",
     "focus_mode": "Fokusmodus ein- oder ausschalten",
+    "ai_assistant": "KI-Assistenten öffnen oder schließen",
     "search_notes": "Notizen durchsuchen",
     "markdown_view_toggle": "Notiz zwischen Bearbeitung und Vorschau umschalten",
     "new_note": "Notiz erstellen:",
@@ -6184,7 +6203,14 @@
     "label_color": "Farbe des Labels",
     "tile_size": "Kachelgröße",
     "view_list": "Listenansicht",
+    "same_tab": "Links in diesem Tab öffnen",
     "view_tiles": "Kachelansicht",
+    "collapse": "Einklappen",
+    "expand": "Ausklappen",
+    "collapse_all": "Alle einklappen",
+    "expand_all": "Alle ausklappen",
+    "split_group": "Diese Gruppe auf die freien Spalten verteilen",
+    "unsplit_group": "Diese Gruppe in einer Spalte anzeigen",
     "add_link": {
       "button": "Link zu {{name}} hinzufügen",
       "title": "Link hinzufügen",
@@ -6234,6 +6260,7 @@
       "title": "Seitentitel",
       "workspace": "Arbeitsbereichsauswahl",
       "icons": "Kachelsymbole",
+      "icon_ground": "Hintergrund der Symbole",
       "labels": "Kachelnamen",
       "edit": "Schaltfläche „Notiz öffnen“",
       "frame": "Kachelrahmen",
@@ -6244,7 +6271,10 @@
       "size": "Schaltfläche für die Kachelgröße",
       "boards": "Liste der Schnellwahlen",
       "view": "Schaltfläche Kacheln oder Liste",
-      "add_link": "Schaltfläche Link hinzufügen"
+      "collapse_all": "Schaltfläche „Alle einklappen“",
+      "add_link": "Schaltfläche Link hinzufügen",
+      "collapse": "Einklapp-Schaltflächen der Gruppen",
+      "split": "Schaltflächen zum Verteilen einer Gruppe auf Spalten"
     },
     "new_column": "Neue Spalte",
     "link_changed": "Die Notiz wurde seit dem Laden der Seite geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",

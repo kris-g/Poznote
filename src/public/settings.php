@@ -171,6 +171,10 @@ foreach ($settingsPageUserKeys as $settingsPageKey) {
     $settingsPageConfig['settings'][$settingsPageKey] = getSetting($settingsPageKey, '');
 }
 
+// When the notes tree follows the open note, resolved as index.php reads it
+// (the old on/off sidebar_follow_note counts while no case was ever saved)
+$settingsPageConfig['treeFollowCases'] = poznoteTreeFollowCases(getSetting('sidebar_follow_note_cases', ''), getSetting('sidebar_follow_note', ''));
+
 try {
     require_once __DIR__ . '/../users/db_master.php';
     $settingsPageUserId = getCurrentUserId();
@@ -1317,6 +1321,18 @@ $localRestoreCardVisible = !empty(LocalBackupService::restorePageBackups());
                 <div class="home-card-content">
                     <span class="home-card-title"><?php echo t_h('display.cards.highlight_current_folder_tree', [], 'Highlight current folder tree'); ?></span>
                     <span id="folder-tree-highlight-status" class="setting-status"><?php echo t_h('common.loading'); ?></span>
+                </div>
+            </div>
+
+            <!-- When the tree follows the open note (sidebar_follow_note_cases,
+                 lib/tree-follow.php): the card opens #treeFollowModal, also
+                 reached from the tree's view options menu (?open=tree-follow) -->
+            <div class="home-card" id="tree-follow-note-card">
+                <span class="setting-help" data-tooltip="<?php echo t_h('settings.card_help.tree_follow', [], 'Choose when the notes list opens the folders of the note you open and scrolls to it: a click in Favorites or Recent notes, a followed link, the quick switcher, and any other way.'); ?>"><i class="lucide lucide-help-circle"></i></span>
+                <div class="home-card-icon"><i class="lucide lucide-crosshair"></i></div>
+                <div class="home-card-content">
+                    <span class="home-card-title"><?php echo t_h('sidebar.follow_note', [], 'Follow the open note'); ?></span>
+                    <span id="tree-follow-note-badge" class="setting-status"><?php echo t_h('common.loading'); ?></span>
                 </div>
             </div>
 
@@ -2487,6 +2503,41 @@ $localRestoreCardVisible = !empty(LocalBackupService::restorePageBackups());
         </div><!-- /.settings-content -->
         </div><!-- /.settings-layout -->
 
+    </div>
+
+    <!-- When the notes tree follows the open note (discussion 1865,
+         sidebar_follow_note_cases, lib/tree-follow.php): one box per case -->
+    <div id="treeFollowModal" class="modal">
+        <div class="modal-content">
+            <h3><?php echo t_h('sidebar.follow_note', [], 'Follow the open note'); ?></h3>
+            <p><?php echo t_h('sidebar.follow_note_description', [], 'When a note is opened in one of the ways ticked below, the list opens its folders and scrolls to it. Folders opened this way are not kept open for the next time.'); ?></p>
+            <div class="tree-follow-cases">
+                <?php
+                $treeFollowCaseLabels = [
+                    'favorites' => ['Click in Favorites', 'A note clicked in the Favorites section of the list.'],
+                    'recent' => ['Click in Recent notes', 'A note clicked in the Recent notes section of the list.'],
+                    'links' => ['Link followed from a note', 'A link to a note, a folder or a diary entry.'],
+                    'quick_open' => ['Quick switcher', 'A note or a folder picked with Ctrl+O.'],
+                    'mobile_landing' => ['Note shown when the app opens, on a phone', 'The note behind the list when the app loads or when you switch workspace.'],
+                    'other' => ['Any other way', 'A tab, Alt+Up/Down, Back and Forward, the note shown when the page loads.'],
+                ];
+                foreach (POZNOTE_TREE_FOLLOW_CASES as $treeFollowCase):
+                    [$treeFollowLabel, $treeFollowHelp] = $treeFollowCaseLabels[$treeFollowCase];
+                ?>
+                <label class="tree-follow-case">
+                    <input type="checkbox" data-tree-follow-case="<?php echo htmlspecialchars($treeFollowCase, ENT_QUOTES, 'UTF-8'); ?>">
+                    <span class="tree-follow-case-text">
+                        <span class="tree-follow-case-title"><?php echo t_h('sidebar.follow_note_cases.' . $treeFollowCase, [], $treeFollowLabel); ?></span>
+                        <span class="tree-follow-case-help"><?php echo t_h('sidebar.follow_note_cases.' . $treeFollowCase . '_help', [], $treeFollowHelp); ?></span>
+                    </span>
+                </label>
+                <?php endforeach; ?>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" data-action="close-modal" data-modal="treeFollowModal"><?php echo t_h('common.cancel'); ?></button>
+                <button type="button" class="btn-primary" id="saveTreeFollowBtn"><?php echo t_h('common.save'); ?></button>
+            </div>
+        </div>
     </div>
 
     <?php if ($isAdmin): ?>

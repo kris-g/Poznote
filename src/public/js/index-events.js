@@ -2349,8 +2349,8 @@
             // folders are only shown open, not saved as open (the user did
             // not ask), and the tree jumps rather than glides on load.
             const renderedNoteId = renderedCard ? String(renderedCard.id || '').replace(/^note/, '') : '';
-            if (/^\d+$/.test(renderedNoteId) && typeof window.poznoteRequestTreeReveal === 'function') {
-                window.poznoteRequestTreeReveal('note', renderedNoteId, { quiet: true });
+            if (/^\d+$/.test(renderedNoteId) && typeof window.poznoteRequestTreeRevealFor === 'function') {
+                window.poznoteRequestTreeRevealFor('mobile_landing', 'note', renderedNoteId, { quiet: true });
             }
 
             if (hasScrollFlag) {

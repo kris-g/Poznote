@@ -229,7 +229,8 @@
       "idle_signout": "Tanca la sessió d'aquest compte automàticament després d'aquest nombre de minuts sense fer servir Poznote, fins a 1440; 0 ho desactiva. Primer es desa la nota oberta. Les còpies fora de línia de les vostres notes es queden al navegador i no es poden obrir sense la vostra contrasenya, tret que trieu esborrar-les amb el paràmetre de sota. Només mentre Poznote està en línia: la versió fora de línia continua oberta fins que tanqueu la sessió vosaltres mateixos.",
       "idle_signout_erase_offline": "Elimina també del navegador les còpies fora de línia de les vostres notes quan la sessió es tanca automàticament, com fa sempre el botó Tanca la sessió. Desactivat, es conserven, però ningú no les pot obrir sense la vostra contrasenya: la versió fora de línia la demana, i un compte que inicia la sessió per SSO no té accés fora de línia fins que torna a iniciar la sessió en línia.",
       "pre7_conversion": "Vegeu, per a cada compte, quantes notes de text enriquit ha convertit a Markdown l’actualització a la 7.0, i suprimiu la còpia de seguretat desada d’abans de la conversió.",
-      "mcp_server": "Mostra com està protegit el servidor MCP que fan servir els assistents d'IA, segons el seu últim avís a aquesta instància, i com exigir un token."
+      "mcp_server": "Mostra com està protegit el servidor MCP que fan servir els assistents d'IA, segons el seu últim avís a aquesta instància, i com exigir un token.",
+      "tree_follow": "Trieu quan la llista de notes obre les carpetes de la nota que obriu i s'hi desplaça: un clic a Preferits o Notes recents, un enllaç seguit, el selector ràpid i qualsevol altra manera."
     },
     "card_notes": {
       "slash_menu_trigger_mobile": "En un mòbil, la barra d'eines de damunt del teclat té un botó + que obre el mateix menú, independentment d'aquest paràmetre."
@@ -3131,8 +3132,25 @@
     "customize": "Personalitza la barra lateral",
     "customize_hint": "Trieu quins elements de la barra lateral es mostren",
     "follow_note": "Segueix la nota oberta",
-    "unfollow_note": "Deixa de seguir la nota oberta",
-    "follow_note_hint": "Obre les carpetes de la nota mostrada i desplaça la llista fins a ella, sigui com sigui que s'hagi obert."
+    "follow_note_hint": "Trieu als paràmetres quan la llista obre les carpetes de la nota mostrada i s'hi desplaça.",
+    "follow_note_description": "Quan s'obre una nota d'una de les maneres marcades a sota, la llista n'obre les carpetes i s'hi desplaça. Les carpetes obertes així no queden obertes per a la propera vegada.",
+    "follow_note_cases": {
+      "favorites": "Clic a Preferits",
+      "favorites_help": "Una nota clicada a la secció Preferits de la llista.",
+      "recent": "Clic a Notes recents",
+      "recent_help": "Una nota clicada a la secció Notes recents de la llista.",
+      "links": "Enllaç seguit des d'una nota",
+      "links_help": "Un enllaç a una nota, una carpeta o una entrada del diari.",
+      "quick_open": "Selector ràpid",
+      "quick_open_help": "Una nota o una carpeta triada amb Ctrl+O.",
+      "mobile_landing": "Nota mostrada en obrir l'aplicació, al mòbil",
+      "mobile_landing_help": "La nota darrere la llista quan l'aplicació es carrega o quan canvieu d'espai de treball.",
+      "other": "Qualsevol altra manera",
+      "other_help": "Una pestanya, Alt+Amunt/Avall, Enrere i Endavant, la nota mostrada en carregar la pàgina."
+    },
+    "follow_note_status_all": "Sempre",
+    "follow_note_status_none": "Mai",
+    "follow_note_status_some": "{{count}} de {{total}}"
   },
   "home": {
     "title": "Tauler",
@@ -5660,6 +5678,7 @@
     "tree_select_range": "Selecciona totes les files fins a aquesta",
     "tree_delete": "Mou les notes i les carpetes seleccionades a la paperera",
     "focus_mode": "Activa o desactiva el mode de concentració",
+    "ai_assistant": "Obre o tanca l'assistent d'IA",
     "search_notes": "Cerca a les notes",
     "markdown_view_toggle": "Canvia una nota entre el mode d'edició i el de previsualització",
     "new_note": "Crea una nota:",
@@ -6029,7 +6048,14 @@
     "label_color": "Color de l'etiqueta",
     "tile_size": "Mida de les rajoles",
     "view_list": "Vista de llista",
+    "same_tab": "Obre els enllaços en aquesta pestanya",
     "view_tiles": "Vista de mosaics",
+    "collapse": "Redueix",
+    "expand": "Amplia",
+    "collapse_all": "Redueix-ho tot",
+    "expand_all": "Amplia-ho tot",
+    "split_group": "Repartir aquest grup en les columnes lliures",
+    "unsplit_group": "Mostrar aquest grup en una sola columna",
     "add_link": {
       "button": "Afegeix un enllaç a {{name}}",
       "title": "Afegeix un enllaç",
@@ -6079,6 +6105,7 @@
       "title": "Títol de la pàgina",
       "workspace": "Selector d'espai de treball",
       "icons": "Icones dels mosaics",
+      "icon_ground": "Fons de les icones",
       "labels": "Noms dels mosaics",
       "edit": "Botó Obre la nota",
       "frame": "Marcs dels mosaics",
@@ -6089,7 +6116,10 @@
       "size": "Botó de mida de les rajoles",
       "boards": "Llista d'accessos ràpids",
       "view": "Botó mosaics o llista",
-      "add_link": "Botó Afegeix un enllaç"
+      "collapse_all": "Botó Redueix-ho tot",
+      "add_link": "Botó Afegeix un enllaç",
+      "collapse": "Botons per reduir els grups",
+      "split": "Botons per repartir un grup en columnes"
     },
     "new_column": "Columna nova",
     "link_changed": "La nota ha canviat des que es va carregar la pàgina. Torneu a carregar la pàgina i torneu-ho a provar.",

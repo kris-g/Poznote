@@ -355,11 +355,12 @@ $settings = [
     'favorites_sort' => POZNOTE_FAVORITES_SORT_DEFAULT,
     'favorites_icon_color' => '',
     'tab_follows_note' => '0',
-    'sidebar_follow_note' => '0'
+    'sidebar_follow_note' => null,
+    'sidebar_follow_note_cases' => null
 ];
 
 try {
-    $stmt = $con->query("SELECT key, value FROM settings WHERE key IN ('note_font_size', 'sidebar_font_size', 'sidebar_tree_indent', 'attachment_preview_size', 'center_note_content', 'show_note_created', 'show_note_icons', 'hide_folder_actions', 'note_list_sort', 'notes_without_folders_after_folders', 'folder_icon_opens_kanban', 'folder_count_parentheses', 'code_block_word_wrap', 'code_block_line_numbers', 'code_block_collapsed_lines', 'code_block_pinned_actions', 'markdown_split_card_view', 'markdown_split_preview_left', 'markdown_heading_underline', 'markdown_editor_word_wrap', 'markdown_live_editing', 'markdown_colored', 'markdown_colored_custom', 'attachment_previews_in_note', 'attachments_show_inserted_images', 'attachments_at_bottom', 'attachments_single_line', 'attachment_links_as_cards', 'backlinks_at_bottom', 'note_virtual_space', 'note_link_preview', 'default_image_border_no_padding', 'spellcheck_html_notes', 'note_autocapitalize', 'highlight_current_folder_tree', 'folder_tree_dim_level', 'markdown_default_view_mode', 'markdown_new_note_view_mode', 'markdown_live_show_syntax', 'markdown_view_cycle', 'sidebar_offline_marks', 'favorites_sort', 'favorites_icon_color', 'tab_follows_note', 'sidebar_follow_note')");
+    $stmt = $con->query("SELECT key, value FROM settings WHERE key IN ('note_font_size', 'sidebar_font_size', 'sidebar_tree_indent', 'attachment_preview_size', 'center_note_content', 'show_note_created', 'show_note_icons', 'hide_folder_actions', 'note_list_sort', 'notes_without_folders_after_folders', 'folder_icon_opens_kanban', 'folder_count_parentheses', 'code_block_word_wrap', 'code_block_line_numbers', 'code_block_collapsed_lines', 'code_block_pinned_actions', 'markdown_split_card_view', 'markdown_split_preview_left', 'markdown_heading_underline', 'markdown_editor_word_wrap', 'markdown_live_editing', 'markdown_colored', 'markdown_colored_custom', 'attachment_previews_in_note', 'attachments_show_inserted_images', 'attachments_at_bottom', 'attachments_single_line', 'attachment_links_as_cards', 'backlinks_at_bottom', 'note_virtual_space', 'note_link_preview', 'default_image_border_no_padding', 'spellcheck_html_notes', 'note_autocapitalize', 'highlight_current_folder_tree', 'folder_tree_dim_level', 'markdown_default_view_mode', 'markdown_new_note_view_mode', 'markdown_live_show_syntax', 'markdown_view_cycle', 'sidebar_offline_marks', 'favorites_sort', 'favorites_icon_color', 'tab_follows_note', 'sidebar_follow_note', 'sidebar_follow_note_cases')");
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $settings[$row['key']] = $row['value'];
     }
@@ -874,9 +875,10 @@ $whats_new_preview_since = $whats_new_preview ? trim((string)@file_get_contents(
             // The tab takes the title and the icon of the open note
             // (js/tab-follows-note.js), off by default
             'tabFollowsNote' => poznoteSettingEnabled($settings['tab_follows_note'] ?? '0', false),
-            // The tree opens the folders of the note shown and scrolls to its
-            // row, whatever opened it (js/tree-follow-note.js), off by default
-            'treeFollowsNote' => poznoteSettingEnabled($settings['sidebar_follow_note'] ?? '0', false),
+            // When the tree opens the folders of the note shown and scrolls
+            // to its row (lib/tree-follow.php, js/tree-follow-note.js and
+            // requestTreeRevealFor() of js/utils-folder-tree.js)
+            'treeFollowCases' => poznoteTreeFollowCases($settings['sidebar_follow_note_cases'] ?? null, $settings['sidebar_follow_note'] ?? null),
             // The note the address named and that could not be opened
             'missingNote' => $missing_note === null ? null : [
                 'id' => $missing_note['id'],
@@ -1074,18 +1076,14 @@ $whats_new_preview_since = $whats_new_preview ? trim((string)@file_get_contents(
             . '</div>';
     }
 
-    // The tree follows the open note (sidebar_follow_note, off by default):
-    // whatever shows a note (a tab, Alt+Up/Down, a link, Back), its folders
-    // open and the tree scrolls to its row. js/tree-follow-note.js saves the
-    // setting and swaps the label. The item carries the
+    // When the tree follows the open note (sidebar_follow_note_cases,
+    // lib/tree-follow.php): the entry opens the Settings window where the
+    // cases are chosen (js/tree-follow-note.js). The item carries the
     // card:sidebarFollowNoteBtn id of Element visibility.
     if ($canWriteAccountSettings) {
-        $treeFollowsNote = poznoteSettingEnabled($settings['sidebar_follow_note'], false);
-        $treeOptionsGroups[] = '<div id="sidebarFollowNoteBtn" class="folder-actions-menu-item' . ($treeFollowsNote ? ' active-state' : '') . '" role="menuitemcheckbox" aria-checked="' . ($treeFollowsNote ? 'true' : 'false') . '" data-action="toggle-tree-follow-note" title="' . t_h('sidebar.follow_note_hint', [], 'Open the folders of the note shown and scroll the list to it, whatever opened the note.') . '">'
+        $treeOptionsGroups[] = '<div id="sidebarFollowNoteBtn" class="folder-actions-menu-item" role="menuitem" data-action="open-tree-follow-settings" title="' . t_h('sidebar.follow_note_hint', [], 'Choose when the list opens the folders of the note shown and scrolls to it.') . '">'
             . '<i class="lucide lucide-crosshair"></i>'
-            . '<span data-label-on="' . t_h('sidebar.unfollow_note', [], 'Stop following the open note') . '" data-label-off="' . t_h('sidebar.follow_note', [], 'Follow the open note') . '">'
-            . ($treeFollowsNote ? t_h('sidebar.unfollow_note', [], 'Stop following the open note') : t_h('sidebar.follow_note', [], 'Follow the open note'))
-            . '</span>'
+            . '<span>' . t_h('sidebar.follow_note', [], 'Follow the open note') . '</span>'
             . '</div>';
     }
 

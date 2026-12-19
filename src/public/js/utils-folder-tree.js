@@ -869,7 +869,61 @@ function resumeTreeReveal() {
     requestTreeReveal(request.type, request.id);
 }
 
+// When the tree follows the open note (discussion 1865): the account picks
+// the cases in Settings (sidebar_follow_note_cases, lib/tree-follow.php),
+// index.php hands them over as POZNOTE_CONFIG.treeFollowCases. A page that
+// does not (create.php, settings.php) keeps the cases followed by default.
+var TREE_FOLLOW_DEFAULT_CASES = ['favorites', 'recent', 'links', 'quick_open', 'mobile_landing'];
+// A note a disabled case opened: the "other" case, which follows any note
+// shown, must not follow it either. Kept for the reload of a link to another
+// workspace.
+var TREE_FOLLOW_SKIP_KEY = 'poznote_tree_follow_skip';
+var TREE_FOLLOW_SKIP_MS = 15000;
+
+function treeFollowsCase(name) {
+    var cases = window.POZNOTE_CONFIG && Array.isArray(window.POZNOTE_CONFIG.treeFollowCases)
+        ? window.POZNOTE_CONFIG.treeFollowCases
+        : TREE_FOLLOW_DEFAULT_CASES;
+    return cases.indexOf(name) !== -1;
+}
+
+// Reveal a note or a folder in the tree when the account follows this case
+// (source: one of the case ids). Returns whether the reveal was asked for.
+function requestTreeRevealFor(source, type, id, options) {
+    if (treeFollowsCase(source)) {
+        requestTreeReveal(type, id, options);
+        return true;
+    }
+    if (type === 'note' && /^\d+$/.test(String(id))) {
+        try {
+            sessionStorage.setItem(TREE_FOLLOW_SKIP_KEY, JSON.stringify({ id: String(id), at: Date.now() }));
+        } catch (e) {
+            console.debug('utils-folder-tree: follow skip not kept:', e);
+        }
+    }
+    return false;
+}
+
+// Whether the note about to be followed as "other" was opened by a case the
+// account switched off; the mark is used up either way.
+function consumeTreeFollowSkip(noteId) {
+    var raw = null;
+    try {
+        raw = sessionStorage.getItem(TREE_FOLLOW_SKIP_KEY);
+        if (raw) sessionStorage.removeItem(TREE_FOLLOW_SKIP_KEY);
+    } catch (e) {
+        return false;
+    }
+    if (!raw) return false;
+    var mark = null;
+    try { mark = JSON.parse(raw); } catch (e) { mark = null; }
+    return !!(mark && mark.id === String(noteId) && Date.now() - (mark.at || 0) < TREE_FOLLOW_SKIP_MS);
+}
+
 window.poznoteRequestTreeReveal = requestTreeReveal;
+window.poznoteRequestTreeRevealFor = requestTreeRevealFor;
+window.poznoteTreeFollowsCase = treeFollowsCase;
+window.poznoteConsumeTreeFollowSkip = consumeTreeFollowSkip;
 window.poznoteCancelTreeReveal = cancelTreeReveal;
 window.markOpenKanbanFolder = markOpenKanbanFolder;
 

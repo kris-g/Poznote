@@ -277,6 +277,11 @@ $cache_v = rawurlencode(poznoteBuildAssetCacheVersion(getAppVersion()));
 			$viewLabelList = t_h('speed_dial.view_list', [], 'List view');
 			$viewLabelTiles = t_h('speed_dial.view_tiles', [], 'Tile view');
 		?><button type="button" id="speedDialViewBtn" class="pz-toolbar-btn" data-view="tiles" data-label-list="<?php echo $viewLabelList; ?>" data-label-tiles="<?php echo $viewLabelTiles; ?>" title="<?php echo $viewLabelList; ?>" aria-label="<?php echo $viewLabelList; ?>"><i class="lucide lucide-layout-list"></i></button><?php endif; ?>
+		<?php // Groups only: collapse or expand all of them. Kept in the browser (js/speed-dial.js). ?>
+		<?php if (array_filter($items, static fn($item) => isset($item['rows']))):
+			$collapseAllLabel = t_h('speed_dial.collapse_all', [], 'Collapse all');
+			$expandAllLabel = t_h('speed_dial.expand_all', [], 'Expand all');
+		?><button type="button" id="speedDialCollapseAllBtn" class="pz-toolbar-btn" aria-expanded="true" data-label-collapse="<?php echo $collapseAllLabel; ?>" data-label-expand="<?php echo $expandAllLabel; ?>" title="<?php echo $collapseAllLabel; ?>" aria-label="<?php echo $collapseAllLabel; ?>"><i class="lucide lucide-chevron-up"></i></button><?php endif; ?>
 		<?php // Created from the default speed dial only ?>
 		<?php if ($canEditBoards && $boardKey === ''): ?><button type="button" id="speedDialNewBtn" class="pz-toolbar-btn" title="<?php echo t_h('speed_dial.new_button', [], 'New speed dial'); ?>" aria-label="<?php echo t_h('speed_dial.new_button', [], 'New speed dial'); ?>"><i class="lucide lucide-plus"></i></button><?php endif; ?>
 		<?php // Kept in the browser, so offered to anyone looking ?>
@@ -343,6 +348,10 @@ $cache_v = rawurlencode(poznoteBuildAssetCacheVersion(getAppVersion()));
 			<?php foreach ($items as $item):
 				$noteUrl = htmlspecialchars($item['noteUrl'], ENT_QUOTES, 'UTF-8');
 				$editLabel = t_h('speed_dial.edit_note', [], 'Open the note');
+				$collapseLabel = t_h('speed_dial.collapse', [], 'Collapse');
+				$splitOnLabel = t_h('speed_dial.split_group', [], 'Spread this group over the free columns');
+				$splitOffLabel = t_h('speed_dial.unsplit_group', [], 'Show this group in one column');
+				$expandLabel = t_h('speed_dial.expand', [], 'Expand');
 				$editLink = '<a class="speed-dial-edit" draggable="false" href="' . $noteUrl . '" aria-label="' . $editLabel . '" title="' . $editLabel . '"><i class="lucide lucide-pencil"></i></a>';
 			?>
 			<?php if (isset($item['rows'])):
@@ -350,9 +359,11 @@ $cache_v = rawurlencode(poznoteBuildAssetCacheVersion(getAppVersion()));
 				$labelColor = poznoteIconColorCss($labelColors[$item['id']] ?? '');
 			?>
 			<div class="speed-dial-item speed-dial-group" data-note-id="<?php echo (int)$item['id']; ?>" data-column="<?php echo (int)$item['column']; ?>" data-filter="<?php echo $heading; ?>">
-				<div class="speed-dial-group-title"><a class="speed-dial-group-name" draggable="false" href="<?php echo $noteUrl; ?>"<?php if ($labelColor !== ''): ?> style="--speed-dial-label-color: <?php echo htmlspecialchars($labelColor, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>><?php echo $heading; ?></a><?php if ($canEditView):
+				<div class="speed-dial-group-title"><button type="button" class="speed-dial-collapse" draggable="false" aria-expanded="true" data-label-collapse="<?php echo $collapseLabel; ?>" data-label-expand="<?php echo $expandLabel; ?>" title="<?php echo $collapseLabel; ?>" aria-label="<?php echo $collapseLabel; ?>"><i class="lucide lucide-chevron-down"></i></button><a class="speed-dial-group-name" draggable="false" href="<?php echo $noteUrl; ?>"<?php if ($labelColor !== ''): ?> style="--speed-dial-label-color: <?php echo htmlspecialchars($labelColor, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>><?php echo $heading; ?></a><span class="speed-dial-group-actions"><?php if ($canEditView):
 					$addLabel = t_h('speed_dial.add_link.button', ['name' => $item['heading']], 'Add a link to {{name}}');
-				?><button type="button" class="speed-dial-add" draggable="false" title="<?php echo $addLabel; ?>" aria-label="<?php echo $addLabel; ?>"><i class="lucide lucide-plus"></i></button><?php endif; ?></div>
+				?><button type="button" class="speed-dial-add" draggable="false" title="<?php echo $addLabel; ?>" aria-label="<?php echo $addLabel; ?>"><i class="lucide lucide-plus"></i></button><?php endif;
+				// Spreads this group over the free columns of the list when it is taller than the window (js/speed-dial.js, kept in this browser)
+				?><button type="button" class="speed-dial-split" draggable="false" aria-pressed="false" hidden data-label-on="<?php echo $splitOnLabel; ?>" data-label-off="<?php echo $splitOffLabel; ?>" title="<?php echo $splitOnLabel; ?>" aria-label="<?php echo $splitOnLabel; ?>"><i class="lucide lucide-columns-2"></i></button></span></div>
 				<?php foreach ($item['rows'] as $rowIndex => $row): ?>
 				<?php if ($rowIndex > 0): ?><hr class="speed-dial-group-rule"><?php endif; ?>
 				<?php if (!empty($row)): ?>

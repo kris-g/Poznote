@@ -1,13 +1,11 @@
 <?php
 /**
- * Width of the content of the speed dial, the dashboard and the attachments
- * page (the grid, the cards, the list: not the title nor the toolbar), set
+ * Width of the content of the dashboard and the attachments page (the grid, the cards, the list: not the title nor the toolbar), set
  * from the slider of their toolbar (js/page-width.js): a percentage of the
  * room beside the icon rail, kept in this browser (__poznoteUserStorage, one
  * key per page) and put on <html> by js/theme-init.js before the page paints.
- * Empty or absent, the page keeps its own layout: the speed dial's 1200px
- * column, the dashboard's full width (the dashboard's 100 being stored as
- * empty again), the attachments page's 900px or 1100px column.
+ * Empty or absent, the page keeps its own layout: the dashboard's full
+ * width (the dashboard's 100 being stored as empty again), the attachments page's 900px or 1100px column.
  *
  * It used to be an account setting (speed_dial_width, dashboard_width,
  * attachments_list_width): a browser that has never stored a width starts

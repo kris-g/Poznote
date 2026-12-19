@@ -709,7 +709,9 @@
 
     function syncFocusButtons(on) {
         Array.prototype.forEach.call(document.querySelectorAll('[data-action="toggle-focus-mode"]'), function (button) {
-            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+            // The entry of the "..." menu is a menuitemcheckbox
+            var stateAttr = button.getAttribute('role') === 'menuitemcheckbox' ? 'aria-checked' : 'aria-pressed';
+            button.setAttribute(stateAttr, on ? 'true' : 'false');
         });
     }
 

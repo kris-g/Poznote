@@ -48,14 +48,20 @@ body.speed-dial-page {
 }
 
 /* The title, the speed dials and the toolbar keep a 1160px column; the
-   tiles and the list's columns use the whole window (discussion #1881: the
-   page width slider is gone, the columns being the user's). */
+   tiles and the list's columns use the whole window, less a margin on each
+   side above 800px (no width setting, discussion #1881). */
 .speed-dial-container > .poznote-page-title,
 .speed-dial-container > .speed-dial-boards,
 .speed-dial-container > .speed-dial-toolbar,
 .speed-dial-container > .speed-dial-empty {
     max-width: 1160px;
     margin-inline: auto;
+}
+
+@media (min-width: 801px) {
+    .speed-dial-container > .speed-dial-grid {
+        margin-inline: clamp(0px, 3vw, 60px);
+    }
 }
 
 .speed-dial-container > .poznote-page-title {
@@ -188,9 +194,9 @@ body.speed-dial-page {
     position: relative;
 }
 
-/* Under its button, its right edge on the button's: the width button ends
-   the row, so the popover opens towards the middle and stays on a phone
-   screen */
+/* Under its button, its right edge on the button's: the width button is at
+   the end of the row (only the help button after it), so the popover opens
+   towards the middle and stays on a phone screen */
 .speed-dial-size-popover {
     position: absolute;
     top: calc(100% + 6px);
@@ -210,8 +216,8 @@ body.speed-dial-page {
     font-size: 13px;
 }
 
-/* The tile size one, a button further left, is centred under it: aligned
-   on its right edge it ran over the icon rail on a phone */
+/* The tile size popover is centred under its button: aligned on its right
+   edge it ran over the icon rail on a phone */
 .speed-dial-size > .speed-dial-size-popover {
     right: auto;
     left: 50%;
@@ -274,8 +280,9 @@ body.speed-dial-page {
     text-align: center;
 }
 
-/* With the + of the owner: the label stays in the middle, the + at its right */
-.speed-dial-group-title:has(> .speed-dial-add) {
+/* The label stays in the middle, the chevron that collapses the group at its
+   left, the + of the owner at its right */
+.speed-dial-group-title {
     display: grid;
     grid-template-columns: 1fr minmax(0, auto) 1fr;
     align-items: center;
@@ -286,11 +293,70 @@ body.speed-dial-page {
     grid-column: 2;
 }
 
-/* Adds a link to the group's note (js/speed-dial.js). Shown with the group
-   under the pointer, always on a touch screen. */
-.speed-dial-add {
+/* Collapses the group to its title (js/speed-dial.js, kept in this browser).
+   While the filter is on, a collapsed group shows what it finds and its
+   chevron rests. */
+.speed-dial-collapse {
+    grid-column: 1;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--pz-radius-pill);
+    background: transparent;
+    color: var(--pz-text-muted);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.speed-dial-collapse .lucide {
+    transition: transform 0.15s ease;
+}
+
+.speed-dial-group.is-collapsed .speed-dial-collapse .lucide {
+    transform: rotate(-90deg);
+}
+
+.speed-dial-collapse:hover,
+.speed-dial-collapse:focus-visible {
+    border-color: var(--pz-border);
+    background: var(--pz-bg);
+    color: var(--pz-accent-text);
+    outline: none;
+}
+
+.speed-dial-grid:not(.is-filtered) > .speed-dial-group.is-collapsed > :not(.speed-dial-group-title) {
+    display: none;
+}
+
+.speed-dial-grid:not(.is-filtered) > .speed-dial-group.is-collapsed > .speed-dial-group-title {
+    margin-bottom: 0;
+}
+
+.speed-dial-grid.is-filtered .speed-dial-collapse {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* Right of the label: the + of the owner, then the button that spreads the
+   group over several columns of the list */
+.speed-dial-group-actions {
     grid-column: 3;
     justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* Adds a link to the group's note (js/speed-dial.js), or spreads the group
+   over several columns (list view only). Shown with the group under the
+   pointer, always on a touch screen. */
+.speed-dial-add,
+.speed-dial-split {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -308,12 +374,28 @@ body.speed-dial-page {
 }
 
 .speed-dial-group:hover .speed-dial-add,
-.speed-dial-add:focus-visible {
+.speed-dial-add:focus-visible,
+.speed-dial-group:hover .speed-dial-split,
+.speed-dial-split:focus-visible {
     opacity: 1;
 }
 
+.speed-dial-grid:not(.is-list) .speed-dial-split {
+    display: none;
+}
+
+.speed-dial-split[aria-pressed="true"] {
+    color: var(--pz-accent-text);
+}
+
+.speed-dial-split[hidden] {
+    display: none;
+}
+
 .speed-dial-add:hover,
-.speed-dial-add:focus-visible {
+.speed-dial-add:focus-visible,
+.speed-dial-split:hover,
+.speed-dial-split:focus-visible {
     border-color: var(--pz-border);
     background: var(--pz-bg);
     color: var(--pz-accent-text);
@@ -662,6 +744,10 @@ html.speed-dial-dragging * {
     text-align: center;
 }
 
+.speed-dial-new-column.is-over {
+    background: var(--pz-bg);
+}
+
 .speed-dial-new-column.is-target {
     border-color: var(--pz-accent);
     background: var(--pz-accent-soft);
@@ -682,7 +768,8 @@ html.speed-dial-dragging * {
 /* No hover to reveal it on a touch screen */
 @media (hover: none) {
     .speed-dial-edit,
-    .speed-dial-add {
+    .speed-dial-add,
+    .speed-dial-split {
         opacity: 1;
     }
 
@@ -888,8 +975,8 @@ html.speed-dial-dragging * {
 }
 
 /* The same room on both sides, so that a cut label stays in the middle too */
-.speed-dial-grid.is-list .speed-dial-group-title:has(> .speed-dial-add) {
-    grid-template-columns: minmax(24px, 1fr) minmax(0, auto) minmax(24px, 1fr);
+.speed-dial-grid.is-list .speed-dial-group-title {
+    grid-template-columns: minmax(50px, 1fr) minmax(0, auto) minmax(50px, 1fr);
 }
 
 .speed-dial-grid.is-list .speed-dial-group-name {
@@ -899,13 +986,33 @@ html.speed-dial-dragging * {
     white-space: nowrap;
 }
 
-.speed-dial-grid.is-list .speed-dial-add {
+.speed-dial-grid.is-list .speed-dial-add,
+.speed-dial-grid.is-list .speed-dial-split,
+.speed-dial-grid.is-list .speed-dial-collapse {
     width: 24px;
     height: 24px;
 }
 
 .speed-dial-grid.is-list .speed-dial-group-row {
     display: block;
+}
+
+/* A group spread over the free columns of the list (the button right of its
+   +, js/speed-dial.js): each row of links read top to bottom in columns as
+   wide as their text, which share what is left of the room the card fills;
+   the title and the row rules across */
+.speed-dial-grid.is-list > .speed-dial-group.is-split .speed-dial-group-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--speed-dial-split-rows, 1), auto);
+    grid-auto-columns: auto;
+    gap: 0 4px;
+}
+
+/* A long name is cut at 280px instead of widening its column */
+.speed-dial-grid.is-list > .speed-dial-group.is-split .speed-dial-tile {
+    min-width: 0;
+    max-width: 280px;
 }
 
 .speed-dial-grid.is-list .speed-dial-group-rule,

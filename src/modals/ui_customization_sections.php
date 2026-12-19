@@ -115,6 +115,7 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
         <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:tasklist-insert-order-card" checked><span><?php echo t_h('display.cards.tasklist_insert_order', [], 'Task list insert order'); ?></span></label>
         <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:diary-date-format-card" checked><span><?php echo t_h('display.cards.diary_date_format', [], 'Diary entry date format'); ?></span></label>
         <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:folder-tree-highlight-card" checked><span><?php echo t_h('display.cards.highlight_current_folder_tree', [], 'Highlight current folder tree'); ?></span></label>
+        <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:tree-follow-note-card" checked><span><?php echo t_h('sidebar.follow_note', [], 'Follow the open note'); ?></span></label>
         <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:note-color-palette-card" checked><span><?php echo t_h('display.cards.note_color_palette', [], 'Note colors'); ?></span></label>
         <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:notes-without-folders-card" checked><span><?php echo t_h('display.cards.notes_without_folders_after', [], 'Notes without folders'); ?></span></label>
         <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:folder-icon-kanban-card" checked><span><?php echo t_h('display.cards.folder_icon_opens_kanban', [], 'Folder icon opens Kanban'); ?></span></label>
@@ -481,6 +482,7 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
     <label class="ui-custom-item" data-ui-pages="notes dashboard"><input type="checkbox" data-ui-key="card:edgeAiChatBtn" checked><span><?php echo t_h('ai_chat.toolbar_button', [], 'AI assistant'); ?></span></label>
     <label class="ui-custom-item" data-ui-pages="notes settings"><input type="checkbox" data-ui-key="card:edgeFocusModeBtn" checked><span><?php echo t_h('focus_mode.button', [], 'Focus mode'); ?></span></label>
     <label class="ui-custom-item" data-ui-pages="speed-dial"><input type="checkbox" data-ui-key="card:edgeSpeedDialBackgroundBtn" checked><span><?php echo t_h('modals.background_image.title', [], 'Background Image Settings'); ?></span></label>
+    <label class="ui-custom-item" data-ui-pages="speed-dial"><input type="checkbox" data-ui-key="card:edgeSpeedDialSameTabBtn" checked><span><?php echo t_h('speed_dial.same_tab', [], 'Open links in this tab'); ?></span></label>
     <label class="ui-custom-item" data-ui-pages="notes settings"><input type="checkbox" data-ui-key="card:pageMoreMenuBtn" checked><span><?php echo t_h('page_menu.button', [], 'More options'); ?></span></label>
     <label class="ui-custom-item" data-ui-pages="notes"><input type="checkbox" data-ui-key="card:edgeSplitViewBtn" checked><span><?php echo t_h('page_menu.markdown_view', [], 'Markdown view (classic, live preview, rich text, split)'); ?></span></label>
     <label class="ui-custom-item" data-ui-pages="notes"><input type="checkbox" data-ui-key="card:edgeMenuNoteWidth" checked><span><?php echo t_h('index.toolbar.note_width', [], 'Note width'); ?></span></label>
@@ -540,14 +542,18 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-group-rules" checked><span><?php echo t_h('speed_dial.visibility.group_rules', [], 'Group separators'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-frame" checked><span><?php echo t_h('speed_dial.visibility.frame', [], 'Tile frames'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-icons" checked><span><?php echo t_h('speed_dial.visibility.icons', [], 'Tile icons'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-icon-ground" checked><span><?php echo t_h('speed_dial.visibility.icon_ground', [], 'Icon background'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-labels" checked><span><?php echo t_h('speed_dial.visibility.labels', [], 'Tile names'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialSwitcher" checked><span><?php echo t_h('speed_dial.visibility.boards', [], 'List of speed dials'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialViewBtn" checked><span><?php echo t_h('speed_dial.visibility.view', [], 'Tiles or list button'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialCollapseAllBtn" checked><span><?php echo t_h('speed_dial.visibility.collapse_all', [], 'Collapse all button'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialNewBtn" checked><span><?php echo t_h('speed_dial.new_button', [], 'New speed dial'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialSize" checked><span><?php echo t_h('speed_dial.visibility.size', [], 'Tile size button'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:speedDialHelpBtn" checked><span><?php echo t_h('speed_dial.help.button', [], 'How the speed dial works'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-edit" checked><span><?php echo t_h('speed_dial.visibility.edit', [], 'Open the note button'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-add" checked><span><?php echo t_h('speed_dial.visibility.add_link', [], 'Add a link button'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-collapse" checked><span><?php echo t_h('speed_dial.visibility.collapse', [], 'Collapse buttons of the groups'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:speed-dial-split" checked><span><?php echo t_h('speed_dial.visibility.split', [], 'Buttons that spread a group over several columns'); ?></span></label>
 </div>
 </div>
 

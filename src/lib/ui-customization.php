@@ -53,6 +53,10 @@ function poznoteGetNonHideableUiKeys() {
  * The line under the note title opens with the modification date and the word
  * count only (discussion #1577): the creation date and the character and line
  * counts are one tick away, and in the note information either way.
+ *
+ * panel:speed-dial-icon-ground is the light square behind each icon of the
+ * speed dial (discussion #1881): the favicons are drawn on the page itself
+ * unless the user asks for the square back.
  */
 function poznoteGetDefaultHiddenUiKeys() {
     return [
@@ -60,6 +64,7 @@ function poznoteGetDefaultHiddenUiKeys() {
         'panel:note-created-date',
         'panel:note-stats-characters',
         'panel:note-stats-lines',
+        'panel:speed-dial-icon-ground',
     ];
 }
 
@@ -540,9 +545,11 @@ function poznotePanelUiSelectors(): array {
         'dashboard-scope' => 'body.dashboard-page .poznote-page-title-workspace',
         'speed-dial-edit' => '.speed-dial-edit',
         'speed-dial-add' => '.speed-dial-add',
+        'speed-dial-collapse' => '.speed-dial-collapse',
+        'speed-dial-split' => '.speed-dial-split',
         'speed-dial-labels' => '.speed-dial-label',
         'speed-dial-icons' => '.speed-dial-icon',
-        'speed-dial-group-titles' => '.speed-dial-group-title',
+        'speed-dial-group-titles' => '.speed-dial-group-name',
     ];
 }
 
@@ -569,12 +576,6 @@ function poznoteBuildUiCustomizationRules(array $hiddenKeys) {
             $rules[] = '#' . $id . ' { display: none !important; }';
             if (isset($createMenuOptionSelectors[$key])) {
                 $rules[] = '#create-menu ' . $createMenuOptionSelectors[$key] . ' { display: none !important; }';
-            }
-            // Element visibility is a button of the floating stack on a
-            // computer and an entry of its "..." menu on a phone
-            // (ui_customization_panel.php): one key hides both (issue #1663).
-            if ($id === 'edgeCustomizeBtn') {
-                $rules[] = '#edgeMenuCustomize { display: none !important; }';
             }
             // A field folded behind a magnifier (lib/search-toggle.php) goes
             // with its magnifier, which would otherwise open nothing.
@@ -650,6 +651,9 @@ function poznoteBuildUiCustomizationRules(array $hiddenKeys) {
             } elseif ($id === 'speed-dial-group-title-background') {
                 // The ground of a group's label: its text stays, in the label's colour
                 $rules[] = '.speed-dial-group-name { background: transparent !important; }';
+            } elseif ($id === 'speed-dial-icon-ground') {
+                // The light square behind each icon (discussion #1881): the icon stays
+                $rules[] = '.speed-dial-icon, .speed-dial-icon img { background: transparent !important; }';
             } elseif ($id === 'speed-dial-frame') {
                 $rules[] = '.speed-dial-tile, .speed-dial-grid.is-list > .speed-dial-group { border-color: transparent !important; background: transparent !important; }';
             } elseif ($id === 'preview-code-block-delete') {

@@ -224,9 +224,10 @@ function handleInternalNoteLink(href) {
     var targetNoteId = noteMatch[1];
 
     // The note is shown in the tree once it is on screen, its folders
-    // opened and its row selected (js/utils-folder-tree.js)
-    if (typeof window.poznoteRequestTreeReveal === 'function') {
-        window.poznoteRequestTreeReveal('note', targetNoteId);
+    // opened and its row selected, when the account follows links
+    // (js/utils-folder-tree.js)
+    if (typeof window.poznoteRequestTreeRevealFor === 'function') {
+        window.poznoteRequestTreeRevealFor('links', 'note', targetNoteId);
     }
 
     // A link to one section of the note (discussion 1758). The request waits

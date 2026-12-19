@@ -294,8 +294,8 @@ function refreshLeftColumnForWorkspace(workspaceName) {
                             null,
                             { noMobileSlide: true }
                         );
-                        if (typeof window.poznoteRequestTreeReveal === 'function') {
-                            window.poznoteRequestTreeReveal('note', landingNoteId, { quiet: true });
+                        if (typeof window.poznoteRequestTreeRevealFor === 'function') {
+                            window.poznoteRequestTreeRevealFor('mobile_landing', 'note', landingNoteId, { quiet: true });
                         }
                     }
                 }

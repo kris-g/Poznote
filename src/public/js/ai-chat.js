@@ -1324,6 +1324,25 @@
                 window.location.href = 'dashboard.php';
             }
         });
+        // Alt+A opens or closes the panel (listed in the keyboard shortcuts
+        // window). Ctrl and Meta excluded, so AltGr (Ctrl+Alt on Windows,
+        // AltGr+A types "ą" in Polish) stays text. On a Mac, Option+A
+        // reports "å", hence the physical key check, as for Alt+W.
+        var isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '');
+        document.addEventListener('keydown', function (e) {
+            if (e.defaultPrevented || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            var key = window.poznoteShortcutKey ? window.poznoteShortcutKey(e) : (e.key || '').toLowerCase();
+            if (key !== 'a' && !(isMac && e.code === 'KeyA')) return;
+            // Not under an open window
+            if (e.target && e.target.closest && e.target.closest('.modal, [role="dialog"]')) return;
+            e.preventDefault();
+            if (e.repeat) return;
+            var wasOpen = isOpen();
+            toggle();
+            // Closed from inside the panel: the focus leaves with it
+            var p = panel();
+            if (wasOpen && p && p.contains(document.activeElement)) document.activeElement.blur();
+        });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && isWorkspaceInfoOpen()) setWorkspaceInfoOpen(false);
             if (e.key === 'Escape' && isPromptsMenuOpen()) {

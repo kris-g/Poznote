@@ -84,6 +84,12 @@
 
         setError(modal, '');
         clearValues(modal, loading);
+
+        // Known before the request: shown next to the title right away
+        var titleId = modal.querySelector('#noteInfoTitleId');
+        if (titleId) {
+            titleId.textContent = ' ' + noteId;
+        }
         modal.style.display = 'flex';
 
         // Opening the modal again before the first answer lands: the stale

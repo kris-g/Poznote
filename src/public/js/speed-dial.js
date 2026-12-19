@@ -27,6 +27,13 @@
     var KEY_VIEW = 'speed_dial_view';
     var KEY_TILE = 'speed_dial_tile_size';
     var KEY_ICON = 'speed_dial_list_icon_size';
+    // The ids of the collapsed groups, and of the groups spread over the free
+    // columns of the list (JSON lists)
+    var KEY_COLLAPSED = 'speed_dial_collapsed';
+    var KEY_SPLIT = 'speed_dial_split_groups';
+    // '1': a link opens in this tab, the speed dial being the browser's new
+    // tab page (discussion #1881); new tab otherwise
+    var KEY_SAME_TAB = 'speed_dial_same_tab';
     var bounds = { tile: [60, 260, 140, 10], icon: [16, 48, 20, 2] };
 
     function storage() {
@@ -66,6 +73,45 @@
         write(key, size);
     };
 
+    function readIds(key) {
+        try {
+            var ids = JSON.parse(read(key) || '[]');
+            return Array.isArray(ids) ? ids.map(String) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    // Adds or removes note ids, keeping the others
+    function storeIds(key, ids, on) {
+        var kept = readIds(key).filter(function (id) { return ids.indexOf(id) === -1; });
+        write(key, JSON.stringify(on ? kept.concat(ids) : kept));
+    }
+
+    window.speedDialCollapsedIds = function () {
+        return readIds(KEY_COLLAPSED);
+    };
+
+    window.speedDialStoreCollapsed = function (ids, collapsed) {
+        storeIds(KEY_COLLAPSED, ids, collapsed);
+    };
+
+    window.speedDialSameTab = function () {
+        return read(KEY_SAME_TAB) === '1';
+    };
+
+    window.speedDialStoreSameTab = function (on) {
+        write(KEY_SAME_TAB, on ? '1' : '0');
+    };
+
+    window.speedDialSplitIds = function () {
+        return readIds(KEY_SPLIT);
+    };
+
+    window.speedDialStoreSplit = function (id, on) {
+        storeIds(KEY_SPLIT, [id], on);
+    };
+
     window.speedDialApplyStoredDisplay = function (options) {
         options = options || {};
         if (options.tile) bounds.tile = options.tile;
@@ -95,6 +141,61 @@
             button.setAttribute('aria-label', label);
             var icon = button.querySelector('.lucide');
             if (icon) icon.className = 'lucide ' + (list ? 'lucide-grid' : 'lucide-layout-list');
+        }
+
+        // Links in this tab or in a new one: only the target changes, so
+        // Ctrl+click and the middle click still open a new tab
+        var sameTab = window.speedDialSameTab();
+        Array.prototype.forEach.call(document.querySelectorAll('.speed-dial-link[data-url]'), function (link) {
+            if (sameTab) link.removeAttribute('target');
+            else link.setAttribute('target', '_blank');
+        });
+        var sameTabEntry = document.getElementById('edgeSpeedDialSameTabBtn');
+        if (sameTabEntry) sameTabEntry.setAttribute('aria-checked', sameTab ? 'true' : 'false');
+
+        // Groups spread over the free columns of the list (each its own
+        // button, shown in the list only): data-split, read by the layout
+        var splitIds = window.speedDialSplitIds();
+        Array.prototype.forEach.call(grid ? grid.querySelectorAll('.speed-dial-group') : [], function (group) {
+            var on = splitIds.indexOf(group.getAttribute('data-note-id')) !== -1;
+            group.toggleAttribute('data-split', on);
+            var button = group.querySelector('.speed-dial-split');
+            if (!button) return;
+            var splitLabel = button.getAttribute(on ? 'data-label-off' : 'data-label-on');
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+            button.title = splitLabel;
+            button.setAttribute('aria-label', splitLabel);
+        });
+
+        // Collapsed groups: their links are hidden, the title stays. With the
+        // chevrons hidden in Element visibility (panel:speed-dial-collapse)
+        // every group shows, or a collapsed one could only be opened by the
+        // toolbar's button; the choice kept comes back with the chevrons.
+        var firstChevron = grid ? grid.querySelector('.speed-dial-collapse') : null;
+        var chevronsShown = !firstChevron || window.getComputedStyle(firstChevron).display !== 'none';
+        var collapsed = chevronsShown ? window.speedDialCollapsedIds() : [];
+        var anyOpen = false;
+        var groups = grid ? grid.querySelectorAll('.speed-dial-group') : [];
+        Array.prototype.forEach.call(groups, function (group) {
+            var shut = collapsed.indexOf(group.getAttribute('data-note-id')) !== -1;
+            group.classList.toggle('is-collapsed', shut);
+            if (!shut) anyOpen = true;
+            var toggle = group.querySelector('.speed-dial-collapse');
+            if (toggle) {
+                var toggleLabel = toggle.getAttribute(shut ? 'data-label-expand' : 'data-label-collapse');
+                toggle.setAttribute('aria-expanded', shut ? 'false' : 'true');
+                toggle.title = toggleLabel;
+                toggle.setAttribute('aria-label', toggleLabel);
+            }
+        });
+        var allButton = document.getElementById('speedDialCollapseAllBtn');
+        if (allButton) {
+            var allLabel = allButton.getAttribute(anyOpen ? 'data-label-collapse' : 'data-label-expand');
+            allButton.title = allLabel;
+            allButton.setAttribute('aria-label', allLabel);
+            allButton.setAttribute('aria-expanded', anyOpen ? 'true' : 'false');
+            var allIcon = allButton.querySelector('.lucide');
+            if (allIcon) allIcon.className = 'lucide ' + (anyOpen ? 'lucide-chevron-up' : 'lucide-chevron-down');
         }
 
         var sizeButton = document.getElementById('speedDialSizeBtn');
@@ -239,9 +340,9 @@
 // order is cut into as many runs as there are columns, of balanced heights,
 // each run in its own column; the first drop saves that layout. A card never
 // placed (a note tagged since) joins the shortest column. The list uses the
-// whole window. When there are more columns than fit, the rest wrap below in order (one
-// column on a phone). The
-// columns are centred, each card placed on 1px rows; laid out again when a
+// width of the page (the toolbar's slider). When there are more columns than
+// fit, the rest go under the shortest ones, in order (one column on a phone).
+// The columns are centred, each card placed on 1px rows; laid out again when a
 // card or the page changes size (filter, fonts, window). Each card's column
 // is kept in data-layout-column, what a drop starts from.
 (function () {
@@ -249,6 +350,7 @@
     var observer = null;
     var frame = 0;
     var lastWidth = -1;
+    var resizeBound = false;
 
     function allCards(grid) {
         return Array.prototype.filter.call(grid.children, function (child) {
@@ -336,16 +438,208 @@
         return columns;
     }
 
+    // Back to one column each, measured from there
+    function resetSplit(items) {
+        items.forEach(function (item) {
+            item.classList.remove('is-split');
+            item.style.removeProperty('--speed-dial-split');
+            item.style.gridColumn = 'span 1';
+            item.querySelectorAll('.speed-dial-group-row').forEach(function (row) {
+                row.style.removeProperty('--speed-dial-split-rows');
+            });
+        });
+    }
+
+    // The groups to spread: spread by their button (data-split) and taller
+    // than the window below the grid's top. The button is shown on a group
+    // taller than the window only, its split on or not.
+    function spreadCandidates(grid, items, fit) {
+        var top = grid.getBoundingClientRect().top + window.scrollY;
+        var limit = Math.max(200, window.innerHeight - top - 20);
+        var filtered = grid.classList.contains('is-filtered');
+        var tall = [];
+        items.forEach(function (item) {
+            if (!item.classList.contains('speed-dial-group')) return;
+            var button = item.querySelector('.speed-dial-split');
+            if (button) button.hidden = true;
+            if (fit < 2) return;
+            if (item.classList.contains('is-collapsed') && !filtered) return;
+            var height = item.getBoundingClientRect().height;
+            if (height <= limit) return;
+            if (button) button.hidden = false;
+            if (!item.hasAttribute('data-split')) return;
+            var title = item.querySelector('.speed-dial-group-title');
+            var head = title ? title.getBoundingClientRect().height + 14 : 0;
+            tall.push({ item: item, byHeight: Math.ceil((height - head) / Math.max(40, limit - head)) });
+        });
+        return tall;
+    }
+
+    // Each row of links filled column by column, as many lines as its links
+    // over the columns ask for
+    function cutIn(item, count) {
+        item.querySelectorAll('.speed-dial-group-row').forEach(function (row) {
+            var shown = row.querySelectorAll('.speed-dial-tile:not([hidden])').length;
+            row.style.setProperty('--speed-dial-split-rows', String(Math.max(1, Math.ceil(shown / count))));
+        });
+    }
+
+    // The card's own width, its link columns as wide as their text
+    function naturalWidth(item) {
+        item.style.width = 'max-content';
+        var width = item.getBoundingClientRect().width;
+        item.style.removeProperty('width');
+        return width;
+    }
+
+    // Spreads a group over `share` columns of the list: as many link
+    // columns as fit in that room (at least two), the card then filling the
+    // room exactly, the link columns sharing what is left. With a single
+    // column of room, as many link columns as the window's height asks for,
+    // over as many columns of the list as they need (the others then go
+    // under). Returns the columns of the list it covers.
+    function spreadInto(item, share, byHeight, track, gap, fit) {
+        var links = item.querySelectorAll('.speed-dial-tile:not([hidden])').length;
+        item.classList.add('is-split');
+        var count = 0;
+        if (share > 1) {
+            var room = share * track + (share - 1) * gap;
+            for (var c = Math.min(links, share * 3 + 2); c >= 2; c--) {
+                cutIn(item, c);
+                if (naturalWidth(item) <= room + 0.5) {
+                    count = c;
+                    break;
+                }
+            }
+        }
+        if (count >= 2) {
+            cutIn(item, count);
+            item.style.setProperty('--speed-dial-split', String(count));
+            return share;
+        }
+        count = Math.min(links, byHeight);
+        if (count < 2) {
+            item.classList.remove('is-split');
+            cutIn(item, 1);
+            return 1;
+        }
+        cutIn(item, count);
+        item.style.setProperty('--speed-dial-split', String(count));
+        return Math.min(fit, Math.max(1, Math.ceil((naturalWidth(item) + gap) / (track + gap) - 0.01)));
+    }
+
     function layout(grid) {
         var all = allCards(grid);
         var items = cards(grid);
         var gap = parseFloat(getComputedStyle(grid).getPropertyValue('--speed-dial-list-gap')) || 16;
         var fit = fitIn(grid.clientWidth, gap);
-        var heights = new Map();
-        items.forEach(function (item) {
-            heights.set(item, Math.max(1, Math.ceil(item.getBoundingClientRect().height + gap)));
-        });
+        function measure() {
+            var map = new Map();
+            items.forEach(function (item) {
+                map.set(item, Math.max(1, Math.ceil(item.getBoundingClientRect().height + gap)));
+            });
+            return map;
+        }
+        resetSplit(items);
+        var heights = measure();
         var columns = logicalColumns(all, items, heights, fit);
+        var spans = new Map();
+        items.forEach(function (item) { spans.set(item, 1); });
+
+        // The groups spread by their button take the columns of the list the
+        // others leave, each on a column of its own, which fills exactly the
+        // room it gets. The other cards keep the columns they were put in;
+        // before any was placed, they are cut, in order, into as many
+        // balanced columns as gives the lowest list, every count being tried.
+        var spread = spreadCandidates(grid, items, fit);
+        var spreadItems = spread.map(function (entry) { return entry.item; });
+        // The order the cards are stacked in, each column top to bottom
+        var stackOrder = items;
+        if (spread.length) {
+            var order = items.slice();
+            var plainItems = items.filter(function (item) { return spreadItems.indexOf(item) === -1; });
+            plainItems.sort(function (a, b) {
+                return columns.get(a) - columns.get(b) || order.indexOf(a) - order.indexOf(b);
+            });
+            var plainHeights = plainItems.map(function (item) { return heights.get(item); });
+            var track = Math.min(280, (grid.clientWidth - (fit - 1) * gap) / fit);
+
+            var spreadAll = function (runCount) {
+                var free = Math.max(spread.length, fit - runCount);
+                var tallest = 0;
+                spread.forEach(function (entry, index) {
+                    var share = Math.floor(free / spread.length) + (index < free % spread.length ? 1 : 0);
+                    spans.set(entry.item, spreadInto(entry.item, share, entry.byHeight, track, gap, fit));
+                    tallest = Math.max(tallest, entry.item.getBoundingClientRect().height + gap);
+                });
+                return tallest;
+            };
+
+            var best = null;
+            if (all.some(function (item) { return storedColumn(item) > 0; })) {
+                // Once a card was placed, every card stays in the column it
+                // was put in: only the spread groups adapt, sharing the
+                // columns the others leave (dev, 2026-12-19: a card dropped
+                // under another went to the next column)
+                // A card put in a spread group's column stays in it, above
+                // or below the group
+                var spreadKeys = spread.map(function (entry) { return columns.get(entry.item); });
+                var keys = [];
+                plainItems.forEach(function (item) {
+                    var key = columns.get(item);
+                    if (spreadKeys.indexOf(key) === -1 && keys.indexOf(key) === -1) keys.push(key);
+                });
+                best = { runs: keys.map(function (key) {
+                    var run = [];
+                    plainItems.forEach(function (item, i) { if (columns.get(item) === key) run.push(i); });
+                    return run;
+                }), attached: plainItems.filter(function (item) { return spreadKeys.indexOf(columns.get(item)) !== -1; }) };
+            } else {
+                // Nothing placed yet: the cards, in order, are cut into as
+                // many balanced columns as gives the lowest list
+                var most = Math.max(Math.min(plainItems.length, fit - spread.length), plainItems.length ? 1 : 0);
+                for (var k = plainItems.length ? 1 : 0; k <= most; k++) {
+                    var runs = k ? partition(plainHeights, k) : [];
+                    var plainTallest = 0;
+                    runs.forEach(function (run) {
+                        plainTallest = Math.max(plainTallest, run.reduce(function (sum, i) { return sum + plainHeights[i]; }, 0));
+                    });
+                    var score = Math.max(plainTallest, spreadAll(runs.length));
+                    if (!best || score < best.score - 1) best = { score: score, runs: runs };
+                }
+            }
+            spreadAll(best.runs.length);
+
+            // The columns in the order of the cards they start with, a spread
+            // group before the cards of its own column
+            var blocks = best.runs.map(function (run) {
+                return { key: columns.get(plainItems[run[0]]), spread: false, items: run.map(function (i) { return plainItems[i]; }) };
+            });
+            spread.forEach(function (entry) {
+                var key = columns.get(entry.item);
+                var stacked = [entry.item].concat((best.attached || []).filter(function (item) {
+                    return columns.get(item) === key;
+                }));
+                stacked.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+                blocks.push({ key: key, spread: true, items: stacked });
+            });
+            blocks.sort(function (a, b) { return a.key - b.key || (b.spread ? 1 : 0) - (a.spread ? 1 : 0); });
+            stackOrder = [];
+            blocks.forEach(function (block, index) {
+                block.items.forEach(function (item) {
+                    columns.set(item, index + 1);
+                    stackOrder.push(item);
+                });
+            });
+            // A hidden card (filter) follows the card before it
+            var current = 1;
+            all.forEach(function (item) {
+                if (items.indexOf(item) !== -1) current = columns.get(item);
+                else columns.set(item, current);
+            });
+            heights = measure();
+        }
+
         var count = 0;
         all.forEach(function (item) {
             var column = columns.get(item);
@@ -353,38 +647,66 @@
             count = Math.max(count, column);
         });
         grid.setAttribute('data-layout-columns', String(count));
+        // A group spread over the free columns gives them back to a new
+        // column dropped beside it, so they still count as room for one
         grid.setAttribute('data-layout-fit', String(fit));
 
-        // The columns that have a card to show, in order, wrapping in bands
+        // The columns that have a card to show, in order; a spread group's
+        // column holds the cards put above or below it
         var stacks = [];
-        items.forEach(function (item) {
+        stackOrder.forEach(function (item) {
+            var own = spreadItems.indexOf(item) !== -1;
             var column = columns.get(item);
             var stack = stacks.filter(function (entry) { return entry.column === column; })[0];
             if (!stack) {
-                stack = { column: column, items: [], height: 0 };
+                stack = { column: column, items: [], height: 0, span: 1, spread: own };
                 stacks.push(stack);
             }
+            if (own) stack.spread = true;
             stack.items.push(item);
             stack.height += heights.get(item);
+            stack.span = Math.max(stack.span, spans.get(item));
         });
-        stacks.sort(function (a, b) { return a.column - b.column; });
-        var perRow = Math.max(1, Math.min(fit, stacks.length));
-        grid.style.setProperty('--speed-dial-list-columns', String(perRow));
-        var bandTop = 1;
-        var bandHeight = 0;
-        stacks.forEach(function (stack, index) {
-            if (index && index % perRow === 0) {
-                bandTop += bandHeight;
-                bandHeight = 0;
+        stacks.sort(function (a, b) { return a.column - b.column || (b.spread ? 1 : 0) - (a.spread ? 1 : 0); });
+        // Each column of cards as wide as its widest card (a split group). The
+        // columns that fit side by side come first, in order; the ones that do
+        // not go under the shortest of them (leftmost on a tie), right below
+        // its last card, so no hole is left under a short column.
+        var bottoms = [];
+        var track = 0;
+        var tracks = 1;
+        var firstRow = true;
+        stacks.forEach(function (stack) {
+            var start;
+            var top;
+            if (firstRow && track + stack.span <= fit) {
+                start = track;
+                top = 1;
+                track += stack.span;
+            } else {
+                firstRow = false;
+                var width = Math.min(fit, Math.max(track, stack.span));
+                start = 0;
+                top = Infinity;
+                for (var t = 0; t + stack.span <= width; t++) {
+                    var lowest = 1;
+                    for (var k = t; k < t + stack.span; k++) lowest = Math.max(lowest, bottoms[k] || 1);
+                    if (lowest < top) {
+                        top = lowest;
+                        start = t;
+                    }
+                }
             }
-            var row = bandTop;
+            var row = top;
             stack.items.forEach(function (item) {
-                item.style.gridColumn = String(index % perRow + 1);
+                item.style.gridColumn = (start + 1) + ' / span ' + spans.get(item);
                 item.style.gridRow = row + ' / span ' + heights.get(item);
                 row += heights.get(item);
             });
-            bandHeight = Math.max(bandHeight, stack.height);
+            for (var c = start; c < start + stack.span; c++) bottoms[c] = row;
+            tracks = Math.max(tracks, start + stack.span);
         });
+        grid.style.setProperty('--speed-dial-list-columns', String(tracks));
         lastWidth = grid.clientWidth;
     }
 
@@ -398,6 +720,8 @@
             Array.prototype.forEach.call(grid.children, function (item) {
                 item.style.removeProperty('grid-column');
                 item.style.removeProperty('grid-row');
+                item.classList.remove('is-split');
+                item.style.removeProperty('--speed-dial-split');
             });
             if (observer) observer.disconnect();
             observer = null;
@@ -416,6 +740,13 @@
                 frame = requestAnimationFrame(function () { layout(grid); });
             });
             observer.observe(grid);
+            // The split also follows the window's height
+            if (!resizeBound) window.addEventListener('resize', function () {
+                if (!observer) return;
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(function () { layout(grid); });
+            });
+            resizeBound = true;
         }
         cards(grid).forEach(function (item) { observer.observe(item); });
     };
@@ -433,6 +764,53 @@ document.addEventListener('DOMContentLoaded', function () {
         window.speedDialStoreView(window.speedDialStoredView() === 'list' ? 'tiles' : 'list');
         window.speedDialSyncDisplay();
         window.speedDialLayoutList();
+    });
+});
+
+// Collapse a group from the chevron of its title, or all of them from the
+// toolbar (discussion #1881), and spread a group taller than the window over
+// several columns of the list from the button right of its +: choices of this
+// browser, kept like the view.
+// While the filter is on, a collapsed group still shows what it finds.
+document.addEventListener('DOMContentLoaded', function () {
+    var grid = document.getElementById('speedDialGrid');
+    if (!grid) return;
+
+    function refresh() {
+        window.speedDialSyncDisplay();
+        window.speedDialLayoutList();
+    }
+
+    grid.addEventListener('click', function (event) {
+        var toggle = event.target.closest ? event.target.closest('.speed-dial-collapse, .speed-dial-split') : null;
+        if (!toggle) return;
+        event.preventDefault();
+        var group = toggle.closest('.speed-dial-group');
+        var id = group.getAttribute('data-note-id');
+        if (toggle.classList.contains('speed-dial-split')) {
+            window.speedDialStoreSplit(id, !group.hasAttribute('data-split'));
+        } else {
+            window.speedDialStoreCollapsed([id], !group.classList.contains('is-collapsed'));
+        }
+        refresh();
+    });
+
+
+    var allButton = document.getElementById('speedDialCollapseAllBtn');
+    if (allButton) {
+        allButton.addEventListener('click', function () {
+            var ids = Array.prototype.map.call(grid.querySelectorAll('.speed-dial-group'), function (group) {
+                return group.getAttribute('data-note-id');
+            });
+            window.speedDialStoreCollapsed(ids, allButton.getAttribute('aria-expanded') === 'true');
+            refresh();
+        });
+    }
+
+    // The chevrons hidden or shown again: sent before the new rules are
+    // written (js/ui-customization.js), so read a frame later
+    document.addEventListener('poznote-ui-customization-updated', function () {
+        requestAnimationFrame(refresh);
     });
 });
 
@@ -603,7 +981,7 @@ document.addEventListener('mouseover', function (event) {
     if (tile) tile.classList.toggle('is-url-above', tile.getBoundingClientRect().bottom + 100 > window.innerHeight);
 });
 
-// Background image, from its button in the floating stack at the bottom-right
+// Background image, from its entry of the "..." menu at the bottom-right
 // (ui_customization_panel.php): the modal of the workspaces' background
 // (js/workspace-background.js), for the view's own image.
 document.addEventListener('DOMContentLoaded', function () {
@@ -612,6 +990,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
     button.addEventListener('click', function () {
         window.openSpeedDialBackgroundModal(document.body.getAttribute('data-workspace') || '');
+    });
+});
+
+// "Open links in this tab", from the same menu: a choice of this browser, as
+// the speed dial is the new tab page of one browser and not of another
+document.addEventListener('DOMContentLoaded', function () {
+    var entry = document.getElementById('edgeSpeedDialSameTabBtn');
+    if (!entry) return;
+
+    entry.setAttribute('aria-checked', window.speedDialSameTab() ? 'true' : 'false');
+    entry.addEventListener('click', function () {
+        window.speedDialStoreSameTab(!window.speedDialSameTab());
+        window.speedDialSyncDisplay();
     });
 });
 
@@ -1560,8 +1951,10 @@ document.addEventListener('DOMContentLoaded', function () {
             var rect = item.getBoundingClientRect();
             first = Math.min(first, rect.left);
             last = Math.max(last, rect.right);
-            width = Math.max(width, rect.width);
+            // A column's width: a spread group covers several
+            if (!item.classList.contains('is-split')) width = Math.max(width, rect.width);
         });
+        if (!width) width = 280;
         var gap = parseFloat(getComputedStyle(grid).getPropertyValue('--speed-dial-list-gap')) || 16;
         function zone(side, left, zoneWidth) {
             if (zoneWidth < 100) return null;
@@ -1578,6 +1971,12 @@ document.addEventListener('DOMContentLoaded', function () {
         var startWidth = Math.min(width, first - gap - gridRect.left);
         newColumns.start = zone('start', first - gap - startWidth, startWidth);
         newColumns.end = zone('end', last + gap, Math.min(width, gridRect.right - last - gap));
+        // A spread group filling the room up to the edge: the zone covers its
+        // right end, the group then narrowing to make the column room
+        if (!newColumns.end && grid.querySelector('.speed-dial-group.is-split:not([hidden])')) {
+            newColumns.end = zone('end', last - width, width);
+            if (newColumns.end) newColumns.end.classList.add('is-over');
+        }
     }
 
     function beginDrag(item) {
@@ -1844,7 +2243,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // A finger has its long press; its emulated mouse events are not a drag
         if (event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents) return;
         var tile = movableLinkAt(event.target) || itemAt(event.target);
-        if (!tile || event.target.closest('.speed-dial-edit, .speed-dial-add') || !tilesReorderable()) return;
+        if (!tile || event.target.closest('.speed-dial-edit, .speed-dial-add, .speed-dial-collapse, .speed-dial-split') || !tilesReorderable()) return;
         finishPress(false);
         // No text selection, which the move would otherwise extend; the
         // click that follows a press without a move still opens the link
@@ -1883,7 +2282,7 @@ document.addEventListener('DOMContentLoaded', function () {
         finishPress(false);
         if (event.touches.length !== 1 || !event.target.closest) return;
         var tile = movableLinkAt(event.target) || itemAt(event.target);
-        if (!tile || event.target.closest('.speed-dial-edit, .speed-dial-add') || !tilesReorderable()) return;
+        if (!tile || event.target.closest('.speed-dial-edit, .speed-dial-add, .speed-dial-collapse, .speed-dial-split') || !tilesReorderable()) return;
         var touch = event.touches[0];
         press = {
             tile: tile,

@@ -42,7 +42,10 @@
         // Last entry of the view menu of a Markdown note
         // (ui_customization_panel.php): initMarkdownViewCycleChecks() brings
         // the card into view
-        'markdown-views': 'settings-markdown-section-grid'
+        'markdown-views': 'settings-markdown-section-grid',
+        // "Follow the open note" of the tree's view options menu
+        // (js/tree-follow-note.js): the window opens on top
+        'tree-follow': 'settings-sidebar-section-grid'
     };
 
     // The section a ?open= deep link names, or null when the param is absent
@@ -1980,6 +1983,53 @@
         });
     }
 
+    // When the notes tree follows the open note (discussion 1865,
+    // sidebar_follow_note_cases, lib/tree-follow.php). The page config holds
+    // the cases as index.php resolves them (defaults and the old on/off
+    // switch included); a save replaces them.
+    var treeFollowCases = null;
+
+    function currentTreeFollowCases() {
+        if (treeFollowCases === null) {
+            var config = typeof window.getPoznotePageConfig === 'function' ? window.getPoznotePageConfig() : {};
+            treeFollowCases = Array.isArray(config.treeFollowCases) ? config.treeFollowCases.slice() : [];
+        }
+        return treeFollowCases;
+    }
+
+    function treeFollowCheckboxes() {
+        var modal = document.getElementById('treeFollowModal');
+        if (!modal) return [];
+        return Array.prototype.slice.call(modal.querySelectorAll('[data-tree-follow-case]'));
+    }
+
+    function refreshTreeFollowBadge() {
+        var badge = document.getElementById('tree-follow-note-badge');
+        if (!badge) return;
+        var total = treeFollowCheckboxes().length;
+        var count = currentTreeFollowCases().length;
+        if (count === 0) {
+            badge.textContent = tr('sidebar.follow_note_status_none', {}, 'Never');
+            badge.className = 'setting-status disabled';
+        } else if (count >= total) {
+            badge.textContent = tr('sidebar.follow_note_status_all', {}, 'Always');
+            badge.className = 'setting-status enabled';
+        } else {
+            badge.textContent = tr('sidebar.follow_note_status_some', { count: count, total: total }, '{{count}} of {{total}}');
+            badge.className = 'setting-status enabled';
+        }
+    }
+
+    function showTreeFollowModal() {
+        var modal = document.getElementById('treeFollowModal');
+        if (!modal) return;
+        var cases = currentTreeFollowCases();
+        treeFollowCheckboxes().forEach(function (checkbox) {
+            checkbox.checked = cases.indexOf(checkbox.getAttribute('data-tree-follow-case')) !== -1;
+        });
+        modal.style.display = 'flex';
+    }
+
     function showTenantIsolationModal() {
         var modal = document.getElementById('tenantIsolationModal');
         if (!modal) return;
@@ -3636,6 +3686,15 @@
             embedsCard.addEventListener('click', showEmbedsModal);
         }
 
+        var treeFollowCard = document.getElementById('tree-follow-note-card');
+        if (treeFollowCard) {
+            treeFollowCard.addEventListener('click', showTreeFollowModal);
+            // From the tree's view options menu (js/tree-follow-note.js)
+            if (new URLSearchParams(window.location.search || '').get('open') === 'tree-follow') {
+                showTreeFollowModal();
+            }
+        }
+
         // MCP server (GHSA-558f-96pv-cm68): the window is rendered by the
         // server with the last reported status, the card only opens it.
         var showMcpServerModal = function () {
@@ -4290,6 +4349,38 @@
             });
         }
 
+        // Save the "Follow the open note" window: the ticked cases, in the
+        // window's order (the server writes them back in that order)
+        var saveTreeFollowBtn = document.getElementById('saveTreeFollowBtn');
+        if (saveTreeFollowBtn) {
+            saveTreeFollowBtn.addEventListener('click', function () {
+                var cases = treeFollowCheckboxes().filter(function (checkbox) {
+                    return checkbox.checked;
+                }).map(function (checkbox) {
+                    return checkbox.getAttribute('data-tree-follow-case');
+                });
+
+                setSetting('sidebar_follow_note_cases', JSON.stringify(cases), function (ok, result) {
+                    if (!ok) {
+                        alert(tr('display.alerts.error_saving_preference', {}, 'Error saving preference'));
+                        return;
+                    }
+                    var saved = cases;
+                    try {
+                        var parsed = JSON.parse(result && result.value);
+                        if (Array.isArray(parsed)) saved = parsed;
+                    } catch (e) { /* keep what was sent */ }
+                    treeFollowCases = saved;
+                    try { closeModal('treeFollowModal'); } catch (e) {
+                        console.debug('settings-page: closeModal(treeFollowModal) failed:', e);
+                    }
+                    refreshTreeFollowBadge();
+                    // index.php reads the cases when it loads
+                    reloadOpener();
+                });
+            });
+        }
+
         // Save tenant isolation modal button
         var saveTenantIsolationBtn = document.getElementById('saveTenantIsolationBtn');
         if (saveTenantIsolationBtn) {
@@ -4345,6 +4436,7 @@
             refreshTenantIsolationBadge();
             refreshOutboundHostsBadge();
             refreshEmbedsBadge();
+            refreshTreeFollowBadge();
             refreshFolderTreeHighlightBadge();
             refreshUiCustomizationBadge();
         });

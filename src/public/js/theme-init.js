@@ -66,7 +66,7 @@ window.__poznoteApplyIconRailScale();
 // Page width of the dashboard and the attachments page
 // (js/page-width.js, lib/page-width.php): kept in this browser, so put on
 // <html> here, before the page paints. Each page's stylesheet reads only its
-// own variable, so all three can be set on every page.
+// own variable, so both can be set on every page.
 (function () {
     var pages = [
         ['page_width_dashboard', '--dashboard-width'],
