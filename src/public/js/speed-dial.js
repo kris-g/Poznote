@@ -1001,6 +1001,17 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
+// On a phone, a link to a note (name of a group, pencil, tile without a link)
+// slides to the note: a page load stays on the list unless scroll=1 asks for it
+// (checkAndScrollToNote() of js/index-events.js). Set at the click, the width
+// may have changed since the page was loaded.
+document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('.speed-dial-group-name, .speed-dial-edit, .speed-dial-link:not([data-url])') : null;
+    if (!link) return;
+    var href = link.getAttribute('href').replace('&scroll=1', '');
+    link.setAttribute('href', window.innerWidth <= 800 ? href + '&scroll=1' : href);
+});
+
 // The address shown over a tile opens upwards at the bottom of the window
 document.addEventListener('mouseover', function (event) {
     var tile = event.target && event.target.closest ? event.target.closest('.speed-dial-tile') : null;
