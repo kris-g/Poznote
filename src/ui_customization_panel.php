@@ -335,7 +335,7 @@ require_once __DIR__ . '/markdown_syntax_content.php';
                     <span><?php echo t_h('modals.background_image.title', [], 'Background Image Settings'); ?></span>
                 </button>
                 <!-- Links in this tab instead of a new one, for a speed dial
-                     used as the browser's new tab page (discussion #1881,
+                     used as the browser's new tab page (discussion 1881,
                      js/speed-dial.js; kept in this browser) -->
                 <button type="button" id="edgeSpeedDialSameTabBtn" class="page-more-menu-item" role="menuitemcheckbox" aria-checked="false" data-action="toggle-speed-dial-same-tab">
                     <i class="lucide lucide-arrow-right"></i>
