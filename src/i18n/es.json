@@ -2894,7 +2894,12 @@
       "queued": "Exportación en cola...",
       "ready": "Su archivo está listo ({{size}}). Permanece disponible aquí durante 24 horas.",
       "error": "La exportación ha fallado: {{error}}",
-      "start_error": "No se puede iniciar la exportación: {{error}}"
+      "start_error": "No se puede iniciar la exportación: {{error}}",
+      "cancel": "Cancelar la preparación",
+      "cancelling": "Cancelando...",
+      "connection_lost": "Se ha perdido la conexión con el servidor, reintentando...",
+      "cancel_waiting": "Se ha perdido la conexión con el servidor. La preparación se cancelará en cuanto se restablezca la conexión.",
+      "cancel_error": "No se puede cancelar la preparación: {{error}}"
     }
   },
   "login": {

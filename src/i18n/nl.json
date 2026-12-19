@@ -2452,7 +2452,12 @@
       "queued": "Export in de wachtrij...",
       "ready": "Je archief is klaar ({{size}}). Het blijft hier 24 uur beschikbaar.",
       "error": "De export is mislukt: {{error}}",
-      "start_error": "Kan de export niet starten: {{error}}"
+      "start_error": "Kan de export niet starten: {{error}}",
+      "cancel": "Voorbereiding annuleren",
+      "cancelling": "Annuleren...",
+      "connection_lost": "Verbinding met de server verbroken, opnieuw proberen...",
+      "cancel_waiting": "Verbinding met de server verbroken. De voorbereiding wordt geannuleerd zodra de verbinding terug is.",
+      "cancel_error": "Kan de voorbereiding niet annuleren: {{error}}"
     }
   },
   "login": {

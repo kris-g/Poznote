@@ -240,6 +240,11 @@ function createBackup() {
                  the download once the file is ready. -->
             <div id="backupJobHint" class="backup-job-hint initially-hidden">
                 <?php echo t_h('backup_export.job.hint', [], 'The archive is prepared on the server. For large accounts this can take several minutes; you can leave this page and come back, the preparation continues.'); ?>
+                <div class="backup-job-cancel-row">
+                    <button id="backupJobCancelBtn" type="button" class="btn btn-secondary">
+                        <?php echo t_h('backup_export.job.cancel', [], 'Cancel the preparation'); ?>
+                    </button>
+                </div>
             </div>
             <div id="backupJobError" class="alert alert-danger initially-hidden"></div>
             <div id="backupJobReady" class="alert alert-success initially-hidden">
@@ -1160,6 +1165,7 @@ function createBackup() {
     <style>
     /* Background export job feedback */
     .backup-job-hint { margin-top: 12px; font-size: 0.9rem; opacity: 0.85; }
+    .backup-job-cancel-row { margin-top: 12px; }
     .backup-job-ready-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
     #backupJobReady, #backupJobError { margin-top: 14px; margin-bottom: 0; }
     </style>
@@ -1171,6 +1177,10 @@ function createBackup() {
                 'queued' => t('backup_export.job.queued', [], 'Export queued...'),
                 'ready' => t('backup_export.job.ready', [], 'Your archive is ready ({{size}}). It stays available here for 24 hours.'),
                 'error' => t('backup_export.job.error', [], 'The export failed: {{error}}'),
+                'cancelling' => t('backup_export.job.cancelling', [], 'Cancelling...'),
+                'connectionLost' => t('backup_export.job.connection_lost', [], 'Connection to the server lost, trying again...'),
+                'cancelWaiting' => t('backup_export.job.cancel_waiting', [], 'Connection to the server lost. The preparation will be cancelled as soon as the connection is back.'),
+                'cancelError' => t('backup_export.job.cancel_error', [], 'Cannot cancel the preparation: {{error}}'),
                 'startError' => t('backup_export.job.start_error', [], 'Cannot start the export: {{error}}'),
             ],
         ]);

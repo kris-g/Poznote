@@ -282,6 +282,66 @@ function poznoteJobSpawnRunner(int $userId, string $jobId): void {
     exec($cmd);
 }
 
+/**
+ * Whether a process's argument list is the worker of this job. Each argument
+ * is compared whole, so neither a shell that merely quotes the command nor
+ * the worker of another job is ever taken for it.
+ *
+ * @param string $cmdline Raw /proc/<pid>/cmdline (NUL-separated arguments)
+ */
+function poznoteJobCmdlineIsRunner(string $cmdline, string $jobId): bool {
+    $args = explode("\0", rtrim($cmdline, "\0"));
+    if (!poznoteJobIdIsValid($jobId) || end($args) !== $jobId) {
+        return false;
+    }
+    foreach ($args as $arg) {
+        if (basename($arg) === 'job-runner.php') {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** @return int[] Process ids of the job's live worker (normally one or none). */
+function poznoteJobRunnerPids(string $jobId): array {
+    $pids = [];
+    foreach (glob('/proc/[0-9]*', GLOB_ONLYDIR) ?: [] as $procDir) {
+        // A process may exit between the listing and the read
+        $cmdline = @file_get_contents($procDir . '/cmdline');
+        if (is_string($cmdline) && poznoteJobCmdlineIsRunner($cmdline, $jobId)) {
+            $pids[] = (int)basename($procDir);
+        }
+    }
+    return $pids;
+}
+
+/**
+ * Stop a job's worker, whatever it is doing. The process is looked up by its
+ * job id rather than by a stored pid, which could have been reused since.
+ * SIGKILL because the worker may sit in one long call (writing the archive,
+ * waiting on an unreachable bucket): only for jobs that can be abandoned
+ * half-way, never for one that writes to the account (restore, import).
+ *
+ * @return bool False when the worker is still alive afterwards
+ */
+function poznoteJobStopRunner(string $jobId): bool {
+    for ($attempt = 0; $attempt < 20; $attempt++) {
+        $pids = poznoteJobRunnerPids($jobId);
+        if ($pids === []) {
+            return true;
+        }
+        foreach ($pids as $pid) {
+            if (function_exists('posix_kill')) {
+                posix_kill($pid, 9);
+            } else {
+                exec('kill -9 ' . $pid . ' 2>/dev/null');
+            }
+        }
+        usleep(100000);
+    }
+    return poznoteJobRunnerPids($jobId) === [];
+}
+
 /** File name of an uploaded restore chunk inside its job directory. */
 function poznoteRestoreChunkName(int $index): string {
     return sprintf('chunk_%06d', $index);

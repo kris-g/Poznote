@@ -161,12 +161,13 @@ function convertMarkdownApiUrlsToRelativePaths($markdown, $attachmentExtensions,
 }
 
 /**
- * Build the complete backup ZIP of one user in the system temp directory.
+ * Build the complete backup ZIP of one user in the system temp directory, or
+ * in $workDir when given (every temporary file of the build then lives there).
  *
  * @return array ['success' => bool, 'zip_path' => ?string, 'filename' => ?string, 'error' => ?string]
  *         On success the caller owns the temp file and must unlink it.
  */
-function buildUserBackupZip($userId, $skipS3Attachments = false) {
+function buildUserBackupZip($userId, $skipS3Attachments = false, ?string $workDir = null) {
     $userId = (int)$userId;
 
     // Get user data manager for the selected user
@@ -174,7 +175,7 @@ function buildUserBackupZip($userId, $skipS3Attachments = false) {
     $userProfile = getUserProfileById($userId);
     $username = $userProfile ? $userProfile['username'] : 'user';
 
-    $tempDir = sys_get_temp_dir();
+    $tempDir = $workDir ?? sys_get_temp_dir();
     $userTimezone = getUserTimezone();
     $dt = new DateTime('now', new DateTimeZone($userTimezone));
     $downloadName = 'poznote_backup_' . $username . '_' . $dt->format('Y-m-d_H-i-s') . '.zip';
@@ -488,7 +489,7 @@ function buildUserBackupZip($userId, $skipS3Attachments = false) {
             if (isset($addedAttachmentFiles[$filename])) {
                 continue;
             }
-            $localCopy = $exportStorage->localFile($filename);
+            $localCopy = $exportStorage->localFile($filename, $tempDir);
             if ($localCopy !== null) {
                 $ext = pathinfo($filename, PATHINFO_EXTENSION);
                 $zip->addFile($localCopy, 'attachments/' . $attachmentId . ($ext ? '.' . $ext : ''));

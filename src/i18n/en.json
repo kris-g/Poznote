@@ -2452,7 +2452,12 @@
       "queued": "Export queued...",
       "ready": "Your archive is ready ({{size}}). It stays available here for 24 hours.",
       "error": "The export failed: {{error}}",
-      "start_error": "Cannot start the export: {{error}}"
+      "start_error": "Cannot start the export: {{error}}",
+      "cancel": "Cancel the preparation",
+      "cancelling": "Cancelling...",
+      "connection_lost": "Connection to the server lost, trying again...",
+      "cancel_waiting": "Connection to the server lost. The preparation will be cancelled as soon as the connection is back.",
+      "cancel_error": "Cannot cancel the preparation: {{error}}"
     }
   },
   "login": {
