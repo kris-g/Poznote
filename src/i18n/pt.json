@@ -2894,7 +2894,12 @@
       "queued": "Exportação em fila de espera...",
       "ready": "O seu arquivo está pronto ({{size}}). Fica disponível aqui durante 24 horas.",
       "error": "A exportação falhou: {{error}}",
-      "start_error": "Não é possível iniciar a exportação: {{error}}"
+      "start_error": "Não é possível iniciar a exportação: {{error}}",
+      "cancel": "Cancelar a preparação",
+      "cancelling": "A cancelar...",
+      "connection_lost": "Ligação ao servidor perdida, a tentar novamente...",
+      "cancel_waiting": "Ligação ao servidor perdida. A preparação será cancelada assim que a ligação for restabelecida.",
+      "cancel_error": "Não é possível cancelar a preparação: {{error}}"
     }
   },
   "login": {

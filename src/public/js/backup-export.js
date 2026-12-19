@@ -107,8 +107,20 @@ function loadWorkspacesForStructuredExport() {
 
 var backupJob = {
     config: null,
-    pollTimer: null
+    pollTimer: null,
+    // Bumped whenever polling starts or stops, so an answer still in flight
+    // from an earlier round is ignored
+    pollRound: 0,
+    jobId: '',
+    cancelRequested: false,
+    connectionLost: false
 };
+
+var BACKUP_JOB_POLL_MS = 2500;
+// A request sent into a dropped connection can stay pending for minutes, and
+// a browser only opens a few per server: without a limit the stuck ones would
+// hold back every later request, the cancel included.
+var BACKUP_JOB_REQUEST_TIMEOUT_MS = 10000;
 
 function backupJobConfig() {
     if (backupJob.config) return backupJob.config;
@@ -151,7 +163,8 @@ function backupJobElements() {
         ready: document.getElementById('backupJobReady'),
         readyText: document.getElementById('backupJobReadyText'),
         downloadLink: document.getElementById('backupJobDownloadLink'),
-        discardBtn: document.getElementById('backupJobDiscardBtn')
+        discardBtn: document.getElementById('backupJobDiscardBtn'),
+        cancelBtn: document.getElementById('backupJobCancelBtn')
     };
 }
 
@@ -186,11 +199,24 @@ function backupJobRenderRunning(job) {
         els.button.disabled = true;
         els.button.setAttribute('aria-disabled', 'true');
     }
+    if (els.cancelBtn) els.cancelBtn.disabled = backupJob.cancelRequested;
     if (els.spinnerText) {
-        els.spinnerText.textContent = job.status === 'queued'
-            ? backupJobText('queued', 'Export queued...')
-            : backupJobText('preparing', 'Preparing the archive...');
+        els.spinnerText.textContent = backupJobRunningText(job);
     }
+}
+
+function backupJobRunningText(job) {
+    if (backupJob.cancelRequested) {
+        return backupJob.connectionLost
+            ? backupJobText('cancelWaiting', 'Connection to the server lost. The preparation will be cancelled as soon as the connection is back.')
+            : backupJobText('cancelling', 'Cancelling...');
+    }
+    if (backupJob.connectionLost) {
+        return backupJobText('connectionLost', 'Connection to the server lost, trying again...');
+    }
+    return job.status === 'queued'
+        ? backupJobText('queued', 'Export queued...')
+        : backupJobText('preparing', 'Preparing the archive...');
 }
 
 function backupJobRenderReady(job) {
@@ -217,41 +243,101 @@ function backupJobRenderError(message) {
 }
 
 function backupJobStopPolling() {
+    backupJob.pollRound++;
     if (backupJob.pollTimer) {
-        clearInterval(backupJob.pollTimer);
+        clearTimeout(backupJob.pollTimer);
         backupJob.pollTimer = null;
     }
 }
 
+/** fetch() of the job endpoint as JSON, given up after a few seconds. */
+function backupJobRequest(url, options) {
+    var controller = new AbortController();
+    var timer = setTimeout(function() { controller.abort(); }, BACKUP_JOB_REQUEST_TIMEOUT_MS);
+    return fetch(url, Object.assign({ credentials: 'same-origin', signal: controller.signal }, options || {}))
+        .then(function(r) { return r.json(); })
+        .finally(function() { clearTimeout(timer); });
+}
+
+function backupJobDiscardRequest(jobId) {
+    var body = new FormData();
+    body.append('action', 'discard');
+    body.append('csrf_token', backupJobConfig().csrfToken || '');
+    body.append('job_id', jobId);
+    return backupJobRequest('api_backup_job.php', { method: 'POST', body: body });
+}
+
 function backupJobHandleState(job) {
-    if (!job) {
-        backupJobStopPolling();
-        return;
-    }
-    if (job.status === 'queued' || job.status === 'running') {
+    if (job && (job.status === 'queued' || job.status === 'running')) {
         backupJobRenderRunning(job);
         return;
     }
     backupJobStopPolling();
-    if (job.status === 'done') {
+    if (!job) {
+        // Cancelled from another tab, or lost with the server's temp files
+        backupJobResetUi();
+    } else if (job.status === 'done') {
         backupJobRenderReady(job);
     } else if (job.status === 'error') {
         backupJobRenderError(backupJobText('error', 'The export failed: {{error}}', { error: job.error || 'unknown' }));
     }
 }
 
+/**
+ * Follow a job until it ends. Each round asks for its state, or, once the
+ * user cancelled, asks for its removal: a cancel clicked while the connection
+ * is down is thereby sent again until the server has answered it.
+ */
 function backupJobStartPolling(jobId) {
     backupJobStopPolling();
-    var poll = function() {
-        fetch('api_backup_job.php?action=status&job_id=' + encodeURIComponent(jobId), { credentials: 'same-origin' })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (data.success) backupJobHandleState(data.job);
-            })
-            .catch(function() { /* transient network error: keep polling */ });
-    };
-    backupJob.pollTimer = setInterval(poll, 2500);
-    poll();
+    backupJob.jobId = jobId;
+    backupJob.cancelRequested = false;
+    backupJob.connectionLost = false;
+    backupJobPoll();
+}
+
+function backupJobPoll() {
+    backupJobStopPolling();
+    var round = backupJob.pollRound;
+    var cancelling = backupJob.cancelRequested;
+    var request = cancelling
+        ? backupJobDiscardRequest(backupJob.jobId)
+        : backupJobRequest('api_backup_job.php?action=status&job_id=' + encodeURIComponent(backupJob.jobId));
+
+    request
+        .then(function(data) {
+            if (round !== backupJob.pollRound) return;
+            backupJob.connectionLost = false;
+            if (cancelling) {
+                backupJobStopPolling();
+                if (data.success) {
+                    backupJobResetUi();
+                } else {
+                    backupJobRenderError(backupJobText('cancelError', 'Cannot cancel the preparation: {{error}}', { error: data.error || 'unknown' }));
+                }
+            } else if (data.success) {
+                backupJobHandleState(data.job);
+            }
+        })
+        .catch(function() {
+            if (round !== backupJob.pollRound) return;
+            backupJob.connectionLost = true;
+            backupJobRenderRunning({ status: 'running' });
+        })
+        .then(function() {
+            // Unchanged round: the job is still being followed
+            if (round === backupJob.pollRound) {
+                backupJob.pollTimer = setTimeout(backupJobPoll, BACKUP_JOB_POLL_MS);
+            }
+        });
+}
+
+function backupJobCancel() {
+    if (!backupJob.jobId || backupJob.cancelRequested) return;
+    backupJob.cancelRequested = true;
+    backupJobRenderRunning({ status: 'running' });
+    // At once, without waiting for the status request in flight
+    backupJobPoll();
 }
 
 function backupJobStart(form) {
@@ -270,8 +356,8 @@ function backupJobStart(form) {
                 backupJobRenderError(backupJobText('startError', 'Cannot start the export: {{error}}', { error: data.error || 'unknown' }));
                 return;
             }
-            backupJobRenderRunning(data.job);
             backupJobStartPolling(data.job.id);
+            backupJobRenderRunning(data.job);
         })
         .catch(function(e) {
             backupJobRenderError(backupJobText('startError', 'Cannot start the export: {{error}}', { error: e.message }));
@@ -286,8 +372,8 @@ function backupJobResume() {
         .then(function(data) {
             if (!data.success || !data.job) return;
             if (data.job.status === 'queued' || data.job.status === 'running') {
-                backupJobRenderRunning(data.job);
                 backupJobStartPolling(data.job.id);
+                backupJobRenderRunning(data.job);
             } else if (data.job.status === 'done') {
                 backupJobRenderReady(data.job);
             }
@@ -320,14 +406,15 @@ function initializePage() {
     var discardBtn = document.getElementById('backupJobDiscardBtn');
     if (discardBtn) {
         discardBtn.addEventListener('click', function() {
-            var body = new FormData();
-            body.append('action', 'discard');
-            body.append('csrf_token', backupJobConfig().csrfToken || '');
-            body.append('job_id', discardBtn.dataset.jobId || '');
-            fetch('api_backup_job.php', { method: 'POST', credentials: 'same-origin', body: body })
+            backupJobDiscardRequest(discardBtn.dataset.jobId || '')
                 .then(function() { backupJobResetUi(); })
                 .catch(function() { backupJobResetUi(); });
         });
+    }
+
+    var cancelBtn = document.getElementById('backupJobCancelBtn');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', backupJobCancel);
     }
 
     backupJobResume();

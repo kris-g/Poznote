@@ -2892,7 +2892,12 @@
       "queued": "导出已加入队列...",
       "ready": "您的存档已准备就绪（{{size}}）。存档将在此保留 24 小时。",
       "error": "导出失败：{{error}}",
-      "start_error": "无法启动导出：{{error}}"
+      "start_error": "无法启动导出：{{error}}",
+      "cancel": "取消准备",
+      "cancelling": "正在取消...",
+      "connection_lost": "与服务器的连接已断开，正在重试...",
+      "cancel_waiting": "与服务器的连接已断开。连接恢复后将立即取消准备。",
+      "cancel_error": "无法取消准备：{{error}}"
     }
   },
   "login": {

@@ -14,7 +14,8 @@
  *   GET  ?action=status    State of one job (job_id), or of the newest
  *                          export job when job_id is omitted
  *   GET  ?action=download  Stream a finished job's archive (job_id)
- *   POST ?action=discard   Delete a finished/failed job and its file (job_id)
+ *   POST ?action=discard   Delete a job and its file (job_id), stopping its
+ *                          worker first when the build is still running
  */
 
 require_once __DIR__ . '/../auth.php';
@@ -73,7 +74,9 @@ switch ($action) {
 
         // A new export replaces the previous one: drop finished/failed export
         // jobs so at most one archive per user sits on disk.
+        // A stale job's worker may still be alive (stuck on the network).
         foreach (poznoteJobList($currentUserId, POZNOTE_JOB_TYPE_EXPORT) as $old) {
+            poznoteJobStopRunner((string)$old['id']);
             poznoteJobDelete($currentUserId, (string)$old['id']);
         }
 
@@ -149,15 +152,15 @@ switch ($action) {
         $jobId = $_POST['job_id'] ?? '';
         $job = poznoteJobRead($currentUserId, $jobId);
         if ($job !== null && ($job['type'] ?? '') === POZNOTE_JOB_TYPE_EXPORT) {
-            // Finished/failed jobs are freely removable; a queued/running one
-            // only when its worker looks dead, so an in-progress build is not
-            // deleted from under itself.
-            $status = $job['status'] ?? '';
-            $removable = !in_array($status, ['queued', 'running'], true)
-                || poznoteJobIsWorkerStale($currentUserId, $job);
-            if ($removable) {
-                poznoteJobDelete($currentUserId, (string)$job['id']);
+            // Cancelling a running build: its worker goes first, so nothing
+            // is deleted from under it. An export only reads the account, and
+            // all its working files are in the job directory.
+            if (!poznoteJobStopRunner((string)$job['id'])) {
+                http_response_code(500);
+                echo json_encode(['success' => false, 'error' => 'The export worker could not be stopped']);
+                exit;
             }
+            poznoteJobDelete($currentUserId, (string)$job['id']);
         }
         echo json_encode(['success' => true]);
         exit;

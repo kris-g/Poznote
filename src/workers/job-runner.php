@@ -148,7 +148,9 @@ function runCompleteExportJob(int $userId, string $jobId, array $payload): void 
 
     poznoteJobUpdate($userId, $jobId, ['phase' => 'building']);
 
-    $build = buildUserBackupZip($targetUserId, $skipS3);
+    // Built inside the job directory: cancelling the export kills this
+    // process, and deleting the directory must then leave nothing behind.
+    $build = buildUserBackupZip($targetUserId, $skipS3, poznoteJobDir($userId, $jobId));
     if (empty($build['success'])) {
         throw new RuntimeException((string)($build['error'] ?? 'Backup build failed'));
     }

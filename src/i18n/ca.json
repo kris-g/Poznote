@@ -2452,7 +2452,12 @@
       "queued": "L'exportació és a la cua...",
       "ready": "L'arxiu és a punt ({{size}}). Estarà disponible aquí durant 24 hores.",
       "error": "No s'ha pogut fer l'exportació: {{error}}",
-      "start_error": "No es pot iniciar l'exportació: {{error}}"
+      "start_error": "No es pot iniciar l'exportació: {{error}}",
+      "cancel": "Cancel·la la preparació",
+      "cancelling": "S'està cancel·lant...",
+      "connection_lost": "S'ha perdut la connexió amb el servidor, s'està tornant a provar...",
+      "cancel_waiting": "S'ha perdut la connexió amb el servidor. La preparació es cancel·larà tan bon punt es restableixi la connexió.",
+      "cancel_error": "No es pot cancel·lar la preparació: {{error}}"
     }
   },
   "login": {

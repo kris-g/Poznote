@@ -275,8 +275,9 @@ class AttachmentStorage {
      * A readable local path for the attachment, or null when unavailable.
      * In remote mode this downloads to a per-request temp file (cleaned up at
      * shutdown); exports and previews keep working unchanged on the result.
+     * The temp file goes to $tempDir when given, else to the system one.
      */
-    public function localFile(string $filename): ?string {
+    public function localFile(string $filename, ?string $tempDir = null): ?string {
         $localPath = $this->localDir() . '/' . basename($filename);
         if (file_exists($localPath) && is_readable($localPath)) {
             return $localPath;
@@ -291,7 +292,7 @@ class AttachmentStorage {
             return self::$tempFiles[$key];
         }
 
-        $tempPath = tempnam(sys_get_temp_dir(), 'pozatt_');
+        $tempPath = tempnam($tempDir ?? sys_get_temp_dir(), 'pozatt_');
         if ($tempPath === false) {
             return null;
         }

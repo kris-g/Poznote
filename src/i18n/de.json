@@ -2894,7 +2894,12 @@
       "queued": "Export in der Warteschlange...",
       "ready": "Ihr Archiv ist bereit ({{size}}). Es bleibt hier 24 Stunden verfügbar.",
       "error": "Der Export ist fehlgeschlagen: {{error}}",
-      "start_error": "Der Export kann nicht gestartet werden: {{error}}"
+      "start_error": "Der Export kann nicht gestartet werden: {{error}}",
+      "cancel": "Vorbereitung abbrechen",
+      "cancelling": "Wird abgebrochen...",
+      "connection_lost": "Verbindung zum Server verloren, neuer Versuch...",
+      "cancel_waiting": "Verbindung zum Server verloren. Die Vorbereitung wird abgebrochen, sobald die Verbindung wieder besteht.",
+      "cancel_error": "Die Vorbereitung kann nicht abgebrochen werden: {{error}}"
     }
   },
   "login": {

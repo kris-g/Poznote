@@ -2899,7 +2899,12 @@
       "queued": "Export en file d'attente...",
       "ready": "Votre archive est prête ({{size}}). Elle reste disponible ici pendant 24 heures.",
       "error": "L'export a échoué : {{error}}",
-      "start_error": "Impossible de démarrer l'export : {{error}}"
+      "start_error": "Impossible de démarrer l'export : {{error}}",
+      "cancel": "Annuler la préparation",
+      "cancelling": "Annulation...",
+      "connection_lost": "Connexion au serveur perdue, nouvel essai...",
+      "cancel_waiting": "Connexion au serveur perdue. La préparation sera annulée dès que la connexion sera rétablie.",
+      "cancel_error": "Impossible d'annuler la préparation : {{error}}"
     }
   },
   "login": {
