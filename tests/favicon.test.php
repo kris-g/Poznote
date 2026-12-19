@@ -115,3 +115,44 @@ test('only the schemes a browser prompts for count as a sign-in prompt', functio
     assertSame(false, poznoteFaviconAuthPrompts('Bearer realm="api"'));
     assertSame(false, poznoteFaviconAuthPrompts(''));
 });
+
+test("the site's own icon comes before its apple-touch-icon (discussion #1881)", function () {
+    // Home Assistant: the Apple icon is a filled square, not what a tab shows
+    $html = '<link rel="icon" href="/static/icons/favicon.ico">'
+        . '<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-180.png">';
+    assertSame([
+        'https://ha.example/static/icons/favicon.ico',
+        'https://ha.example/static/icons/apple-180.png',
+        'https://ha.example/favicon.ico',
+    ], poznoteFaviconCandidatesFromHtml($html, 'https://ha.example/'));
+    // Alone, it is still the one shown; two of them, the largest first
+    $html = '<link rel="apple-touch-icon" sizes="76x76" href="/76.png"><link rel="apple-touch-icon" sizes="180x180" href="/180.png">';
+    assertSame('https://a.example/180.png', poznoteFaviconCandidatesFromHtml($html, 'https://a.example/')[0]);
+});
+
+test('a certificate is passed over at a local address only', function () {
+    assertSame(true, poznoteFaviconAcceptsCertificate(60, ['192.168.1.5'], false));
+    assertSame(true, poznoteFaviconAcceptsCertificate(60, ['fd00::5'], false));
+    assertSame(false, poznoteFaviconAcceptsCertificate(60, ['140.82.121.4'], false));
+    assertSame(false, poznoteFaviconAcceptsCertificate(60, ['192.168.1.5', '140.82.121.4'], false));
+    assertSame(false, poznoteFaviconAcceptsCertificate(60, ['192.168.1.5'], true));
+    assertSame(false, poznoteFaviconAcceptsCertificate(60, [], false));
+    assertSame(false, poznoteFaviconAcceptsCertificate(0, ['192.168.1.5'], false));
+    assertSame(false, poznoteFaviconAcceptsCertificate(28, ['192.168.1.5'], false));
+});
+
+test('the icons made for a dark theme are kept apart (discussion #1881)', function () {
+    // GitHub: its script swaps the dark grey icon for the white one
+    $github = '<link rel="alternate icon" type="image/png" href="https://gh.example/favicon.png">'
+        . '<link rel="icon" type="image/svg+xml" href="https://gh.example/favicon.svg" data-base-href="https://gh.example/favicon">';
+    assertSame('https://gh.example/favicon.svg', poznoteFaviconCandidatesFromHtml($github, 'https://github.example/', $dark)[0]);
+    assertSame(['https://gh.example/favicon-dark.svg'], $dark);
+
+    $media = '<link rel="icon" href="/d.png" sizes="64x64" media="(prefers-color-scheme: dark)">'
+        . '<link rel="icon" href="/l.png" sizes="64x64" media="(prefers-color-scheme: light)">';
+    assertSame(['https://a.example/l.png', 'https://a.example/favicon.ico'], poznoteFaviconCandidatesFromHtml($media, 'https://a.example/', $dark));
+    assertSame(['https://a.example/d.png'], $dark);
+
+    poznoteFaviconCandidatesFromHtml('<link rel="icon" href="/i.png">', 'https://a.example/', $dark);
+    assertSame([], $dark);
+});

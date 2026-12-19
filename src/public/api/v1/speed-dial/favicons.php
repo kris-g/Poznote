@@ -3,7 +3,8 @@
  * Icons of the speed dial's links (lib/favicon.php, discussion #1881):
  * POST {"urls": [...]} reads the page of each link (at most
  * POZNOTE_FAVICON_MAX_BATCH per request) and answers the icons it declares,
- * best first: {"icons": {"<url>": ["https://...", ...]}}. The browser asks in
+ * best first: {"icons": {"<url>": ["https://...", ...]}}, and under "dark", for
+ * the sites that have some, the ones made for a dark theme. The browser asks in
  * small batches after the page has loaded, for the links speed_dial.php found
  * no cached answer for, or a stale one.
  */
@@ -32,11 +33,13 @@ $urls = is_array($input) && is_array($input['urls'] ?? null) ? $input['urls'] : 
 
 $restricted = poznoteOutboundRestrictedForUser($userId);
 $icons = [];
+$darkIcons = [];
 foreach (array_slice($urls, 0, POZNOTE_FAVICON_MAX_BATCH) as $url) {
     if (!is_string($url)) continue;
     $pageUrl = poznoteFaviconPageUrl($url);
     if ($pageUrl === null || isset($icons[$url])) continue;
-    $icons[$url] = poznoteFaviconResolve($pageUrl, $restricted);
+    $icons[$url] = poznoteFaviconResolve($pageUrl, $restricted, null, $dark);
+    if ($dark) $darkIcons[$url] = $dark;
 }
 
-echo json_encode(['success' => true, 'icons' => (object)$icons], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+echo json_encode(['success' => true, 'icons' => (object)$icons, 'dark' => (object)$darkIcons], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

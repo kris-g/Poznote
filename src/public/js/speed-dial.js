@@ -221,13 +221,25 @@
     var FAVICON_BATCH = 6;
     var FAVICON_PARALLEL = 2;
 
-    function iconsOf(img) {
+    function readList(img, attribute) {
         try {
-            var list = JSON.parse(img.getAttribute('data-icons') || '[]');
+            var list = JSON.parse(img.getAttribute(attribute) || '[]');
             return Array.isArray(list) ? list : [];
         } catch (e) {
             return [];
         }
+    }
+
+    // A site's icons for a dark theme come first on one, unless the light
+    // square behind the icons is shown (Element visibility, "Icon background")
+    function onDarkGround(img) {
+        return document.documentElement.getAttribute('data-theme') === 'dark'
+            && getComputedStyle(img.parentElement).backgroundColor === 'rgba(0, 0, 0, 0)';
+    }
+
+    function iconsOf(img) {
+        var dark = img.hasAttribute('data-icons-dark') && onDarkGround(img) ? readList(img, 'data-icons-dark') : [];
+        return dark.concat(readList(img, 'data-icons'));
     }
 
     // The next icon of the list, or the letter once none is left
@@ -242,9 +254,11 @@
         img.src = list[index];
     }
 
-    function startIcons(img, list) {
+    function startIcons(img, list, dark) {
         if (list) img.setAttribute('data-icons', JSON.stringify(list));
+        if (dark) img.setAttribute('data-icons-dark', JSON.stringify(dark));
         img.removeAttribute('data-icon-index');
+        img.setAttribute('data-icons-ground', onDarkGround(img) ? '1' : '0');
         img.classList.remove('is-loaded');
         tryNextIcon(img);
     }
@@ -262,13 +276,13 @@
         var batches = [];
         for (var i = 0; i < urls.length; i += FAVICON_BATCH) batches.push(urls.slice(i, i + FAVICON_BATCH));
 
-        function settle(batch, icons) {
+        function settle(batch, icons, dark) {
             batch.forEach(function (url) {
                 var list = icons && Array.isArray(icons[url]) ? icons[url] : null;
                 pending[url].forEach(function (entry) {
                     // A stale answer already shows: a new one is for the next visit
                     if (entry.stale) return;
-                    startIcons(entry.img, list || fallbackIcons(url));
+                    startIcons(entry.img, list || fallbackIcons(url), dark && dark[url]);
                 });
             });
         }
@@ -286,7 +300,7 @@
             }).catch(function () {
                 return null;
             }).then(function (result) {
-                settle(batch, result && result.icons);
+                settle(batch, result && result.icons, result && result.dark);
                 next();
             });
         }
@@ -309,6 +323,20 @@
             }
         });
         resolveFavicons(pending);
+
+        // Another theme, or the square shown or hidden: the other icon
+        function followGround() {
+            document.querySelectorAll('.speed-dial-icon img[data-icons-dark]').forEach(function (img) {
+                var now = onDarkGround(img) ? '1' : '0';
+                if (img.getAttribute('data-icons-ground') === now) return;
+                startIcons(img, null);
+            });
+        }
+        new MutationObserver(followGround).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        // Sent before the new rules are written
+        document.addEventListener('poznote-ui-customization-updated', function () {
+            requestAnimationFrame(followGround);
+        });
     });
 
     document.addEventListener('load', function (event) {

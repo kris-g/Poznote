@@ -135,6 +135,9 @@ function speedDialFaviconAttributes(string $pageUrl): string {
     $attributes = ' data-favicon="' . $esc($pageUrl) . '"';
     if ($cached !== null) {
         $attributes .= " data-icons='" . $esc(json_encode($cached['icons'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . "'";
+        if ($cached['dark']) {
+            $attributes .= " data-icons-dark='" . $esc(json_encode($cached['dark'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . "'";
+        }
         if ($cached['stale']) $attributes .= ' data-favicon-stale="1"';
     }
     return $attributes;
