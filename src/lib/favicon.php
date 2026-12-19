@@ -124,13 +124,21 @@ function poznoteFaviconTagAttributes(string $tag): array
 /**
  * The icons a page declares, best first, then /favicon.ico of its site.
  * An SVG or "any" size scales to every size; otherwise the largest wins, up to
- * 256px: past it, a bigger file for the same small picture. A mask-icon is a
- * one-colour shape to be tinted, not an icon to show.
+ * 256px: past it, a bigger file for the same small picture. An icon of no said
+ * size counts as just under 48px. An apple-touch-icon is another drawing, a filled square
+ * for a phone's home screen, so it only comes before the icons too small for a
+ * tile (discussion #1881). A mask-icon is a one-colour shape to be tinted, not
+ * an icon to show.
+ *
+ * The icons a page declares for a dark theme go to $dark, apart: those with
+ * media="(prefers-color-scheme: dark)", and GitHub's, which its script puts in
+ * place of the dark grey one from the address in data-base-href.
  *
  * @param string $pageUrl The address the page was read at, after redirects
+ * @param string[]|null $dark Filled with the icons for a dark theme, best first
  * @return string[]
  */
-function poznoteFaviconCandidatesFromHtml(string $html, string $pageUrl): array
+function poznoteFaviconCandidatesFromHtml(string $html, string $pageUrl, ?array &$dark = null): array
 {
     $head = $html;
     if (($end = stripos($head, '</head>')) !== false) $head = substr($head, 0, $end);
@@ -145,6 +153,7 @@ function poznoteFaviconCandidatesFromHtml(string $html, string $pageUrl): array
     }
 
     $found = [];
+    $foundDark = [];
     if (preg_match_all('/<link\b[^>]*>/i', $head, $tags)) {
         foreach ($tags[0] as $order => $tag) {
             $attributes = poznoteFaviconTagAttributes($tag);
@@ -168,13 +177,27 @@ function poznoteFaviconCandidatesFromHtml(string $html, string $pageUrl): array
             } elseif ($size > 0) {
                 $score = $size <= 256 ? $size : max(64, 256 - ($size - 256) / 10);
             } else {
-                $score = $isApple ? 180 : 40;
+                $score = $isApple ? 180 : 47;
             }
+            // Between 40 and 46, the largest still first
+            if ($isApple && !$isIcon) $score = 40 + min($score, 300) / 50;
             // Ties keep the order of the page
-            $found[] = ['url' => $url, 'score' => $score, 'order' => $order];
+            $icon = ['url' => $url, 'score' => $score, 'order' => $order];
+            if (preg_match('/prefers-color-scheme\s*:\s*dark/i', $attributes['media'] ?? '')) {
+                $foundDark[] = $icon;
+                continue;
+            }
+            $found[] = $icon;
+            if ($isSvg && ($attributes['data-base-href'] ?? '') !== '') {
+                $darkUrl = poznoteFaviconResolveUrl($base, $attributes['data-base-href'] . '-dark.svg');
+                if ($darkUrl !== null) $foundDark[] = ['url' => $darkUrl] + $icon;
+            }
         }
     }
-    usort($found, static fn($a, $b) => [$b['score'], $a['order']] <=> [$a['score'], $b['order']]);
+    $bestFirst = static fn($a, $b) => [$b['score'], $a['order']] <=> [$a['score'], $b['order']];
+    usort($found, $bestFirst);
+    usort($foundDark, $bestFirst);
+    $dark = array_slice(array_values(array_unique(array_column($foundDark, 'url'))), 0, 2);
 
     $candidates = array_column($found, 'url');
     $origin = poznoteFaviconOrigin($pageUrl);
@@ -193,9 +216,9 @@ function poznoteFaviconFallback(string $url): array
 function poznoteFaviconCacheFile(string $url, bool $restricted): string
 {
     $dir = $GLOBALS['poznoteFaviconCacheDir'] ?? __DIR__ . '/../data/cache/favicons';
-    // v2: answers cached before sign-in protected sites were told apart
-    // still sent the browser to their /favicon.ico (discussion #1881)
-    return $dir . '/' . sha1('v2|' . ($restricted ? 'r|' : 'a|') . $url) . '.json';
+    // Raised when the answers already cached are no longer right. v3: the
+    // site's own icon before its apple-touch-icon (discussion #1881)
+    return $dir . '/' . sha1('v3|' . ($restricted ? 'r|' : 'a|') . $url) . '.json';
 }
 
 /**
@@ -208,10 +231,52 @@ function poznoteFaviconAuthPrompts(string $challenge): bool
 }
 
 /**
+ * Whether a page refused over its certificate may be read anyway: only when
+ * every address of its host is a local one, where a self-signed certificate is
+ * the usual one. Nothing but the addresses of its icons is taken from it.
+ * Behind a proxy, where the request ends up is the proxy's affair: no.
+ *
+ * @param string[] $ips The addresses of the host
+ */
+function poznoteFaviconAcceptsCertificate(int $curlError, array $ips, bool $proxied): bool
+{
+    if ($curlError !== CURLE_SSL_CACERT || $proxied || $ips === []) return false;
+    foreach ($ips as $ip) {
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false || poznoteOutboundIpIsPublic($ip)) return false;
+    }
+    return true;
+}
+
+/**
+ * The addresses of a link's host. For a restricted request, the ones the
+ * outbound rules have checked.
+ *
+ * @return string[]
+ */
+function poznoteFaviconHostAddresses(string $url, bool $restricted): array
+{
+    $host = trim((string)parse_url($url, PHP_URL_HOST), '[]');
+    if (filter_var($host, FILTER_VALIDATE_IP) !== false) return [$host];
+    if (!$restricted) return $host !== '' ? poznoteOutboundResolve($host) : [];
+    $check = poznoteOutboundCheckUrl($url, true);
+    $pin = explode(':', $check['resolve'][0] ?? '', 3)[2] ?? '';
+    return $pin === '' ? [] : array_map(static fn($ip) => trim($ip, '[]'), explode(',', $pin));
+}
+
+/** Whether curl goes through a proxy set in the environment. */
+function poznoteFaviconUsesProxy(): bool
+{
+    foreach (['https_proxy', 'HTTPS_PROXY', 'all_proxy', 'ALL_PROXY'] as $name) {
+        if ((string)getenv($name) !== '') return true;
+    }
+    return false;
+}
+
+/**
  * The cached answer for a link: its icons, and whether it is due to be read
  * again. Null when it was never read.
  *
- * @return array{icons: string[], stale: bool}|null
+ * @return array{icons: string[], dark: string[], stale: bool}|null
  */
 function poznoteFaviconCached(string $url, bool $restricted): ?array
 {
@@ -225,15 +290,16 @@ function poznoteFaviconCached(string $url, bool $restricted): ?array
     }
     $icons = array_values(array_filter($data['icons'], 'is_string'));
     $ttl = !empty($data['failed']) ? POZNOTE_FAVICON_FAILED_TTL : POZNOTE_FAVICON_TTL;
-    return $memo[$key] = ['icons' => $icons, 'stale' => (int)$data['checked'] + $ttl < time()];
+    $dark = array_values(array_filter((array)($data['dark'] ?? []), 'is_string'));
+    return $memo[$key] = ['icons' => $icons, 'dark' => $dark, 'stale' => (int)$data['checked'] + $ttl < time()];
 }
 
-function poznoteFaviconStore(string $url, bool $restricted, array $icons, bool $failed): void
+function poznoteFaviconStore(string $url, bool $restricted, array $icons, bool $failed, array $dark = []): void
 {
     $file = poznoteFaviconCacheFile($url, $restricted);
     $dir = dirname($file);
     if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) return;
-    $json = json_encode(['url' => $url, 'icons' => array_values($icons), 'checked' => time(), 'failed' => $failed], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $json = json_encode(['url' => $url, 'icons' => array_values($icons), 'dark' => array_values($dark), 'checked' => time(), 'failed' => $failed], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
     if (@file_put_contents($tmp, (string)$json) !== false) {
         @rename($tmp, $file);
@@ -285,6 +351,22 @@ function poznoteFaviconFetchPage(string $url, bool $restricted): ?array
         }
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
         curl_exec($ch);
+        if (curl_errno($ch) === CURLE_SSL_CACERT) {
+            $ips = poznoteFaviconHostAddresses($url, $restricted);
+            if (poznoteFaviconAcceptsCertificate(curl_errno($ch), $ips, poznoteFaviconUsesProxy())) {
+                // Again, pinned to the addresses just seen to be local ones
+                $host = trim((string)parse_url($url, PHP_URL_HOST), '[]');
+                if (filter_var($host, FILTER_VALIDATE_IP) === false) {
+                    $pins = array_map(static fn($ip) => strpos($ip, ':') !== false ? '[' . $ip . ']' : $ip, $ips);
+                    curl_setopt($ch, CURLOPT_RESOLVE, [$host . ':' . (int)(parse_url($url, PHP_URL_PORT) ?: 443) . ':' . implode(',', $pins)]);
+                }
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+                $body = '';
+                $challenge = '';
+                curl_exec($ch);
+            }
+        }
         $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $redirect = (string)curl_getinfo($ch, CURLINFO_REDIRECT_URL);
         if ($status === 0) {
@@ -308,10 +390,12 @@ function poznoteFaviconFetchPage(string $url, bool $restricted): ?array
 /**
  * The icons of a link, read now and cached.
  *
+ * @param string[]|null $dark Filled with its icons for a dark theme
  * @return string[]
  */
-function poznoteFaviconResolve(string $url, bool $restricted, ?callable $fetch = null): array
+function poznoteFaviconResolve(string $url, bool $restricted, ?callable $fetch = null, ?array &$dark = null): array
 {
+    $dark = [];
     $page = $fetch ? $fetch($url, $restricted) : poznoteFaviconFetchPage($url, $restricted);
     if ($page === null) {
         $icons = poznoteFaviconFallback($url);
@@ -323,13 +407,13 @@ function poznoteFaviconResolve(string $url, bool $restricted, ?callable $fetch =
         poznoteFaviconStore($url, $restricted, [], false);
         return [];
     }
-    $icons = poznoteFaviconCandidatesFromHtml($page['html'], $page['url']);
+    $icons = poznoteFaviconCandidatesFromHtml($page['html'], $page['url'], $dark);
     // Redirected to another site (a short link): its own /favicon.ico is
     // a candidate too
     foreach (poznoteFaviconFallback($url) as $fallback) {
         if (!in_array($fallback, $icons, true)) $icons[] = $fallback;
     }
     $icons = array_slice($icons, 0, POZNOTE_FAVICON_MAX_CANDIDATES + 1);
-    poznoteFaviconStore($url, $restricted, $icons, false);
+    poznoteFaviconStore($url, $restricted, $icons, false, $dark);
     return $icons;
 }

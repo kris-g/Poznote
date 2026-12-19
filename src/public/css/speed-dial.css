@@ -583,6 +583,12 @@ body.speed-dial-page {
     animation: speedDialLetterIn 0s linear 300ms backwards;
 }
 
+/* Behind the icon, the letter would show through its transparent parts
+   (discussion #1881) */
+.speed-dial-icon:has(img.is-loaded) .speed-dial-letter {
+    visibility: hidden;
+}
+
 .speed-dial-letter {
     font-size: calc(var(--speed-dial-tile-width) * 0.2);
     color: var(--pz-accent);
