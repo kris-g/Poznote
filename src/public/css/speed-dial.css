@@ -47,11 +47,9 @@ body.speed-dial-page {
     box-sizing: border-box;
 }
 
-/* The title, the speed dials and the toolbar keep a 1160px column. The tiles
-   and the list's columns use the whole window, or the width set by the
-   slider of the toolbar (js/page-width.js, lib/page-width.php), a percentage
-   of the room beside the rail kept in this browser: it sets the left and
-   right margins, and the "New column" zones stay within it. */
+/* The title, the speed dials and the toolbar keep a 1160px column; the
+   tiles and the list's columns use the whole window, less a margin on each
+   side above 800px (no width setting, discussion #1881). */
 .speed-dial-container > .poznote-page-title,
 .speed-dial-container > .speed-dial-boards,
 .speed-dial-container > .speed-dial-toolbar,
@@ -60,9 +58,10 @@ body.speed-dial-page {
     margin-inline: auto;
 }
 
-.speed-dial-container > .speed-dial-grid {
-    max-width: var(--speed-dial-width, none);
-    margin-inline: auto;
+@media (min-width: 801px) {
+    .speed-dial-container > .speed-dial-grid {
+        margin-inline: clamp(0px, 3vw, 60px);
+    }
 }
 
 .speed-dial-container > .poznote-page-title {
@@ -217,9 +216,9 @@ body.speed-dial-page {
     font-size: 13px;
 }
 
-/* The tile size one, a button further left, is centred under it: aligned
-   on its right edge it ran over the icon rail on a phone */
-.speed-dial-size:not(.speed-dial-width) > .speed-dial-size-popover {
+/* The tile size popover is centred under its button: aligned on its right
+   edge it ran over the icon rail on a phone */
+.speed-dial-size > .speed-dial-size-popover {
     right: auto;
     left: 50%;
     transform: translateX(-50%);
@@ -745,6 +744,10 @@ html.speed-dial-dragging * {
     text-align: center;
 }
 
+.speed-dial-new-column.is-over {
+    background: var(--pz-bg);
+}
+
 .speed-dial-new-column.is-target {
     border-color: var(--pz-accent);
     background: var(--pz-accent-soft);
@@ -990,25 +993,26 @@ html.speed-dial-dragging * {
     height: 24px;
 }
 
-/* A group taller than the window, split over several columns of the list
-   (the button right of its +, js/speed-dial.js): its links flow in columns,
-   its title and its row rules across them */
-.speed-dial-grid.is-list > .speed-dial-group.is-split {
-    columns: var(--speed-dial-split, 2);
-    column-gap: 12px;
-}
-
-.speed-dial-grid.is-list > .speed-dial-group.is-split > .speed-dial-group-title,
-.speed-dial-grid.is-list > .speed-dial-group.is-split > .speed-dial-group-rule {
-    column-span: all;
-}
-
-.speed-dial-grid.is-list > .speed-dial-group.is-split .speed-dial-tile {
-    break-inside: avoid;
-}
-
 .speed-dial-grid.is-list .speed-dial-group-row {
     display: block;
+}
+
+/* A group spread over the free columns of the list (the button right of its
+   +, js/speed-dial.js): each row of links read top to bottom in columns as
+   wide as their text, which share what is left of the room the card fills;
+   the title and the row rules across */
+.speed-dial-grid.is-list > .speed-dial-group.is-split .speed-dial-group-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--speed-dial-split-rows, 1), auto);
+    grid-auto-columns: auto;
+    gap: 0 4px;
+}
+
+/* A long name is cut at 280px instead of widening its column */
+.speed-dial-grid.is-list > .speed-dial-group.is-split .speed-dial-tile {
+    min-width: 0;
+    max-width: 280px;
 }
 
 .speed-dial-grid.is-list .speed-dial-group-rule,

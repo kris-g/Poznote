@@ -6313,7 +6313,7 @@
     "expand": "Déplier",
     "collapse_all": "Tout replier",
     "expand_all": "Tout déplier",
-    "split_group": "Répartir ce groupe sur plusieurs colonnes",
+    "split_group": "Répartir ce groupe sur les colonnes libres",
     "unsplit_group": "Afficher ce groupe sur une seule colonne",
     "add_link": {
       "button": "Ajouter un lien à {{name}}",

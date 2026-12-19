@@ -53,6 +53,10 @@ function poznoteGetNonHideableUiKeys() {
  * The line under the note title opens with the modification date and the word
  * count only (discussion #1577): the creation date and the character and line
  * counts are one tick away, and in the note information either way.
+ *
+ * panel:speed-dial-icon-ground is the light square behind each icon of the
+ * speed dial (discussion #1881): the favicons are drawn on the page itself
+ * unless the user asks for the square back.
  */
 function poznoteGetDefaultHiddenUiKeys() {
     return [
@@ -60,6 +64,7 @@ function poznoteGetDefaultHiddenUiKeys() {
         'panel:note-created-date',
         'panel:note-stats-characters',
         'panel:note-stats-lines',
+        'panel:speed-dial-icon-ground',
     ];
 }
 

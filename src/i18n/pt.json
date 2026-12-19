@@ -6209,7 +6209,7 @@
     "expand": "Expandir",
     "collapse_all": "Recolher tudo",
     "expand_all": "Expandir tudo",
-    "split_group": "Distribuir este grupo por várias colunas",
+    "split_group": "Distribuir este grupo pelas colunas livres",
     "unsplit_group": "Mostrar este grupo numa só coluna",
     "add_link": {
       "button": "Adicionar um link a {{name}}",

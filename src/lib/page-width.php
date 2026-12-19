@@ -1,13 +1,11 @@
 <?php
 /**
- * Width of the content of the speed dial, the dashboard and the attachments
- * page (the grid, the cards, the list: not the title nor the toolbar), set
+ * Width of the content of the dashboard and the attachments page (the grid, the cards, the list: not the title nor the toolbar), set
  * from the slider of their toolbar (js/page-width.js): a percentage of the
  * room beside the icon rail, kept in this browser (__poznoteUserStorage, one
  * key per page) and put on <html> by js/theme-init.js before the page paints.
- * Empty or absent, the page keeps its own layout: the speed dial's and the
- * dashboard's full width (the dashboard's 100 being stored as
- * empty again), the attachments page's 900px or 1100px column.
+ * Empty or absent, the page keeps its own layout: the dashboard's full
+ * width (the dashboard's 100 being stored as empty again), the attachments page's 900px or 1100px column.
  *
  * It used to be an account setting (speed_dial_width, dashboard_width,
  * attachments_list_width): a browser that has never stored a width starts
@@ -22,8 +20,6 @@ const POZNOTE_PAGE_WIDTH_MAX = 100;
 // reads, the content it sizes, and the width it has without a value (null: a
 // layout of its own, which no percentage matches).
 const POZNOTE_PAGE_WIDTH_PAGES = [
-    // speed_dial.php: the tiles and the list's columns take the whole window without a setting
-    'speed-dial' => ['storage' => 'page_width_speed_dial', 'setting' => 'speed_dial_width', 'var' => '--speed-dial-width', 'column' => '.speed-dial-grid', 'default' => 100],
     'dashboard' => ['storage' => 'page_width_dashboard', 'setting' => 'dashboard_width', 'var' => '--dashboard-width', 'column' => '.dashboard-content', 'default' => 100],
     // attachments_list.php: its own column (900px as a list, 1100px as a grid) without a setting
     'attachments' => ['storage' => 'page_width_attachments', 'setting' => 'attachments_list_width', 'var' => '--attachments-list-width', 'column' => '.attachments-list-container', 'default' => null],

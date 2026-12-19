@@ -6053,7 +6053,7 @@
     "expand": "펼치기",
     "collapse_all": "모두 접기",
     "expand_all": "모두 펼치기",
-    "split_group": "이 그룹을 여러 열로 나누기",
+    "split_group": "이 그룹을 빈 열에 나누기",
     "unsplit_group": "이 그룹을 한 열로 보기",
     "add_link": {
       "button": "{{name}}에 링크 추가",

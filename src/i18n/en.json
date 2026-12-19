@@ -6053,7 +6053,7 @@
     "expand": "Expand",
     "collapse_all": "Collapse all",
     "expand_all": "Expand all",
-    "split_group": "Spread this group over several columns",
+    "split_group": "Spread this group over the free columns",
     "unsplit_group": "Show this group in one column",
     "add_link": {
       "button": "Add a link to {{name}}",

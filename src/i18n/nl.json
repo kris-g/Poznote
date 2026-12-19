@@ -6053,7 +6053,7 @@
     "expand": "Uitvouwen",
     "collapse_all": "Alles samenvouwen",
     "expand_all": "Alles uitvouwen",
-    "split_group": "Deze groep over meerdere kolommen verdelen",
+    "split_group": "Deze groep over de vrije kolommen verdelen",
     "unsplit_group": "Deze groep in één kolom tonen",
     "add_link": {
       "button": "Een link toevoegen aan {{name}}",

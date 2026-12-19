@@ -6208,7 +6208,7 @@
     "expand": "Ausklappen",
     "collapse_all": "Alle einklappen",
     "expand_all": "Alle ausklappen",
-    "split_group": "Diese Gruppe auf mehrere Spalten verteilen",
+    "split_group": "Diese Gruppe auf die freien Spalten verteilen",
     "unsplit_group": "Diese Gruppe in einer Spalte anzeigen",
     "add_link": {
       "button": "Link zu {{name}} hinzufügen",

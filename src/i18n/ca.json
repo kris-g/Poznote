@@ -6053,7 +6053,7 @@
     "expand": "Amplia",
     "collapse_all": "Redueix-ho tot",
     "expand_all": "Amplia-ho tot",
-    "split_group": "Repartir aquest grup en diverses columnes",
+    "split_group": "Repartir aquest grup en les columnes lliures",
     "unsplit_group": "Mostrar aquest grup en una sola columna",
     "add_link": {
       "button": "Afegeix un enllaç a {{name}}",

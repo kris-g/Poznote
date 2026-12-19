@@ -35,8 +35,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return isNaN(width) ? null : Math.min(max, Math.max(min, width));
     }
 
-    // The width the page has without a setting: the dashboard's
-    // and the speed dial's are the full width, null here
+    // The width the page has without a setting: the dashboard's is
+    // the full width, null for the attachments page
     var defaultWidth = readWidth(row.getAttribute('data-default-width'));
     // Stored as '' for the page's own layout; absent (null) until this
     // browser first stores a width, when the former account setting is used

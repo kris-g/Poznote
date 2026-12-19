@@ -6053,7 +6053,7 @@
     "expand": "展開",
     "collapse_all": "すべて折りたたむ",
     "expand_all": "すべて展開",
-    "split_group": "このグループを複数の列に分ける",
+    "split_group": "このグループを空いている列に分ける",
     "unsplit_group": "このグループを1列で表示",
     "add_link": {
       "button": "{{name}} にリンクを追加",
