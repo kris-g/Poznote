@@ -5947,6 +5947,7 @@
     "tree_select_range": "Sélectionner toutes les lignes jusqu'à celle-ci",
     "tree_delete": "Placer les notes et dossiers sélectionnés dans la corbeille",
     "focus_mode": "Activer ou désactiver le mode focus",
+    "ai_assistant": "Ouvrir ou fermer l'assistant IA",
     "search_notes": "Rechercher dans les notes",
     "markdown_view_toggle": "Basculer une note entre édition et aperçu",
     "new_note": "Créer une note :",

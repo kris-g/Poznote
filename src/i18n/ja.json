@@ -5678,6 +5678,7 @@
     "tree_select_range": "この行までのすべての行を選択",
     "tree_delete": "選択したノートとフォルダーをゴミ箱に移動",
     "focus_mode": "集中モードを切り替え",
+    "ai_assistant": "AIアシスタントを開く・閉じる",
     "search_notes": "ノートを検索",
     "markdown_view_toggle": "ノートの編集とプレビューを切り替え",
     "new_note": "ノートを作成：",

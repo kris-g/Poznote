@@ -664,9 +664,17 @@
         if (!moreMenu || !moreButton) return;
         var anchor = moreButton.closest('.pz-edge-menu-anchor');
         if (!anchor) return;
-        var hasItem = Array.prototype.some.call(moreMenu.querySelectorAll('.page-more-menu-item'), function (item) {
+        var shown = Array.prototype.filter.call(moreMenu.querySelectorAll('.page-more-menu-item'), function (item) {
             return window.getComputedStyle(item).display !== 'none';
         });
+        var hasItem = shown.length > 0;
+        // The rule under the width (first in the menu) shows only when the
+        // width is shown and something follows it
+        var widthSeparator = document.getElementById('edgeMenuNoteWidthSeparator');
+        if (widthSeparator) {
+            var widthShown = shown.length > 0 && shown[0].id === 'edgeMenuNoteWidth';
+            widthSeparator.hidden = !(widthShown && shown.length > 1);
+        }
         anchor.style.display = hasItem ? '' : 'none';
         if (!hasItem && isMoreMenuOpen()) setMoreMenuOpen(false);
     }
@@ -870,11 +878,21 @@
             var mobileQuery = window.matchMedia('(max-width: 800px)');
             if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', syncMoreMenuButton);
         }
+        // Over the list of a phone the menu keeps only Element visibility
+        // (css/index-mobile.css): when .note-open flips, the entries shown
+        // change. Only that class is watched, <body> takes others on hover.
+        var noteOpen = document.body.classList.contains('note-open');
+        new MutationObserver(function () {
+            var now = document.body.classList.contains('note-open');
+            if (now === noteOpen) return;
+            noteOpen = now;
+            syncMoreMenuButton();
+        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
         // Before the filters read the text, so a search matches what is shown
         if (isMacPlatform) {
             document.querySelectorAll('.pz-help-modal kbd[data-key="mod"]').forEach(function (kbd) { kbd.textContent = '⌘'; });
-            document.querySelectorAll('.pz-help-modal kbd[data-key="alt"]').forEach(function (kbd) { kbd.textContent = '⌥'; });
+            document.querySelectorAll('.pz-help-modal kbd[data-key="alt"], #pageMoreMenu .pz-alt-key').forEach(function (kbd) { kbd.textContent = '⌥'; });
         }
         document.querySelectorAll('.pz-help-modal').forEach(initHelpFilter);
         initNewNoteShortcutType();

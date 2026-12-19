@@ -15,8 +15,8 @@
  * css/ui-customization-panel.css plus css/modals/ui-customization.css for the
  * checklist itself.
  *
- * Element visibility can hide its own toggle (card:edgeCustomizeBtn, which
- * takes the menu entry along): the way back is then the Element visibility
+ * Element visibility can hide its own entry of the "..." menu
+ * (card:edgeCustomizeBtn): the way back is then the Element visibility
  * section of the settings page. The "..." button goes once none of its entries
  * is left (syncMoreMenuButton() in js/ui-customization-panel.js).
  *
@@ -37,8 +37,19 @@ if (function_exists('isActiveAccountOwnedByAuthenticatedUser') && !isActiveAccou
 $uiCustomizationPanelPage = isset($uiCustomizationPanelPage) ? (string)$uiCustomizationPanelPage : 'notes';
 $uiCustomizationPanelTitle = t_h('modals.ui_customization.panel_title', [], 'Element visibility');
 // The including page resolves $aiChatEnabled before including the AI chat
-// panel; the stack repeats its toggle so the assistant is one tap away.
+// panel; the "..." menu of the stack carries its toggle. On the pages that
+// have the panel (notes, dashboard) the entry is always there: while the
+// assistant is not available to this account it opens the page that sets it
+// up, the instance configuration for an administrator (ai_settings.php), the
+// account's own provider for anyone else (ai_settings_user.php).
 $uiCustomizationPanelAiChat = !empty($aiChatEnabled);
+$uiCustomizationPanelAiSetupUrl = '';
+if (!$uiCustomizationPanelAiChat
+    && ($uiCustomizationPanelPage === 'notes' || $uiCustomizationPanelPage === 'dashboard')) {
+    $uiCustomizationPanelAiSetupUrl = (function_exists('isCurrentUserAdmin') && isCurrentUserAdmin())
+        ? 'ai_settings.php'
+        : 'ai_settings_user.php';
+}
 $uiCustomizationPanelAiLabel = t_h('ai_chat.toolbar_button', [], 'AI assistant');
 
 /*
@@ -125,6 +136,11 @@ $pzShortcutGroups = [
         ],
     ],
 ];
+// Alt+A opens or closes the AI assistant (js/ai-chat.js), listed only where
+// the assistant is available to this account
+if ($uiCustomizationPanelAiChat) {
+    $pzShortcutGroups[0]['items'][] = ['keys' => [['alt', 'A']], 'label' => t_h('keyboard_shortcuts.ai_assistant', [], 'Open or close the AI assistant')];
+}
 // Keys named by a word: translated (Maj, Entrée, Échap in French). "mod" and
 // "alt" carry data-key so the macOS symbols can replace them.
 $pzShortcutKeyLabels = [
@@ -157,13 +173,14 @@ if ($uiCustomizationPanelPage === 'notes'
 $pzFocusModeLabel = t_h('focus_mode.button', [], 'Focus mode') . ' (F11)';
 require_once __DIR__ . '/markdown_syntax_content.php';
 ?>
-    <!-- Floating stack at the bottom-right of the page: split view, customize
-         this page, AI assistant, focus mode (not on the dashboard and the
-         speed dial), then the "..." menu (the width of the open note,
-         keyboard shortcuts, Markdown syntax, then the open note's
-         information; none of them on the dashboard and the speed dial, whose
+    <!-- Floating stack at the bottom-right of the page: the view of a
+         Markdown note, then the "..." menu (AI assistant, focus mode (not on
+         the dashboard and the speed dial), Element visibility, the width of
+         the open note, keyboard shortcuts, Markdown syntax, then the open
+         note's information; the note's entries and the help are not on the
+         dashboard and the speed dial, whose
          width is a button of their toolbar; the speed dial's background is
-         a button of this stack). On the notes page the note's scroll-to-edge arrows
+         an entry of the "..." menu). On the notes page the note's scroll-to-edge arrows
          (note_display.php) sit under it, see css/ui-customization-panel.css. -->
     <div class="pz-edge-stack">
         <?php if ($uiCustomizationPanelPage === 'notes'): ?>
@@ -241,48 +258,16 @@ require_once __DIR__ . '/markdown_syntax_content.php';
             </div>
         </div>
         <?php endif; ?>
-        <?php if ($uiCustomizationPanelPage === 'speed-dial'): ?>
-        <!-- The speed dial's own background image (js/speed-dial.js) -->
-        <button type="button" id="edgeSpeedDialBackgroundBtn" class="pz-edge-btn"
-            title="<?php echo t_h('modals.background_image.title', [], 'Background Image Settings'); ?>" aria-label="<?php echo t_h('modals.background_image.title', [], 'Background Image Settings'); ?>">
-            <i class="lucide lucide-image"></i>
-        </button>
-        <?php endif; ?>
-        <button type="button" id="edgeCustomizeBtn" class="pz-edge-btn" data-action="toggle-ui-customization-panel" aria-controls="uiCustomizationPanel"
-            title="<?php echo $uiCustomizationPanelTitle; ?>" aria-label="<?php echo $uiCustomizationPanelTitle; ?>">
-            <i class="lucide lucide-eye-off"></i>
-        </button>
-        <?php if ($uiCustomizationPanelAiChat): ?>
-        <button type="button" id="edgeAiChatBtn" class="pz-edge-btn" data-action="toggle-ai-chat"
-            title="<?php echo $uiCustomizationPanelAiLabel; ?>" aria-label="<?php echo $uiCustomizationPanelAiLabel; ?>">
-            <i class="lucide lucide-bot"></i>
-        </button>
-        <?php endif; ?>
-        <?php // Not on the boards: F11 and ?focus= still work there ?>
-        <?php if ($uiCustomizationPanelPage !== 'speed-dial' && $uiCustomizationPanelPage !== 'dashboard'): ?>
-        <button type="button" id="edgeFocusModeBtn" class="pz-edge-btn pz-edge-focus-btn" data-action="toggle-focus-mode" aria-pressed="false"
-            title="<?php echo $pzFocusModeLabel; ?>" aria-label="<?php echo $pzFocusModeLabel; ?>">
-            <i class="lucide lucide-maximize-2 pz-edge-focus-icon-on"></i>
-            <i class="lucide lucide-minimize-2 pz-edge-focus-icon-off"></i>
-        </button>
-        <?php endif; ?>
-        <div class="pz-edge-menu-anchor">
+        <div id="pageMoreMenuAnchor" class="pz-edge-menu-anchor">
             <button type="button" id="pageMoreMenuBtn" class="pz-edge-btn page-more-menu-btn" data-action="toggle-page-more-menu"
                 aria-haspopup="true" aria-controls="pageMoreMenu" aria-expanded="false"
                 title="<?php echo $pzMoreMenuLabel; ?>" aria-label="<?php echo $pzMoreMenuLabel; ?>">
                 <i class="lucide lucide-more-horizontal"></i>
             </button>
             <div id="pageMoreMenu" class="page-more-menu" role="menu" hidden>
-                <!-- Element visibility has a button of its own in the stack,
-                     but a phone has little room to spare beside the note, so
-                     there it moves in here instead (css/ui-customization-panel.css). -->
-                <button type="button" id="edgeMenuCustomize" class="page-more-menu-item page-more-menu-item-mobile" role="menuitem" data-action="toggle-ui-customization-panel" aria-controls="uiCustomizationPanel">
-                    <i class="lucide lucide-eye-off"></i>
-                    <span><?php echo $uiCustomizationPanelTitle; ?></span>
-                </button>
                 <?php if ($uiCustomizationPanelPage === 'notes'): ?>
-                <!-- The open note (discussion 1482). Width and Information
-                     (at the end of the menu) used to be toolbar buttons;
+                <!-- The open note (discussion 1482). Width (first in the
+                     menu) and Information (at its end) used to be toolbar buttons;
                      js/ui-customization-panel.js shows them for the note that
                      is open. The width is a slider (js/note-width-toggle.js),
                      desktop only like the layout it changes; its reset button
@@ -307,7 +292,53 @@ require_once __DIR__ . '/markdown_syntax_content.php';
                     <?php // Where the width of all notes is set. Not for the dual pane seam, which has no setting. ?>
                     <a class="page-more-menu-slider-hint" href="settings.php#section=settings-note-content-section-grid"><?php echo t_h('page_menu.note_width_settings_hint', [], 'Set the default for all notes in Settings'); ?></a>
                 </div>
+                <!-- Thin rule between the width and the rest of the menu,
+                     hidden with the width (syncMoreMenuButton() in
+                     js/ui-customization-panel.js) -->
+                <div id="edgeMenuNoteWidthSeparator" class="page-more-menu-separator" role="separator" hidden></div>
                 <?php endif; ?>
+                <!-- The AI assistant, focus mode and Element visibility were
+                     buttons of the stack: they are entries of this menu now,
+                     right after the width. They keep the ids the Element visibility keys
+                     name (card:edgeAiChatBtn, card:edgeFocusModeBtn,
+                     card:edgeCustomizeBtn), and their clicks are read by
+                     js/ai-chat.js, js/icon-sidebar-toggle.js and
+                     js/ui-customization-panel.js from their data-action. Each
+                     is lit while what it opens is on (css/ui-customization-panel.css). -->
+                <?php if ($uiCustomizationPanelAiChat): ?>
+                <button type="button" id="edgeAiChatBtn" class="page-more-menu-item" role="menuitem" data-action="toggle-ai-chat">
+                    <i class="lucide lucide-bot"></i>
+                    <span><?php echo $uiCustomizationPanelAiLabel; ?> (<span class="pz-alt-key" data-key="alt">Alt</span>+A)</span>
+                </button>
+                <?php elseif ($uiCustomizationPanelAiSetupUrl !== ''): ?>
+                <!-- Not set up for this account: the entry leads to the page
+                     that turns it on (same id, so its Element visibility key
+                     still hides it) -->
+                <a id="edgeAiChatBtn" class="page-more-menu-item" role="menuitem" href="<?php echo htmlspecialchars($uiCustomizationPanelAiSetupUrl, ENT_QUOTES, 'UTF-8'); ?>">
+                    <i class="lucide lucide-bot"></i>
+                    <span><?php echo $uiCustomizationPanelAiLabel; ?></span>
+                </a>
+                <?php endif; ?>
+                <?php // Not on the boards: F11 and ?focus= still work there. Desktop only, like the chrome it hides. ?>
+                <?php if ($uiCustomizationPanelPage !== 'speed-dial' && $uiCustomizationPanelPage !== 'dashboard'): ?>
+                <button type="button" id="edgeFocusModeBtn" class="page-more-menu-item page-more-menu-item-desktop pz-edge-focus-btn" role="menuitemcheckbox" aria-checked="false" data-action="toggle-focus-mode">
+                    <i class="lucide lucide-maximize-2 pz-edge-focus-icon-on"></i>
+                    <i class="lucide lucide-minimize-2 pz-edge-focus-icon-off"></i>
+                    <span><?php echo $pzFocusModeLabel; ?></span>
+                </button>
+                <?php endif; ?>
+                <?php if ($uiCustomizationPanelPage === 'speed-dial'): ?>
+                <!-- The speed dial's own background image (js/speed-dial.js
+                     opens the modal; the data-action only closes the menu) -->
+                <button type="button" id="edgeSpeedDialBackgroundBtn" class="page-more-menu-item" role="menuitem" data-action="open-speed-dial-background">
+                    <i class="lucide lucide-image"></i>
+                    <span><?php echo t_h('modals.background_image.title', [], 'Background Image Settings'); ?></span>
+                </button>
+                <?php endif; ?>
+                <button type="button" id="edgeCustomizeBtn" class="page-more-menu-item" role="menuitem" data-action="toggle-ui-customization-panel" aria-controls="uiCustomizationPanel">
+                    <i class="lucide lucide-eye-off"></i>
+                    <span><?php echo $uiCustomizationPanelTitle; ?></span>
+                </button>
                 <?php // Help for the editor: the dashboard and the speed dial open no note, their "..." menu goes ?>
                 <?php if ($uiCustomizationPanelPage !== 'dashboard' && $uiCustomizationPanelPage !== 'speed-dial'): ?>
                 <button type="button" id="edgeMenuShortcuts" class="page-more-menu-item" role="menuitem" data-action="open-keyboard-shortcuts" aria-controls="keyboardShortcutsModal">

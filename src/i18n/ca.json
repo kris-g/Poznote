@@ -5678,6 +5678,7 @@
     "tree_select_range": "Selecciona totes les files fins a aquesta",
     "tree_delete": "Mou les notes i les carpetes seleccionades a la paperera",
     "focus_mode": "Activa o desactiva el mode de concentració",
+    "ai_assistant": "Obre o tanca l'assistent d'IA",
     "search_notes": "Cerca a les notes",
     "markdown_view_toggle": "Canvia una nota entre el mode d'edició i el de previsualització",
     "new_note": "Crea una nota:",

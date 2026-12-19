@@ -5842,6 +5842,7 @@
     "tree_select_range": "Alle Zeilen bis zu dieser auswählen",
     "tree_delete": "Ausgewählte Notizen und Ordner in den Papierkorb verschieben",
     "focus_mode": "Fokusmodus ein- oder ausschalten",
+    "ai_assistant": "KI-Assistenten öffnen oder schließen",
     "search_notes": "Notizen durchsuchen",
     "markdown_view_toggle": "Notiz zwischen Bearbeitung und Vorschau umschalten",
     "new_note": "Notiz erstellen:",

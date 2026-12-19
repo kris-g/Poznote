@@ -556,10 +556,6 @@
                 if (CREATE_MENU_OPTION_SELECTORS[key]) {
                     rules.push('#create-menu ' + CREATE_MENU_OPTION_SELECTORS[key] + ' { display: none !important; }');
                 }
-                // Same button, in the "..." menu on a phone (issue #1663)
-                if (id === 'edgeCustomizeBtn') {
-                    rules.push('#edgeMenuCustomize { display: none !important; }');
-                }
             } else if (type === 'toolbar') {
                 rules.push('.note-edit-toolbar .' + id + ', .note-edit-toolbar .' + id + ':not(.hide-on-selection) { display: none !important; }');
                 rules.push('.mobile-toolbar-menu [data-selector=".' + id + '"] { display: none !important; }');

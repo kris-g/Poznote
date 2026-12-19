@@ -335,17 +335,12 @@ body.mobile-editor-bar-visible .note-scroll-edge-btn {
    column actually on screen (syncNoteOpenToScroll, js/index-events.js), as it
    already does for the note's scroll arrows (css/notes/noteentry.css).
    Element visibility is the exception: it hides the elements of the list
-   itself, so it has to be reachable from the list. On a phone that toggle is
-   normally swapped for an entry of the "..." menu
-   (css/ui-customization-panel.css); with the menu gone it takes the stack
-   back, alone. It still steps aside while its own panel is open, which is
-   what hides it everywhere else. */
-body:not(.note-open) .pz-edge-stack > *:not(#edgeCustomizeBtn) {
+   itself, so it has to be reachable from the list. Over the list the "..."
+   menu stays with that one entry; js/ui-customization-panel.js drops the
+   button when the entry itself is hidden (syncMoreMenuButton()). */
+body:not(.note-open) .pz-edge-stack > *:not(#pageMoreMenuAnchor),
+body:not(.note-open) #pageMoreMenu > *:not(#edgeCustomizeBtn) {
     display: none !important;
-}
-
-body:not(.note-open):not(.ui-custom-panel-open) #edgeCustomizeBtn {
-    display: inline-flex !important;
 }
 
 /* The popups of its buttons (colour, title, alignment) open above the bar */

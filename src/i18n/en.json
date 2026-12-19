@@ -5678,6 +5678,7 @@
     "tree_select_range": "Select every row up to this one",
     "tree_delete": "Move the selected notes and folders to the trash",
     "focus_mode": "Turn focus mode on or off",
+    "ai_assistant": "Open or close the AI assistant",
     "search_notes": "Search the notes",
     "markdown_view_toggle": "Switch a note between edit and preview",
     "new_note": "Create a note:",

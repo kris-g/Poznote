@@ -805,7 +805,7 @@ document.addEventListener('mouseover', function (event) {
     if (tile) tile.classList.toggle('is-url-above', tile.getBoundingClientRect().bottom + 100 > window.innerHeight);
 });
 
-// Background image, from its button in the floating stack at the bottom-right
+// Background image, from its entry of the "..." menu at the bottom-right
 // (ui_customization_panel.php): the modal of the workspaces' background
 // (js/workspace-background.js), for the view's own image.
 document.addEventListener('DOMContentLoaded', function () {

@@ -572,12 +572,6 @@ function poznoteBuildUiCustomizationRules(array $hiddenKeys) {
             if (isset($createMenuOptionSelectors[$key])) {
                 $rules[] = '#create-menu ' . $createMenuOptionSelectors[$key] . ' { display: none !important; }';
             }
-            // Element visibility is a button of the floating stack on a
-            // computer and an entry of its "..." menu on a phone
-            // (ui_customization_panel.php): one key hides both (issue #1663).
-            if ($id === 'edgeCustomizeBtn') {
-                $rules[] = '#edgeMenuCustomize { display: none !important; }';
-            }
             // A field folded behind a magnifier (lib/search-toggle.php) goes
             // with its magnifier, which would otherwise open nothing.
             if (preg_match('/^[A-Za-z0-9_-]+$/', $id)) {

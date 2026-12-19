@@ -5843,6 +5843,7 @@
     "tree_select_range": "Selecionar todas as linhas até esta",
     "tree_delete": "Mover as notas e pastas selecionadas para a lixeira",
     "focus_mode": "Ativar ou desativar o modo foco",
+    "ai_assistant": "Abrir ou fechar o assistente de IA",
     "search_notes": "Pesquisar nas notas",
     "markdown_view_toggle": "Alternar uma nota entre edição e pré-visualização",
     "new_note": "Criar uma nota:",
