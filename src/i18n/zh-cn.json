@@ -585,7 +585,8 @@
       "idle_signout": "在未使用 Poznote 达到此分钟数后自动退出此账户，最多 1440；0 表示关闭。先保存打开的笔记。笔记的离线副本会保留在浏览器中，没有您的密码无法打开，除非您通过下方的设置选择删除它们。仅在 Poznote 在线时生效：离线版本会一直保持打开，直到您自己退出登录。",
       "idle_signout_erase_offline": "自动退出登录时，也从浏览器中删除笔记的离线副本，就像“退出登录”按钮始终会做的那样。关闭时会保留它们，但没有您的密码任何人都无法打开：离线版本会要求输入密码，通过 SSO 登录的账户在重新在线登录之前没有离线访问权限。",
       "pre7_conversion": "查看每个账户在升级到 7.0 时有多少富文本笔记被转换为 Markdown，并删除转换前保留的备份。",
-      "mcp_server": "显示 AI 助手使用的 MCP 服务器受到何种保护（依据它最近一次向本实例的报告），以及如何要求令牌。"
+      "mcp_server": "显示 AI 助手使用的 MCP 服务器受到何种保护（依据它最近一次向本实例的报告），以及如何要求令牌。",
+      "tree_follow": "选择笔记列表何时展开你打开的笔记所在的文件夹并滚动到它：在收藏或最近的笔记中点击、打开的链接、快速切换，以及其他任何方式。"
     },
     "card_notes": {
       "slash_menu_trigger_mobile": "在移动设备上，键盘上方的工具栏有一个 + 按钮，无论此设置为何，它都会打开同一个菜单。"
@@ -1066,8 +1067,25 @@
     "customize": "自定义侧边栏",
     "customize_hint": "选择侧边栏中显示的元素",
     "follow_note": "跟随打开的笔记",
-    "unfollow_note": "停止跟随打开的笔记",
-    "follow_note_hint": "展开当前笔记所在的文件夹并将列表滚动到它，无论笔记是如何打开的。"
+    "follow_note_hint": "在设置中选择列表何时展开当前笔记所在的文件夹并滚动到它。",
+    "follow_note_description": "以下方勾选的任一方式打开笔记时，列表会展开其所在的文件夹并滚动到它。以这种方式展开的文件夹下次不会保持展开。",
+    "follow_note_cases": {
+      "favorites": "在收藏中点击",
+      "favorites_help": "在列表的收藏部分点击的笔记。",
+      "recent": "在最近的笔记中点击",
+      "recent_help": "在列表的最近的笔记部分点击的笔记。",
+      "links": "从笔记中打开的链接",
+      "links_help": "指向笔记、文件夹或日记条目的链接。",
+      "quick_open": "快速切换",
+      "quick_open_help": "用 Ctrl+O 选择的笔记或文件夹。",
+      "mobile_landing": "在手机上打开应用时显示的笔记",
+      "mobile_landing_help": "应用加载或切换工作区时列表后面的笔记。",
+      "other": "其他任何方式",
+      "other_help": "标签页、Alt+上/下、后退和前进、页面加载时显示的笔记。"
+    },
+    "follow_note_status_all": "始终",
+    "follow_note_status_none": "从不",
+    "follow_note_status_some": "{{count}} / {{total}}"
   },
   "home": {
     "title": "仪表盘",

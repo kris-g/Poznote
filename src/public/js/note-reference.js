@@ -814,8 +814,12 @@
      * page load (the in-page board only knows the current workspace), a
      * folder that no longer exists says so instead of an error board.
      */
-    window.navigateToFolder = async function(folderId) {
+    // options.treeRevealSource: the case of "Follow the open note" in
+    // Settings this navigation belongs to (a followed link by default, the
+    // quick switcher passes its own)
+    window.navigateToFolder = async function(folderId, options) {
         const id = String(folderId);
+        const treeRevealSource = (options && options.treeRevealSource) || 'links';
         if (!/^\d+$/.test(id) || pendingNavigationFolderId === id) return;
         pendingNavigationFolderId = id;
 
@@ -844,8 +848,9 @@
 
         await saveOpenNoteFirst();
 
-        // Opened and selected in the tree once its board is on screen
-        if (typeof window.poznoteRequestTreeReveal === 'function') window.poznoteRequestTreeReveal('folder', id);
+        // Opened and selected in the tree once its board is on screen, when
+        // the account follows this case (js/utils-folder-tree.js)
+        if (typeof window.poznoteRequestTreeRevealFor === 'function') window.poznoteRequestTreeRevealFor(treeRevealSource, 'folder', id);
 
         const workspace = getCurrentWorkspace();
         const targetWorkspace = folder && folder.workspace ? folder.workspace : '';
@@ -1077,8 +1082,9 @@
         if (pendingNavigationNoteId === String(noteId)) return;
         pendingNavigationNoteId = String(noteId);
 
-        // Opened and selected in the tree once the note is on screen
-        if (typeof window.poznoteRequestTreeReveal === 'function') window.poznoteRequestTreeReveal('note', noteId);
+        // Opened and selected in the tree once the note is on screen, when
+        // the account follows links (js/utils-folder-tree.js)
+        if (typeof window.poznoteRequestTreeRevealFor === 'function') window.poznoteRequestTreeRevealFor('links', 'note', noteId);
 
         // A link may target a note of another workspace: the in-page loaders
         // only work within the current one, so switch with a page load.

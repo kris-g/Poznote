@@ -229,7 +229,8 @@
       "idle_signout": "Automatisch uitloggen bij dit account na dit aantal minuten zonder Poznote te gebruiken, tot 1440; 0 zet het uit. De geopende notitie wordt eerst opgeslagen. De offline kopieën van je notities blijven in de browser en kunnen niet zonder je wachtwoord worden geopend, tenzij je ervoor kiest ze te wissen met de instelling hieronder. Alleen zolang Poznote online is: de offline versie blijft open tot je zelf uitlogt.",
       "idle_signout_erase_offline": "Ook de offline kopieën van je notities uit de browser verwijderen als je automatisch wordt uitgelogd, zoals de knop Uitloggen altijd doet. Uitgeschakeld blijven ze bewaard, maar niemand kan ze openen zonder je wachtwoord: de offline versie vraagt erom, en een account dat via SSO inlogt krijgt geen offline toegang tot het weer online inlogt.",
       "pre7_conversion": "Bekijk per account hoeveel opgemaakte notities de update naar 7.0 naar Markdown heeft omgezet, en verwijder de back-up van vóór de conversie.",
-      "mcp_server": "Toont hoe de MCP-server die AI-assistenten gebruiken beveiligd is, volgens zijn laatste melding aan deze instantie, en hoe je een token vereist."
+      "mcp_server": "Toont hoe de MCP-server die AI-assistenten gebruiken beveiligd is, volgens zijn laatste melding aan deze instantie, en hoe je een token vereist.",
+      "tree_follow": "Kies wanneer de notitielijst de mappen van de notitie die je opent opent en ernaartoe scrolt: een klik in Favorieten of Recente notities, een gevolgde link, de snelkiezer en elke andere manier."
     },
     "card_notes": {
       "slash_menu_trigger_mobile": "Op mobiel heeft de werkbalk boven het toetsenbord een knop + die hetzelfde menu opent, ongeacht deze instelling."
@@ -3131,8 +3132,25 @@
     "customize": "Zijbalk aanpassen",
     "customize_hint": "Kies welke elementen van de zijbalk worden getoond",
     "follow_note": "Geopende notitie volgen",
-    "unfollow_note": "Geopende notitie niet meer volgen",
-    "follow_note_hint": "Opent de mappen van de getoonde notitie en scrolt de lijst ernaartoe, hoe de notitie ook is geopend."
+    "follow_note_hint": "Kies in de instellingen wanneer de lijst de mappen van de getoonde notitie opent en ernaartoe scrolt.",
+    "follow_note_description": "Als een notitie wordt geopend op een van de hieronder aangevinkte manieren, opent de lijst de mappen ervan en scrolt ernaartoe. Mappen die zo worden geopend, blijven de volgende keer niet open.",
+    "follow_note_cases": {
+      "favorites": "Klik in Favorieten",
+      "favorites_help": "Een notitie die je aanklikt in het onderdeel Favorieten van de lijst.",
+      "recent": "Klik in Recente notities",
+      "recent_help": "Een notitie die je aanklikt in het onderdeel Recente notities van de lijst.",
+      "links": "Link gevolgd vanuit een notitie",
+      "links_help": "Een link naar een notitie, een map of een dagboekitem.",
+      "quick_open": "Snelkiezer",
+      "quick_open_help": "Een notitie of map gekozen met Ctrl+O.",
+      "mobile_landing": "Notitie getoond bij het openen van de app, op een telefoon",
+      "mobile_landing_help": "De notitie achter de lijst als de app laadt of als je van werkruimte wisselt.",
+      "other": "Elke andere manier",
+      "other_help": "Een tabblad, Alt+Omhoog/Omlaag, Terug en Vooruit, de notitie die getoond wordt bij het laden van de pagina."
+    },
+    "follow_note_status_all": "Altijd",
+    "follow_note_status_none": "Nooit",
+    "follow_note_status_some": "{{count}} van {{total}}"
   },
   "home": {
     "title": "Dashboard",

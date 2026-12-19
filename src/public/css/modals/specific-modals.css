@@ -1315,6 +1315,57 @@
 }
 
 /* ============================================
+   Follow the open note (#treeFollowModal, settings.php): one line per case
+   of lib/tree-follow.php, its name and what it covers. Same shape as the
+   embed providers list, with its own names since the two are unrelated.
+   ============================================ */
+
+#treeFollowModal .modal-content {
+    max-width: 480px;
+}
+
+.tree-follow-cases {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0 0;
+}
+
+.tree-follow-case {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.tree-follow-case input[type="checkbox"] {
+    margin-top: 3px;
+    flex: 0 0 auto;
+}
+
+.tree-follow-case-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tree-follow-case-title {
+    font-weight: var(--pz-weight-semibold);
+}
+
+/* Inherit the modal text color so dark mode needs no override. */
+.tree-follow-case-help {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+/* .modal-buttons only carries margin-top: auto: the row would touch the
+   last case, while the modal padding leaves 28px under it. */
+#treeFollowModal .modal-buttons {
+    margin-top: 20px;
+}
+
+/* ============================================
    Open without login (#loginDisabledModal, settings.php): the accounts
    opened without a password, lib/auto-login.php
    ============================================ */

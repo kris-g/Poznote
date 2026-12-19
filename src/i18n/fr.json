@@ -585,7 +585,8 @@
       "idle_signout": "Déconnecter automatiquement ce compte après ce nombre de minutes sans utiliser Poznote, jusqu’à 1440 ; 0 désactive. La note ouverte est d’abord enregistrée. Les copies hors ligne de vos notes restent dans le navigateur et ne peuvent pas être ouvertes sans votre mot de passe, sauf si vous choisissez de les effacer avec le réglage ci-dessous. Seulement quand Poznote est en ligne : la version hors ligne reste ouverte jusqu’à ce que vous vous déconnectiez vous-même.",
       "idle_signout_erase_offline": "Supprimer aussi du navigateur les copies hors ligne de vos notes lors d’une déconnexion automatique, comme le fait toujours le bouton Déconnexion. Désactivé, elles sont gardées, mais personne ne peut les ouvrir sans votre mot de passe : la version hors ligne le demande, et un compte qui se connecte par SSO n’a plus d’accès hors ligne avant de s’être reconnecté en ligne.",
       "pre7_conversion": "Voir, pour chaque compte, combien de notes en texte enrichi la mise à jour vers la 7.0 a converties en Markdown, et supprimer la sauvegarde gardée d’avant la conversion.",
-      "mcp_server": "Indique comment le serveur MCP utilisé par les assistants IA est protégé, d'après son dernier signal à cette instance, et comment exiger un jeton."
+      "mcp_server": "Indique comment le serveur MCP utilisé par les assistants IA est protégé, d'après son dernier signal à cette instance, et comment exiger un jeton.",
+      "tree_follow": "Choisissez quand la liste des notes ouvre les dossiers de la note que vous ouvrez et défile jusqu'à elle : un clic dans Favoris ou Notes récentes, un lien suivi, le sélecteur rapide, et toute autre façon."
     },
     "card_notes": {
       "slash_menu_trigger_mobile": "Sur mobile, la barre d'outils au-dessus du clavier a un bouton + qui ouvre le même menu, quel que soit ce réglage."
@@ -1067,8 +1068,25 @@
     "customize": "Personnaliser la barre latérale",
     "customize_hint": "Choisir les éléments affichés dans la barre latérale",
     "follow_note": "Suivre la note ouverte",
-    "unfollow_note": "Ne plus suivre la note ouverte",
-    "follow_note_hint": "Ouvre les dossiers de la note affichée et fait défiler la liste jusqu'à elle, quelle que soit la façon dont elle a été ouverte."
+    "follow_note_hint": "Choisissez dans les paramètres quand la liste ouvre les dossiers de la note affichée et défile jusqu'à elle.",
+    "follow_note_description": "Quand une note est ouverte de l'une des façons cochées ci-dessous, la liste ouvre ses dossiers et défile jusqu'à elle. Les dossiers ouverts ainsi ne restent pas ouverts pour la fois suivante.",
+    "follow_note_cases": {
+      "favorites": "Clic dans Favoris",
+      "favorites_help": "Une note cliquée dans la section Favoris de la liste.",
+      "recent": "Clic dans Notes récentes",
+      "recent_help": "Une note cliquée dans la section Notes récentes de la liste.",
+      "links": "Lien suivi depuis une note",
+      "links_help": "Un lien vers une note, un dossier ou une entrée du journal.",
+      "quick_open": "Sélecteur rapide",
+      "quick_open_help": "Une note ou un dossier choisi avec Ctrl+O.",
+      "mobile_landing": "Note affichée à l'ouverture de l'app, sur téléphone",
+      "mobile_landing_help": "La note derrière la liste au chargement de l'app ou quand vous changez d'espace de travail.",
+      "other": "Toute autre façon",
+      "other_help": "Un onglet, Alt+Haut/Bas, Retour et Suivant, la note affichée au chargement de la page."
+    },
+    "follow_note_status_all": "Toujours",
+    "follow_note_status_none": "Jamais",
+    "follow_note_status_some": "{{count}} sur {{total}}"
   },
   "home": {
     "title": "Tableau de bord",

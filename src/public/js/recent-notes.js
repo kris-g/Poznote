@@ -347,9 +347,15 @@
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         var link = event.target.closest('.recent-notes-section a.links_arbo_left[data-note-id], .favorites-section a.links_arbo_left[data-note-id]');
         if (!link || event.target.closest('.note-actions-toggle, .note-icon')) return;
-        if (typeof window.poznoteRequestTreeReveal === 'function') {
+        // Each section is a case of "Follow the open note" in Settings
+        // (requestTreeRevealFor() of js/utils-folder-tree.js)
+        var source = link.closest('.favorites-section') ? 'favorites' : 'recent';
+        var noteId = link.getAttribute('data-note-id');
+        if (typeof window.poznoteTreeFollowsCase === 'function' && window.poznoteTreeFollowsCase(source)) {
             pinTop();
-            window.poznoteRequestTreeReveal('note', link.getAttribute('data-note-id'));
+        }
+        if (typeof window.poznoteRequestTreeRevealFor === 'function') {
+            window.poznoteRequestTreeRevealFor(source, 'note', noteId);
         }
     }
 

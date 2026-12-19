@@ -586,7 +586,8 @@
       "idle_signout": "Encerrar a sessão desta conta automaticamente após este número de minutos sem usar o Poznote, até 1440; 0 desativa. A nota aberta é salva primeiro. As cópias offline das suas notas ficam no navegador e não podem ser abertas sem a sua senha, a não ser que você escolha apagá-las com a opção abaixo. Só enquanto o Poznote está online: a versão offline continua aberta até você mesmo sair.",
       "idle_signout_erase_offline": "Remover também do navegador as cópias offline das suas notas quando a sessão é encerrada automaticamente, como o botão Sair sempre faz. Desativado, elas são mantidas, mas ninguém pode abri-las sem a sua senha: a versão offline pede a senha, e uma conta que entra por SSO não tem acesso offline até entrar online de novo.",
       "pre7_conversion": "Ver, para cada conta, quantas notas de texto formatado a atualização para a 7.0 converteu em Markdown, e eliminar a cópia de segurança guardada de antes da conversão.",
-      "mcp_server": "Mostra como o servidor MCP usado pelos assistentes de IA está protegido, conforme o último sinal enviado a esta instância, e como exigir um token."
+      "mcp_server": "Mostra como o servidor MCP usado pelos assistentes de IA está protegido, conforme o último sinal enviado a esta instância, e como exigir um token.",
+      "tree_follow": "Escolha quando a lista de notas abre as pastas da nota que você abre e rola até ela: um clique em Favoritos ou Notas recentes, um link seguido, o seletor rápido e qualquer outra forma."
     },
     "card_notes": {
       "slash_menu_trigger_mobile": "No telemóvel, a barra de ferramentas acima do teclado tem um botão + que abre o mesmo menu, seja qual for esta definição."
@@ -1067,8 +1068,25 @@
     "customize": "Personalizar a barra lateral",
     "customize_hint": "Escolher quais elementos da barra lateral são exibidos",
     "follow_note": "Seguir a nota aberta",
-    "unfollow_note": "Deixar de seguir a nota aberta",
-    "follow_note_hint": "Abre as pastas da nota exibida e rola a lista até ela, seja qual for a forma como foi aberta."
+    "follow_note_hint": "Escolha nas configurações quando a lista abre as pastas da nota exibida e rola até ela.",
+    "follow_note_description": "Quando uma nota é aberta de uma das formas marcadas abaixo, a lista abre as pastas dela e rola até ela. As pastas abertas assim não ficam abertas para a próxima vez.",
+    "follow_note_cases": {
+      "favorites": "Clique em Favoritos",
+      "favorites_help": "Uma nota clicada na seção Favoritos da lista.",
+      "recent": "Clique em Notas recentes",
+      "recent_help": "Uma nota clicada na seção Notas recentes da lista.",
+      "links": "Link seguido a partir de uma nota",
+      "links_help": "Um link para uma nota, uma pasta ou uma entrada do diário.",
+      "quick_open": "Seletor rápido",
+      "quick_open_help": "Uma nota ou uma pasta escolhida com Ctrl+O.",
+      "mobile_landing": "Nota exibida ao abrir o app, no celular",
+      "mobile_landing_help": "A nota atrás da lista quando o app carrega ou quando você muda de espaço de trabalho.",
+      "other": "Qualquer outra forma",
+      "other_help": "Uma aba, Alt+Cima/Baixo, Voltar e Avançar, a nota exibida ao carregar a página."
+    },
+    "follow_note_status_all": "Sempre",
+    "follow_note_status_none": "Nunca",
+    "follow_note_status_some": "{{count}} de {{total}}"
   },
   "home": {
     "title": "Painel",

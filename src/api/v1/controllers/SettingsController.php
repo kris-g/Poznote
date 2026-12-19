@@ -435,6 +435,22 @@ class SettingsController {
             return json_encode(poznoteCodeBlockPinnedActions(json_encode($decoded)));
         }
 
+        // When the notes tree follows the open note (discussion 1865): a JSON
+        // list of the cases, written back in the order of the Settings window
+        if ($key === 'sidebar_follow_note_cases') {
+            require_once dirname(__DIR__, 3) . '/lib/tree-follow.php';
+            $decoded = is_array($value) ? $value : json_decode((string) $value, true);
+            if (!is_array($decoded) || !array_is_list($decoded)) {
+                throw new InvalidArgumentException('sidebar_follow_note_cases must be a JSON list', 400);
+            }
+            foreach ($decoded as $id) {
+                if (!is_string($id) || !in_array($id, POZNOTE_TREE_FOLLOW_CASES, true)) {
+                    throw new InvalidArgumentException('unknown tree follow case: ' . (is_string($id) ? $id : gettype($id)), 400);
+                }
+            }
+            return json_encode(poznoteTreeFollowCases(json_encode($decoded)));
+        }
+
         if ($key === 'attachment_previews_in_note' || $key === 'attachments_show_inserted_images' || $key === 'attachments_single_line' || $key === 'attachment_links_as_cards') {
             return filter_var($value, FILTER_VALIDATE_BOOL) ? '1' : '0';
         }

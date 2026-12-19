@@ -229,7 +229,8 @@
       "idle_signout": "Sign out of this account automatically after this many minutes without using Poznote, up to 1440; 0 turns it off. The open note is saved first. The offline copies of your notes stay in the browser and cannot be opened without your password, unless you choose to erase them with the setting below. Only while Poznote is online: the offline version stays open until you sign out yourself.",
       "idle_signout_erase_offline": "Also remove the offline copies of your notes from the browser when you are signed out automatically, as the Logout button always does. Off, they are kept, but nobody can open them without your password: the offline version asks for it, and an account that signs in through SSO gets no offline access until it signs in online again.",
       "pre7_conversion": "See, for each account, how many rich-text notes the update to 7.0 converted to Markdown, and delete the backup kept from before the conversion.",
-      "mcp_server": "Shows how the MCP server used by AI assistants is protected, as it last reported it to this instance, and how to require a token."
+      "mcp_server": "Shows how the MCP server used by AI assistants is protected, as it last reported it to this instance, and how to require a token.",
+      "tree_follow": "Choose when the notes list opens the folders of the note you open and scrolls to it: a click in Favorites or Recent notes, a followed link, the quick switcher, and any other way."
     },
     "card_notes": {
       "slash_menu_trigger_mobile": "On mobile, the toolbar above the keyboard has a + button that opens the same menu, whatever this is set to."
@@ -3131,8 +3132,25 @@
     "customize": "Customize sidebar",
     "customize_hint": "Choose which elements of the sidebar are shown",
     "follow_note": "Follow the open note",
-    "unfollow_note": "Stop following the open note",
-    "follow_note_hint": "Open the folders of the note shown and scroll the list to it, whatever opened the note."
+    "follow_note_hint": "Choose in Settings when the list opens the folders of the note shown and scrolls to it.",
+    "follow_note_description": "When a note is opened in one of the ways ticked below, the list opens its folders and scrolls to it. Folders opened this way are not kept open for the next time.",
+    "follow_note_cases": {
+      "favorites": "Click in Favorites",
+      "favorites_help": "A note clicked in the Favorites section of the list.",
+      "recent": "Click in Recent notes",
+      "recent_help": "A note clicked in the Recent notes section of the list.",
+      "links": "Link followed from a note",
+      "links_help": "A link to a note, a folder or a diary entry.",
+      "quick_open": "Quick switcher",
+      "quick_open_help": "A note or a folder picked with Ctrl+O.",
+      "mobile_landing": "Note shown when the app opens, on a phone",
+      "mobile_landing_help": "The note behind the list when the app loads or when you switch workspace.",
+      "other": "Any other way",
+      "other_help": "A tab, Alt+Up/Down, Back and Forward, the note shown when the page loads."
+    },
+    "follow_note_status_all": "Always",
+    "follow_note_status_none": "Never",
+    "follow_note_status_some": "{{count}} of {{total}}"
   },
   "home": {
     "title": "Dashboard",

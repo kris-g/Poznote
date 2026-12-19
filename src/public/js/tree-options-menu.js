@@ -9,6 +9,7 @@
 // data-action its former button had, handled where it was:
 //   set-note-sort       js/note-sort-cycle.js
 //   toggle-offline-dots js/offline-marks.js
+//   open-tree-follow-settings js/tree-follow-note.js
 // The indentation slider has no data-action, so using it keeps the menu
 // open; js/tree-indent-slider.js handles it.
 //

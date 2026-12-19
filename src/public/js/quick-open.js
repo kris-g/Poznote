@@ -381,17 +381,17 @@
 
         if (item.kind === 'folder') {
             if (newTab && desktop && tabs && typeof tabs.openKanbanTab === 'function') {
-                if (typeof window.poznoteRequestTreeReveal === 'function') window.poznoteRequestTreeReveal('folder', item.id);
+                if (typeof window.poznoteRequestTreeRevealFor === 'function') window.poznoteRequestTreeRevealFor('quick_open', 'folder', item.id);
                 tabs.openKanbanTab(item.id, item.title);
             } else if (typeof window.navigateToFolder === 'function') {
-                window.navigateToFolder(item.id);
+                window.navigateToFolder(item.id, { treeRevealSource: 'quick_open' });
             }
             return;
         }
 
         // Opened and selected in the tree once the note is on screen, as a
-        // followed link is
-        if (typeof window.poznoteRequestTreeReveal === 'function') window.poznoteRequestTreeReveal('note', item.id);
+        // followed link is, when the account follows this case
+        if (typeof window.poznoteRequestTreeRevealFor === 'function') window.poznoteRequestTreeRevealFor('quick_open', 'note', item.id);
 
         if (newTab && desktop && tabs && typeof tabs.openInNewTab === 'function') {
             tabs.openInNewTab(item.id, item.title);
