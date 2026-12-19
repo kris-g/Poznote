@@ -971,13 +971,14 @@ $pzNoteInfoRows = [
     'characters' => t_h('info.labels.characters', [], 'Characters:'),
     'words' => t_h('info.labels.words', [], 'Words:'),
     'lines' => t_h('info.labels.lines', [], 'Lines:'),
-    'note_id' => t_h('info.labels.note_id', [], 'Note ID:'),
     'full_path' => t_h('info.labels.full_path', [], 'Full Path:'),
 ];
 ?>
 <div id="noteInfoModal" class="modal">
     <div class="modal-content note-info-modal-content">
-        <h3><i class="lucide lucide-info"></i> <?php echo t_h('info.page_title', [], 'Note Information'); ?></h3>
+        <!-- The note id follows the title ("Note Information 12"), written
+             by js/note-info-modal.js as soon as the dialog opens -->
+        <h3><i class="lucide lucide-info"></i> <span><?php echo t_h('info.page_title', [], 'Note Information'); ?><span id="noteInfoTitleId"></span></span></h3>
         <div class="modal-body">
             <div class="note-info-rows">
                 <?php foreach ($pzNoteInfoRows as $pzNoteInfoKey => $pzNoteInfoLabel): ?>
