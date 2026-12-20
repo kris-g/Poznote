@@ -128,30 +128,31 @@ $offlineDays = poznoteOfflineDays(getSetting('offline_notes_days', null), POZNOT
 		</div>
 	</div>
 
-	<!-- Information: which notes are kept offline, and the limits -->
+	<!-- Information: which notes are kept offline, which files, and what goes first -->
 	<div id="offlineInfoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="offlineInfoModalTitle">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h3 id="offlineInfoModalTitle"><?php echo t_h('common.information', [], 'Information'); ?></h3>
+				<h3 id="offlineInfoModalTitle"><?php echo t_h('offline.info.title', [], 'Which notes are available offline?'); ?></h3>
 			</div>
 			<div class="modal-body">
-				<p><?php echo t_h('offline.info.intro', [], 'Poznote keeps a copy of these notes in your browser, so you can open and edit them without a network:'); ?></p>
+				<p><?php echo t_h('offline.info.intro', [], 'Poznote keeps a copy of some notes in this browser, so you can read and edit them without an internet connection. A note is kept if at least one of these is true:'); ?></p>
 				<ul class="offline-info-list">
-					<li><?php echo t_h('offline.info.rule_note', [], 'Notes marked "Keep offline" in their menu'); ?></li>
-					<li><?php echo t_h('offline.info.rule_folder', [], 'Notes in a folder marked "Keep offline", subfolders included'); ?></li>
-					<li><?php echo t_h('offline.info.rule_favorite', [], 'Your favorites'); ?></li>
+					<li><?php echo t_h('offline.info.rule_note', [], 'You chose "Keep offline" in its menu'); ?></li>
+					<li><?php echo t_h('offline.info.rule_folder', [], 'It is in a folder set to "Keep offline", or in one of its subfolders'); ?></li>
+					<li><?php echo t_h('offline.info.rule_favorite', [], 'It is a favorite'); ?></li>
 					<li><?php echo $offlineDays === 1
-						? t_h('offline.info.rule_recent_one', [], 'Notes modified in the last day (the number of days is set in Settings, Offline notes)')
-						: t_h('offline.info.rule_recent', ['days' => $offlineDays], 'Notes modified in the last {{days}} days (the number of days is set in Settings, Offline notes)'); ?></li>
+						? t_h('offline.info.rule_recent_one', [], 'It was modified in the last day (you can change the number of days in Settings > Offline notes)')
+						: t_h('offline.info.rule_recent', ['days' => $offlineDays], 'It was modified in the last {{days}} days (you can change this number in Settings > Offline notes)'); ?></li>
 				</ul>
-				<p><?php echo t_h('offline.info.excluded', [], 'A note you chose to "Stop keeping offline" is left out, even when one of these rules applies to it.'); ?></p>
-				<p><?php echo t_h('offline.settings.limits_title', [], 'Limits:'); ?></p>
+				<p><?php echo t_h('offline.info.excluded', [], 'To stop keeping one of these notes, choose "Stop keeping offline" in its menu.'); ?></p>
+				<p class="offline-info-heading"><?php echo t_h('offline.info.files_title', [], 'Pictures and files'); ?></p>
 				<ul class="offline-info-list">
-					<li><?php echo t_h('offline.settings.limits_notes', ['notes' => POZNOTE_OFFLINE_MAX_NOTES, 'text' => POZNOTE_OFFLINE_MAX_TEXT_MB], '{{notes}} notes and {{text}} MB of text in total, most recently modified first'); ?></li>
-					<li><?php echo t_h('offline.settings.limits_attachments', [], 'Other attachments (PDF, audio, files): favorites and “Keep offline” notes only'); ?></li>
-					<li><?php echo t_h('offline.settings.limits_file_size', ['size' => POZNOTE_OFFLINE_MAX_PICTURE_MB], 'Files up to {{size}} MB each: a larger file stays online only'); ?></li>
-					<li><?php echo t_h('offline.settings.limits_files_total', ['count' => POZNOTE_OFFLINE_MAX_PICTURES, 'total' => POZNOTE_OFFLINE_MAX_PICTURES_MB], '{{count}} files and {{total}} MB in total, at most half the free space of the browser'); ?></li>
+					<li><?php echo t_h('offline.info.files_pictures', [], 'The pictures shown in these notes are kept too'); ?></li>
+					<li><?php echo t_h('offline.info.files_other', [], 'Other files (PDF, audio...) are kept only for favorites and for notes or folders set to "Keep offline"'); ?></li>
+					<li><?php echo t_h('offline.info.files_size', ['size' => POZNOTE_OFFLINE_MAX_PICTURE_MB], 'A file larger than {{size}} MB is never kept'); ?></li>
 				</ul>
+				<p class="offline-info-heading"><?php echo t_h('offline.info.space_title', [], 'If there is too much to keep'); ?></p>
+				<p class="offline-info-text"><?php echo t_h('offline.info.space', ['notes' => POZNOTE_OFFLINE_MAX_NOTES, 'text' => POZNOTE_OFFLINE_MAX_TEXT_MB, 'files' => POZNOTE_OFFLINE_MAX_PICTURES, 'total' => POZNOTE_OFFLINE_MAX_PICTURES_MB], 'Poznote keeps up to {{notes}} notes ({{text}} MB of text) and {{files}} files ({{total}} MB), or less if the browser is short of space. Favorites and "Keep offline" notes go first, then the most recently modified notes.'); ?></p>
 			</div>
 			<div class="modal-buttons">
 				<button type="button" id="offlineInfoModalClose" class="btn-cancel"><?php echo t_h('common.close', [], 'Close'); ?></button>

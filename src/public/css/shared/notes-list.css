@@ -693,9 +693,9 @@ html[data-theme='dark'] .folder-name-path {
     color: var(--pz-text-muted);
 }
 
-/* The Information dialog: the rules, then the limits */
+/* The Information dialog: the rules, the files, then what goes first */
 #offlineInfoModal .modal-content {
-    max-width: 620px;
+    max-width: 740px;
 }
 
 #offlineInfoModal .modal-body {
@@ -706,16 +706,23 @@ html[data-theme='dark'] .folder-name-path {
 
 .offline-info-list {
     display: grid;
-    gap: 6px;
-    margin: 8px 0 16px;
+    gap: 4px;
+    margin: 6px 0 12px;
     padding: 0 0 0 20px;
     color: var(--pz-text-secondary);
 }
 
-#offlineInfoModal .modal-body p + p {
+#offlineInfoModal .offline-info-heading {
     margin-top: 16px;
+    font-weight: var(--pz-weight-semibold);
 }
 
+#offlineInfoModal .offline-info-text {
+    margin-top: 6px;
+    color: var(--pz-text-secondary);
+}
+
+html[data-theme='dark'] #offlineInfoModal .offline-info-text,
 html[data-theme='dark'] .offline-info-list {
     color: var(--pz-text-muted);
 }

@@ -5102,15 +5102,11 @@
     "reset_layout": "Redefinir disposição",
     "reset_layout_hint": "Esquecer as posições salvas e reorganizar o grafo automaticamente",
     "info": "Informações",
-    "help_ctrl_drag": "Ctrl + arrastar move um ponto sozinho, independentemente dos seus links",
-    "help_ctrl_drag_line": "Ctrl + arrastar sobre uma linha move a pasta de onde ela parte com tudo o que contém",
-    "help_scroll": "A roda desloca a vista para cima e para baixo",
-    "help_zoom": "Ctrl + roda aproxima e afasta",
     "folder_filter_all": "Todas as pastas",
     "folder_filter_hint": "Mostrar apenas as notas de uma pasta",
     "folder_modal_title": "Escolher uma pasta",
     "folder_modal_empty": "Nenhuma pasta correspondente.",
-    "stats": "{{notes}} notas · {{links}} links",
+    "stats": "Notas exibidas: {{notes}} · Links exibidos: {{links}}",
     "limit_notice": "As {{count}} notas modificadas mais recentemente de {{total}}",
     "show_all": "Mostrar tudo",
     "show_all_hint": "Carregar todas as notas do espaço de trabalho",
@@ -5120,6 +5116,24 @@
     "tooltip": {
       "links": "{{count}} links",
       "folder_notes": "Pasta · {{count}} notas"
+    },
+    "help": {
+      "title": "Como usar o grafo",
+      "see_title": "O que você vê",
+      "see_dots": "Cada ponto é uma nota, e cada linha é um link entre duas notas",
+      "see_color": "A cor de um ponto indica a pasta dele (cinza quando a nota não tem pasta, ou quando as 8 cores já foram usadas)",
+      "see_size": "Quanto mais links uma nota tem, maior é o seu ponto",
+      "see_folders": "As pastas também são exibidas, ligadas ao que contêm, quando você marca \"{{folders}}\" ou muda para a visualização em árvore",
+      "explore_title": "Explorar",
+      "explore_click": "Clique em uma nota para abri-la, ou em uma pasta para abrir a visualização Kanban dela",
+      "explore_hover": "Passe o mouse sobre um ponto para destacar aquilo a que ele está ligado",
+      "explore_move": "Arraste o fundo, ou use a roda do mouse, para se deslocar",
+      "explore_zoom": "Ctrl + roda do mouse para aproximar e afastar (em uma tela sensível ao toque, use dois dedos)",
+      "arrange_title": "Reorganizar",
+      "arrange_drag": "Arraste um ponto para movê-lo com tudo o que está ligado a ele",
+      "arrange_alone": "Ctrl + arrastar um ponto para movê-lo sozinho (na visualização em árvore, é a única forma de mover um ponto)",
+      "arrange_line": "Ctrl + arrastar uma linha para mover uma pasta com tudo o que ela contém, ou duas notas ligadas ao mesmo tempo",
+      "arrange_saved": "As posições ficam guardadas neste navegador. O botão \"{{reset}}\" volta à disposição automática"
     }
   },
   "ai_settings": {
@@ -6033,13 +6047,20 @@
       "own_account_only": "As cópias offline só são mantidas para a sua própria conta."
     },
     "info": {
-      "intro": "O Poznote mantém uma cópia destas notas no seu navegador, para abri-las e editá-las sem rede:",
-      "rule_note": "As notas marcadas com \"Manter offline\" no menu delas",
-      "rule_folder": "As notas de uma pasta marcada com \"Manter offline\", incluindo as subpastas",
-      "rule_favorite": "Seus favoritos",
-      "rule_recent": "As notas modificadas nos últimos {{days}} dias (o número de dias é definido em Configurações, Notas offline)",
-      "rule_recent_one": "As notas modificadas no último dia (o número de dias é definido em Configurações, Notas offline)",
-      "excluded": "Uma nota para a qual você escolheu \"Deixar de manter offline\" fica de fora, mesmo que uma destas regras se aplique a ela."
+      "title": "Quais notas estão disponíveis offline?",
+      "intro": "O Poznote mantém uma cópia de algumas notas neste navegador, para que você possa lê-las e editá-las sem conexão com a internet. Uma nota é mantida se pelo menos uma destas condições for verdadeira:",
+      "rule_note": "Você escolheu \"Manter offline\" no menu dela",
+      "rule_folder": "Ela está em uma pasta definida como \"Manter offline\", ou em uma de suas subpastas",
+      "rule_favorite": "Ela é uma favorita",
+      "rule_recent": "Ela foi modificada nos últimos {{days}} dias (esse número pode ser alterado em Configurações > Notas offline)",
+      "rule_recent_one": "Ela foi modificada no último dia (o número de dias pode ser alterado em Configurações > Notas offline)",
+      "excluded": "Para deixar de manter uma destas notas, escolha \"Deixar de manter offline\" no menu dela.",
+      "files_title": "Imagens e arquivos",
+      "files_pictures": "As imagens mostradas nestas notas também são mantidas",
+      "files_other": "Os outros arquivos (PDF, áudio...) são mantidos só para os favoritos e para as notas ou pastas definidas como \"Manter offline\"",
+      "files_size": "Um arquivo com mais de {{size}} MB nunca é mantido",
+      "space_title": "Se houver coisas demais para manter",
+      "space": "O Poznote mantém até {{notes}} notas ({{text}} MB de texto) e {{files}} arquivos ({{total}} MB), ou menos se o navegador tiver pouco espaço. Os favoritos e as notas com \"Manter offline\" vêm primeiro, depois as notas modificadas mais recentemente."
     }
   },
   "revisions": {

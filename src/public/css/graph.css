@@ -205,20 +205,31 @@ body.graph-page {
 }
 
 /* The information dialog: how many notes and links are on screen, then what
-   the mouse does on the canvas */
+   the dots and lines mean and what the mouse does on the canvas */
+#graphInfoModal .modal-content {
+    max-width: 740px;
+}
+
 #graphInfoModal .graph-stats {
     margin: 0 0 12px;
     font-size: 14px;
-    font-weight: var(--pz-weight-medium);
+    color: var(--pz-text-muted);
+}
+
+#graphInfoModal .graph-info-heading {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: var(--pz-weight-semibold);
     color: var(--pz-text);
 }
 
 .graph-info-help {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     margin: 0 0 16px;
     padding: 0 0 0 18px;
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 1.45;
     color: var(--pz-text-secondary);
     text-align: left;
 }

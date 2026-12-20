@@ -263,6 +263,14 @@
       "no_workspace_for_tag": "Kein Arbeitsbereich trägt den Tag «{{tag}}»."
     }
   },
+  "graph": {
+    "help": {
+      "see_size": "Je mehr Verknüpfungen eine Notiz hat, desto grösser ist ihr Punkt",
+      "see_folders": "Auch Ordner werden angezeigt, verbunden mit ihrem Inhalt, wenn Sie «{{folders}}» ankreuzen oder zur Baumansicht wechseln",
+      "explore_zoom": "Strg + Mausrad zum Vergrössern und Verkleinern (auf einem Touchscreen mit zwei Fingern)",
+      "arrange_saved": "Die Positionen werden in diesem Browser gespeichert. Die Schaltfläche «{{reset}}» stellt die automatische Anordnung wieder her"
+    }
+  },
   "ai_settings": {
     "model_empty_hint": "Klicken Sie oben auf «{{button}}» und wählen Sie dann eines aus.",
     "headers_errors": {
@@ -348,9 +356,11 @@
       "empty_hint": "Wählen Sie «Offline behalten» im Menü einer Notiz oder eines Ordners. Ihre Favoriten und die in den letzten {{days}} Tagen geänderten Notizen werden ebenfalls behalten."
     },
     "info": {
-      "rule_note": "Notizen, die in ihrem Menü mit «Offline behalten» markiert sind",
-      "rule_folder": "Notizen in einem mit «Offline behalten» markierten Ordner, einschliesslich Unterordnern",
-      "excluded": "Eine Notiz, für die Sie «Nicht mehr offline behalten» gewählt haben, wird ausgelassen, auch wenn eine dieser Regeln auf sie zutrifft."
+      "rule_note": "Sie haben in ihrem Menü «Offline behalten» gewählt",
+      "rule_folder": "Sie liegt in einem Ordner, der auf «Offline behalten» gesetzt ist, oder in einem seiner Unterordner",
+      "excluded": "Um eine dieser Notizen nicht mehr zu behalten, wählen Sie in ihrem Menü «Nicht mehr offline behalten».",
+      "files_other": "Andere Dateien (PDF, Audio...) werden nur für Favoriten und für Notizen oder Ordner mit «Offline behalten» behalten",
+      "space": "Poznote behält bis zu {{notes}} Notizen ({{text}} MB Text) und {{files}} Dateien ({{total}} MB), oder weniger, wenn der Browser wenig Speicherplatz hat. Favoriten und Notizen mit «Offline behalten» haben Vorrang, danach die zuletzt geänderten Notizen."
     }
   },
   "mermaid_zoom": {

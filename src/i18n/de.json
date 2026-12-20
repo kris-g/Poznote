@@ -5101,15 +5101,11 @@
     "reset_layout": "Anordnung zurücksetzen",
     "reset_layout_hint": "Gespeicherte Positionen verwerfen und den Graphen automatisch neu anordnen",
     "info": "Informationen",
-    "help_ctrl_drag": "Strg + Ziehen bewegt einen Punkt allein, unabhängig von seinen Verknüpfungen",
-    "help_ctrl_drag_line": "Strg + Ziehen an einer Linie bewegt den Ordner, von dem sie ausgeht, mit seinem gesamten Inhalt",
-    "help_scroll": "Das Mausrad verschiebt die Ansicht nach oben und unten",
-    "help_zoom": "Strg + Mausrad zoomt hinein und heraus",
     "folder_filter_all": "Alle Ordner",
     "folder_filter_hint": "Nur die Notizen eines Ordners anzeigen",
     "folder_modal_title": "Ordner auswählen",
     "folder_modal_empty": "Kein passender Ordner.",
-    "stats": "{{notes}} Notizen · {{links}} Verknüpfungen",
+    "stats": "Angezeigte Notizen: {{notes}} · Angezeigte Verknüpfungen: {{links}}",
     "limit_notice": "Die {{count}} zuletzt geänderten Notizen von {{total}}",
     "show_all": "Alle anzeigen",
     "show_all_hint": "Alle Notizen des Arbeitsbereichs laden",
@@ -5119,6 +5115,24 @@
     "tooltip": {
       "links": "{{count}} Verknüpfungen",
       "folder_notes": "Ordner · {{count}} Notizen"
+    },
+    "help": {
+      "title": "So verwenden Sie den Graphen",
+      "see_title": "Was Sie sehen",
+      "see_dots": "Jeder Punkt ist eine Notiz, jede Linie eine Verknüpfung zwischen zwei Notizen",
+      "see_color": "Die Farbe eines Punkts zeigt seinen Ordner (grau, wenn die Notiz keinen Ordner hat oder die 8 Farben bereits vergeben sind)",
+      "see_size": "Je mehr Verknüpfungen eine Notiz hat, desto größer ist ihr Punkt",
+      "see_folders": "Auch Ordner werden angezeigt, verbunden mit ihrem Inhalt, wenn Sie „{{folders}}“ ankreuzen oder zur Baumansicht wechseln",
+      "explore_title": "Erkunden",
+      "explore_click": "Klicken Sie auf eine Notiz, um sie zu öffnen, oder auf einen Ordner, um seine Kanban-Ansicht zu öffnen",
+      "explore_hover": "Fahren Sie mit der Maus über einen Punkt, um hervorzuheben, womit er verknüpft ist",
+      "explore_move": "Ziehen Sie den Hintergrund oder nutzen Sie das Mausrad, um sich zu bewegen",
+      "explore_zoom": "Strg + Mausrad zum Vergrößern und Verkleinern (auf einem Touchscreen mit zwei Fingern)",
+      "arrange_title": "Neu anordnen",
+      "arrange_drag": "Ziehen Sie einen Punkt, um ihn mit allem zu bewegen, was mit ihm verknüpft ist",
+      "arrange_alone": "Strg + Ziehen eines Punkts bewegt ihn allein (in der Baumansicht lässt sich ein Punkt nur so bewegen)",
+      "arrange_line": "Strg + Ziehen einer Linie bewegt einen Ordner mit seinem gesamten Inhalt oder zwei verknüpfte Notizen gemeinsam",
+      "arrange_saved": "Die Positionen werden in diesem Browser gespeichert. Die Schaltfläche „{{reset}}“ stellt die automatische Anordnung wieder her"
     }
   },
   "ai_settings": {
@@ -6032,13 +6046,20 @@
       "own_account_only": "Offline-Kopien werden nur für Ihr eigenes Konto behalten."
     },
     "info": {
-      "intro": "Poznote behält eine Kopie dieser Notizen in Ihrem Browser, damit Sie sie ohne Netzwerk öffnen und bearbeiten können:",
-      "rule_note": "Notizen, die in ihrem Menü mit „Offline behalten“ markiert sind",
-      "rule_folder": "Notizen in einem mit „Offline behalten“ markierten Ordner, einschließlich Unterordnern",
-      "rule_favorite": "Ihre Favoriten",
-      "rule_recent": "In den letzten {{days}} Tagen geänderte Notizen (die Anzahl der Tage wird unter Einstellungen, Offline-Notizen festgelegt)",
-      "rule_recent_one": "Am letzten Tag geänderte Notizen (die Anzahl der Tage wird unter Einstellungen, Offline-Notizen festgelegt)",
-      "excluded": "Eine Notiz, für die Sie „Nicht mehr offline behalten“ gewählt haben, wird ausgelassen, auch wenn eine dieser Regeln auf sie zutrifft."
+      "title": "Welche Notizen sind offline verfügbar?",
+      "intro": "Poznote behält eine Kopie einiger Notizen in diesem Browser, damit Sie sie ohne Internetverbindung lesen und bearbeiten können. Eine Notiz wird behalten, wenn mindestens einer dieser Punkte zutrifft:",
+      "rule_note": "Sie haben in ihrem Menü „Offline behalten“ gewählt",
+      "rule_folder": "Sie liegt in einem Ordner, der auf „Offline behalten“ gesetzt ist, oder in einem seiner Unterordner",
+      "rule_favorite": "Sie ist ein Favorit",
+      "rule_recent": "Sie wurde in den letzten {{days}} Tagen geändert (diese Zahl lässt sich unter Einstellungen > Offline-Notizen ändern)",
+      "rule_recent_one": "Sie wurde am letzten Tag geändert (die Anzahl der Tage lässt sich unter Einstellungen > Offline-Notizen ändern)",
+      "excluded": "Um eine dieser Notizen nicht mehr zu behalten, wählen Sie in ihrem Menü „Nicht mehr offline behalten“.",
+      "files_title": "Bilder und Dateien",
+      "files_pictures": "Die in diesen Notizen angezeigten Bilder werden ebenfalls behalten",
+      "files_other": "Andere Dateien (PDF, Audio...) werden nur für Favoriten und für Notizen oder Ordner mit „Offline behalten“ behalten",
+      "files_size": "Eine Datei über {{size}} MB wird nie behalten",
+      "space_title": "Wenn es zu viel zu behalten gibt",
+      "space": "Poznote behält bis zu {{notes}} Notizen ({{text}} MB Text) und {{files}} Dateien ({{total}} MB), oder weniger, wenn der Browser wenig Speicherplatz hat. Favoriten und Notizen mit „Offline behalten“ haben Vorrang, danach die zuletzt geänderten Notizen."
     }
   },
   "revisions": {

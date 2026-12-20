@@ -5206,15 +5206,11 @@
     "reset_layout": "Réinitialiser la disposition",
     "reset_layout_hint": "Oublier les positions enregistrées et réorganiser le graphe automatiquement",
     "info": "Informations",
-    "help_ctrl_drag": "Ctrl + glisser déplace un point seul, indépendamment de ses liens",
-    "help_ctrl_drag_line": "Ctrl + glisser sur une ligne déplace le dossier dont elle part avec tout ce qu'il contient",
-    "help_scroll": "La molette fait défiler la vue de haut en bas",
-    "help_zoom": "Ctrl + molette zoome et dézoome",
     "folder_filter_all": "Tous les dossiers",
     "folder_filter_hint": "Afficher uniquement les notes d'un dossier",
     "folder_modal_title": "Choisir un dossier",
     "folder_modal_empty": "Aucun dossier ne correspond.",
-    "stats": "{{notes}} notes · {{links}} liens",
+    "stats": "Notes affichées : {{notes}} · Liens affichés : {{links}}",
     "limit_notice": "Les {{count}} notes modifiées le plus récemment sur {{total}}",
     "show_all": "Tout afficher",
     "show_all_hint": "Charger toutes les notes de l'espace de travail",
@@ -5224,6 +5220,24 @@
     "tooltip": {
       "links": "{{count}} liens",
       "folder_notes": "Dossier · {{count}} notes"
+    },
+    "help": {
+      "title": "Comment utiliser le graphe",
+      "see_title": "Ce que vous voyez",
+      "see_dots": "Chaque point est une note, et chaque ligne est un lien entre deux notes",
+      "see_color": "La couleur d'un point indique son dossier (gris quand la note n'a pas de dossier, ou quand les 8 couleurs sont déjà prises)",
+      "see_size": "Plus une note a de liens, plus son point est gros",
+      "see_folders": "Les dossiers sont affichés aussi, reliés à ce qu'ils contiennent, quand vous cochez « {{folders}} » ou passez en vue arbre",
+      "explore_title": "Explorer",
+      "explore_click": "Cliquez sur une note pour l'ouvrir, ou sur un dossier pour ouvrir sa vue Kanban",
+      "explore_hover": "Survolez un point pour mettre en évidence ce à quoi il est lié",
+      "explore_move": "Faites glisser le fond, ou utilisez la molette, pour vous déplacer",
+      "explore_zoom": "Ctrl + molette pour zoomer et dézoomer (sur un écran tactile, pincez avec deux doigts)",
+      "arrange_title": "Réorganiser",
+      "arrange_drag": "Faites glisser un point pour le déplacer avec tout ce qui lui est lié",
+      "arrange_alone": "Ctrl + glisser un point pour le déplacer seul (en vue arbre, c'est la seule façon de déplacer un point)",
+      "arrange_line": "Ctrl + glisser une ligne pour déplacer un dossier avec tout ce qu'il contient, ou deux notes liées ensemble",
+      "arrange_saved": "Les positions sont retenues dans ce navigateur. Le bouton « {{reset}} » revient à la disposition automatique"
     }
   },
   "ai_settings": {
@@ -6137,13 +6151,20 @@
       "own_account_only": "Les copies hors ligne ne sont gardées que pour votre propre compte."
     },
     "info": {
-      "intro": "Poznote garde une copie de ces notes dans votre navigateur, pour les ouvrir et les modifier sans réseau :",
-      "rule_note": "Les notes marquées « Garder hors ligne » dans leur menu",
-      "rule_folder": "Les notes d'un dossier marqué « Garder hors ligne », sous-dossiers compris",
-      "rule_favorite": "Vos favoris",
-      "rule_recent": "Les notes modifiées ces {{days}} derniers jours (nombre de jours réglable dans Paramètres, Notes hors ligne)",
-      "rule_recent_one": "Les notes modifiées ces dernières 24 heures (nombre de jours réglable dans Paramètres, Notes hors ligne)",
-      "excluded": "Une note pour laquelle vous avez choisi « Ne plus garder hors ligne » est laissée de côté, même si l'une de ces règles s'applique à elle."
+      "title": "Quelles notes sont disponibles hors ligne ?",
+      "intro": "Poznote garde une copie de certaines notes dans ce navigateur, pour que vous puissiez les lire et les modifier sans connexion internet. Une note est gardée si au moins une de ces conditions est vraie :",
+      "rule_note": "Vous avez choisi « Garder hors ligne » dans son menu",
+      "rule_folder": "Elle est dans un dossier réglé sur « Garder hors ligne », ou dans un de ses sous-dossiers",
+      "rule_favorite": "C'est une favorite",
+      "rule_recent": "Elle a été modifiée ces {{days}} derniers jours (ce nombre se change dans Paramètres > Notes hors ligne)",
+      "rule_recent_one": "Elle a été modifiée ces dernières 24 heures (le nombre de jours se change dans Paramètres > Notes hors ligne)",
+      "excluded": "Pour ne plus garder une de ces notes, choisissez « Ne plus garder hors ligne » dans son menu.",
+      "files_title": "Images et fichiers",
+      "files_pictures": "Les images affichées dans ces notes sont gardées aussi",
+      "files_other": "Les autres fichiers (PDF, audio...) ne sont gardés que pour les favoris et pour les notes ou dossiers réglés sur « Garder hors ligne »",
+      "files_size": "Un fichier de plus de {{size}} Mo n'est jamais gardé",
+      "space_title": "S'il y a trop de choses à garder",
+      "space": "Poznote garde jusqu'à {{notes}} notes ({{text}} Mo de texte) et {{files}} fichiers ({{total}} Mo), ou moins si le navigateur manque de place. Les favoris et les notes « Garder hors ligne » passent en premier, puis les notes modifiées le plus récemment."
     }
   },
   "revisions": {

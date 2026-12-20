@@ -4722,15 +4722,11 @@
     "reset_layout": "Restableix la disposició",
     "reset_layout_hint": "Oblida les posicions desades i reorganitza el graf automàticament",
     "info": "Informació",
-    "help_ctrl_drag": "Ctrl+arrossegar mou un punt sol, independentment dels seus enllaços",
-    "help_ctrl_drag_line": "Ctrl+arrossegar una línia mou la carpeta d'on surt amb tot el que conté",
-    "help_scroll": "El desplaçament mou la visualització amunt i avall",
-    "help_zoom": "Ctrl+desplaçament amplia i redueix",
     "folder_filter_all": "Totes les carpetes",
     "folder_filter_hint": "Mostra només les notes d'una carpeta",
     "folder_modal_title": "Tria d'una carpeta",
     "folder_modal_empty": "No hi ha cap carpeta coincident.",
-    "stats": "{{notes}} notes · {{links}} enllaços",
+    "stats": "Notes mostrades: {{notes}} · Enllaços mostrats: {{links}}",
     "limit_notice": "Les {{count}} notes modificades més recentment de {{total}}",
     "show_all": "Mostra-ho tot",
     "show_all_hint": "Carrega totes les notes de l'espai de treball",
@@ -4740,6 +4736,24 @@
     "tooltip": {
       "links": "{{count}} enllaços",
       "folder_notes": "Carpeta · {{count}} notes"
+    },
+    "help": {
+      "title": "Com fer servir el graf",
+      "see_title": "Què hi veieu",
+      "see_dots": "Cada punt és una nota i cada línia és un enllaç entre dues notes",
+      "see_color": "El color d'un punt indica la seva carpeta (gris quan la nota no té carpeta, o quan els 8 colors ja s'han fet servir)",
+      "see_size": "Com més enllaços té una nota, més gran és el seu punt",
+      "see_folders": "Les carpetes també es mostren, unides al que contenen, quan marqueu «{{folders}}» o passeu a la vista d'arbre",
+      "explore_title": "Explorar",
+      "explore_click": "Feu clic en una nota per obrir-la, o en una carpeta per obrir la seva vista Kanban",
+      "explore_hover": "Passeu el ratolí per sobre d'un punt per ressaltar allò amb què està enllaçat",
+      "explore_move": "Arrossegueu el fons, o feu servir la roda, per desplaçar-vos",
+      "explore_zoom": "Ctrl + roda per ampliar i reduir (en una pantalla tàctil, pessigueu amb dos dits)",
+      "arrange_title": "Reorganitzar",
+      "arrange_drag": "Arrossegueu un punt per moure'l amb tot el que hi està enllaçat",
+      "arrange_alone": "Ctrl + arrossegar un punt per moure'l sol (a la vista d'arbre, és l'única manera de moure un punt)",
+      "arrange_line": "Ctrl + arrossegar una línia per moure una carpeta amb tot el que conté, o dues notes enllaçades alhora",
+      "arrange_saved": "Les posicions es recorden en aquest navegador. El botó «{{reset}}» torna a la disposició automàtica"
     }
   },
   "note_reference": {
@@ -5868,13 +5882,20 @@
       "own_account_only": "Les còpies fora de línia només es conserven per al vostre compte."
     },
     "info": {
-      "intro": "Poznote conserva una còpia d'aquestes notes al vostre navegador, per obrir-les i modificar-les sense xarxa:",
-      "rule_note": "Les notes marcades amb «Conserva fora de línia» al seu menú",
-      "rule_folder": "Les notes d'una carpeta marcada amb «Conserva fora de línia», subcarpetes incloses",
-      "rule_favorite": "Els vostres preferits",
-      "rule_recent": "Les notes modificades els últims {{days}} dies (el nombre de dies es tria a Paràmetres, Notes fora de línia)",
-      "rule_recent_one": "Les notes modificades l'últim dia (el nombre de dies es tria a Paràmetres, Notes fora de línia)",
-      "excluded": "Una nota per a la qual heu triat «Deixa de conservar fora de línia» en queda exclosa, encara que compleixi una d'aquestes regles."
+      "title": "Quines notes estan disponibles fora de línia?",
+      "intro": "Poznote conserva una còpia d'algunes notes en aquest navegador, perquè pugueu llegir-les i modificar-les sense connexió a internet. Una nota es conserva si es compleix almenys una d'aquestes condicions:",
+      "rule_note": "Heu triat «Conserva fora de línia» al seu menú",
+      "rule_folder": "És en una carpeta marcada amb «Conserva fora de línia», o en una de les seves subcarpetes",
+      "rule_favorite": "És una preferida",
+      "rule_recent": "S'ha modificat els últims {{days}} dies (aquest nombre es canvia a Paràmetres > Notes fora de línia)",
+      "rule_recent_one": "S'ha modificat l'últim dia (el nombre de dies es canvia a Paràmetres > Notes fora de línia)",
+      "excluded": "Per deixar de conservar una d'aquestes notes, trieu «Deixa de conservar fora de línia» al seu menú.",
+      "files_title": "Imatges i fitxers",
+      "files_pictures": "Les imatges que es veuen en aquestes notes també es conserven",
+      "files_other": "Els altres fitxers (PDF, àudio...) només es conserven per als preferits i per a les notes o carpetes marcades amb «Conserva fora de línia»",
+      "files_size": "Un fitxer de més de {{size}} MB no es conserva mai",
+      "space_title": "Si hi ha massa coses per conservar",
+      "space": "Poznote conserva fins a {{notes}} notes ({{text}} MB de text) i {{files}} fitxers ({{total}} MB), o menys si al navegador li falta espai. Els preferits i les notes amb «Conserva fora de línia» van primer, i després les notes modificades més recentment."
     }
   },
   "revisions": {

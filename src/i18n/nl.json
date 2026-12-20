@@ -4722,15 +4722,11 @@
     "reset_layout": "Indeling resetten",
     "reset_layout_hint": "De opgeslagen posities vergeten en de grafiek automatisch opnieuw rangschikken",
     "info": "Informatie",
-    "help_ctrl_drag": "Ctrl + slepen verplaatst een stip op zichzelf, los van zijn links",
-    "help_ctrl_drag_line": "Ctrl + slepen op een lijn verplaatst de map waar hij vandaan komt, met alles erin",
-    "help_scroll": "Scrollen beweegt de weergave omhoog en omlaag",
-    "help_zoom": "Ctrl + scrollen zoomt in en uit",
     "folder_filter_all": "Alle mappen",
     "folder_filter_hint": "Alleen de notities van één map tonen",
     "folder_modal_title": "Kies een map",
     "folder_modal_empty": "Geen overeenkomende map.",
-    "stats": "{{notes}} notities · {{links}} links",
+    "stats": "Getoonde notities: {{notes}} · Getoonde links: {{links}}",
     "limit_notice": "De {{count}} meest recent gewijzigde notities van de {{total}}",
     "show_all": "Alles tonen",
     "show_all_hint": "Alle notities van de werkruimte laden",
@@ -4740,6 +4736,24 @@
     "tooltip": {
       "links": "{{count}} links",
       "folder_notes": "Map · {{count}} notities"
+    },
+    "help": {
+      "title": "Zo gebruik je de graaf",
+      "see_title": "Wat je ziet",
+      "see_dots": "Elke stip is een notitie en elke lijn is een link tussen twee notities",
+      "see_color": "De kleur van een stip geeft de map aan (grijs als de notitie geen map heeft, of als de 8 kleuren al gebruikt zijn)",
+      "see_size": "Hoe meer links een notitie heeft, hoe groter de stip",
+      "see_folders": "Mappen worden ook getoond, verbonden met wat erin zit, als je \"{{folders}}\" aanvinkt of naar de boomweergave gaat",
+      "explore_title": "Verkennen",
+      "explore_click": "Klik op een notitie om die te openen, of op een map om de Kanban-weergave ervan te openen",
+      "explore_hover": "Beweeg de muis over een stip om te zien waarmee die verbonden is",
+      "explore_move": "Sleep de achtergrond, of scrol, om je te verplaatsen",
+      "explore_zoom": "Ctrl + scrollen om in en uit te zoomen (op een aanraakscherm knijp je met twee vingers)",
+      "arrange_title": "Herschikken",
+      "arrange_drag": "Sleep een stip om die te verplaatsen met alles wat ermee verbonden is",
+      "arrange_alone": "Ctrl + een stip slepen verplaatst alleen die stip (in de boomweergave is dit de enige manier om een stip te verplaatsen)",
+      "arrange_line": "Ctrl + een lijn slepen verplaatst een map met alles erin, of twee gelinkte notities samen",
+      "arrange_saved": "De posities worden in deze browser onthouden. De knop \"{{reset}}\" zet de automatische indeling terug"
     }
   },
   "note_reference": {
@@ -5868,13 +5882,20 @@
       "own_account_only": "Offline kopieën worden alleen voor je eigen account bewaard."
     },
     "info": {
-      "intro": "Poznote bewaart een kopie van deze notities in je browser, zodat je ze zonder netwerk kunt openen en bewerken:",
-      "rule_note": "Notities die in hun menu als \"Offline bewaren\" zijn gemarkeerd",
-      "rule_folder": "Notities in een map die als \"Offline bewaren\" is gemarkeerd, submappen inbegrepen",
-      "rule_favorite": "Je favorieten",
-      "rule_recent": "Notities die in de afgelopen {{days}} dagen zijn gewijzigd (het aantal dagen stel je in bij Instellingen, Offline notities)",
-      "rule_recent_one": "Notities die in de afgelopen dag zijn gewijzigd (het aantal dagen stel je in bij Instellingen, Offline notities)",
-      "excluded": "Een notitie waarvoor je \"Niet meer offline bewaren\" hebt gekozen, wordt overgeslagen, ook als een van deze regels erop van toepassing is."
+      "title": "Welke notities zijn offline beschikbaar?",
+      "intro": "Poznote bewaart een kopie van sommige notities in deze browser, zodat je ze zonder internetverbinding kunt lezen en bewerken. Een notitie wordt bewaard als minstens een van deze punten klopt:",
+      "rule_note": "Je hebt \"Offline bewaren\" gekozen in het menu van de notitie",
+      "rule_folder": "De notitie staat in een map die op \"Offline bewaren\" staat, of in een submap daarvan",
+      "rule_favorite": "De notitie is een favoriet",
+      "rule_recent": "De notitie is in de afgelopen {{days}} dagen gewijzigd (dit aantal wijzig je bij Instellingen > Offline notities)",
+      "rule_recent_one": "De notitie is in de afgelopen dag gewijzigd (het aantal dagen wijzig je bij Instellingen > Offline notities)",
+      "excluded": "Wil je een van deze notities niet meer bewaren, kies dan \"Niet meer offline bewaren\" in het menu van de notitie.",
+      "files_title": "Afbeeldingen en bestanden",
+      "files_pictures": "De afbeeldingen die in deze notities te zien zijn, worden ook bewaard",
+      "files_other": "Andere bestanden (pdf, audio...) worden alleen bewaard voor favorieten en voor notities of mappen die op \"Offline bewaren\" staan",
+      "files_size": "Een bestand groter dan {{size}} MB wordt nooit bewaard",
+      "space_title": "Als er te veel te bewaren is",
+      "space": "Poznote bewaart maximaal {{notes}} notities ({{text}} MB tekst) en {{files}} bestanden ({{total}} MB), of minder als de browser weinig ruimte heeft. Favorieten en notities met \"Offline bewaren\" gaan voor, daarna de laatst gewijzigde notities."
     }
   },
   "revisions": {

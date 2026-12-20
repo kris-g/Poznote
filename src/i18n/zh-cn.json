@@ -5198,15 +5198,11 @@
     "reset_layout": "重置布局",
     "reset_layout_hint": "忘记已保存的位置并自动重新排列图谱",
     "info": "信息",
-    "help_ctrl_drag": "Ctrl + 拖动可单独移动一个点，不受其链接影响",
-    "help_ctrl_drag_line": "Ctrl + 拖动连线可移动其所属文件夹及其中的全部内容",
-    "help_scroll": "滚轮可上下滚动视图",
-    "help_zoom": "Ctrl + 滚轮可放大和缩小",
     "folder_filter_all": "所有文件夹",
     "folder_filter_hint": "仅显示某个文件夹中的笔记",
     "folder_modal_title": "选择文件夹",
     "folder_modal_empty": "没有匹配的文件夹。",
-    "stats": "{{notes}} 篇笔记 · {{links}} 个链接",
+    "stats": "显示的笔记：{{notes}} · 显示的链接：{{links}}",
     "limit_notice": "最近修改的 {{count}} 条笔记，共 {{total}} 条",
     "show_all": "显示全部",
     "show_all_hint": "加载工作区的所有笔记",
@@ -5216,6 +5212,24 @@
     "tooltip": {
       "links": "{{count}} 个链接",
       "folder_notes": "文件夹 · {{count}} 篇笔记"
+    },
+    "help": {
+      "title": "如何使用图谱",
+      "see_title": "您看到的内容",
+      "see_dots": "每个点是一篇笔记，每条线是两篇笔记之间的链接",
+      "see_color": "点的颜色表示所在文件夹（笔记没有文件夹，或 8 种颜色已用完时为灰色）",
+      "see_size": "笔记的链接越多，点就越大",
+      "see_folders": "勾选“{{folders}}”或切换到树状视图时，还会显示文件夹，并与其中的内容相连",
+      "explore_title": "浏览",
+      "explore_click": "点击笔记可将其打开，点击文件夹可打开其看板视图",
+      "explore_hover": "将鼠标悬停在点上，可突出显示与它相连的内容",
+      "explore_move": "拖动背景或滚动滚轮可移动视图",
+      "explore_zoom": "Ctrl + 滚轮可放大和缩小（在触摸屏上用两指捏合）",
+      "arrange_title": "重新排列",
+      "arrange_drag": "拖动一个点，会连同与它相连的所有内容一起移动",
+      "arrange_alone": "Ctrl + 拖动一个点可单独移动它（在树状视图中，这是移动点的唯一方式）",
+      "arrange_line": "Ctrl + 拖动一条线可移动文件夹及其全部内容，或同时移动两篇相互链接的笔记",
+      "arrange_saved": "位置会保存在此浏览器中。“{{reset}}”按钮可恢复自动布局"
     }
   },
   "ai_settings": {
@@ -6129,13 +6143,20 @@
       "own_account_only": "离线副本只为您自己的账户保留。"
     },
     "info": {
-      "intro": "Poznote 会在您的浏览器中保留以下笔记的副本，以便在没有网络时打开和编辑：",
-      "rule_note": "在菜单中标记为“离线保留”的笔记",
-      "rule_folder": "位于标记为“离线保留”的文件夹（含子文件夹）中的笔记",
-      "rule_favorite": "您的收藏",
-      "rule_recent": "最近 {{days}} 天内修改的笔记（天数可在“设置 > 离线笔记”中设置）",
-      "rule_recent_one": "最近一天内修改的笔记（天数可在“设置 > 离线笔记”中设置）",
-      "excluded": "选择了“停止离线保留”的笔记不会保留，即使它符合上述某条规则。"
+      "title": "哪些笔记可以离线使用？",
+      "intro": "Poznote 会在此浏览器中保留部分笔记的副本，让您在没有网络连接时也能阅读和编辑。只要满足以下任一条件，笔记就会被保留：",
+      "rule_note": "您在笔记的菜单中选择了“离线保留”",
+      "rule_folder": "笔记位于设为“离线保留”的文件夹或其子文件夹中",
+      "rule_favorite": "笔记已收藏",
+      "rule_recent": "笔记在最近 {{days}} 天内修改过（可在“设置 > 离线笔记”中更改天数）",
+      "rule_recent_one": "笔记在最近一天内修改过（可在“设置 > 离线笔记”中更改天数）",
+      "excluded": "如果不想再保留其中某条笔记，请在它的菜单中选择“停止离线保留”。",
+      "files_title": "图片和文件",
+      "files_pictures": "这些笔记中显示的图片也会保留",
+      "files_other": "其他文件（PDF、音频等）仅在笔记已收藏，或笔记、文件夹设为“离线保留”时才会保留",
+      "files_size": "超过 {{size}} MB 的文件不会保留",
+      "space_title": "如果需要保留的内容过多",
+      "space": "Poznote 最多保留 {{notes}} 条笔记（{{text}} MB 文本）和 {{files}} 个文件（{{total}} MB），浏览器空间不足时会更少。优先保留收藏和“离线保留”的笔记，然后是最近修改的笔记。"
     }
   },
   "revisions": {
