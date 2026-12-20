@@ -15,9 +15,6 @@
 .toolbar-btn.btn-attachment.has-attachments i,
 .toolbar-btn.btn-reminder.has-reminder i,
 .toolbar-btn.btn-lock-note.active i,
-/* The padlock of the whole tree (index.php), closed while every note is
-   locked, like the per-note one above. */
-#sidebarLockAllBtn.active i,
 .toolbar-btn.btn-save.is-saving i {
     color: var(--pz-accent-text) !important;
 }

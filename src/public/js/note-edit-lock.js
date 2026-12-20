@@ -491,8 +491,8 @@
     /**
      * The editor's side of the lock, without the request: paints the button
      * and the menu entry, and switches the note between read-only and
-     * editable. Called after this tab's own PUT, and by the padlock of the
-     * notes tree (js/lock-all-notes.js), which locks every note at once and
+     * editable. Called after this tab's own PUT, and by the view
+     * options menu of the notes tree (js/lock-all-notes.js), which locks every note at once and
      * then has the open one follow without asking the server again.
      */
     function applyManualLockToNote(noteId, locked) {

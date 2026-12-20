@@ -1003,30 +1003,10 @@ $whats_new_preview_since = $whats_new_preview ? trim((string)@file_get_contents(
         . '<i class="lucide lucide-chevron-down"></i>'
         . '</button>';
 
-    // The padlock of the whole account, left of the view options toggle on the
-    // same rule (notes_list.php). It locks or unlocks every note at once
-    // (PUT /api/v1/notes/locked), the per-note padlock living in the ⋮ menu of
-    // the note itself. Closed and in the accent colour while every note is
-    // locked. A guest of a read-only workspace is not offered it, and neither
-    // is someone looking at another account.
-    $lockAllButton = '';
-    if ($canWriteAccountSettings && (!function_exists('isSharedWorkspaceReadOnly') || !isSharedWorkspaceReadOnly())) {
-        require_once __DIR__ . '/../lib/note-lock.php';
-        $lockAllCounts = poznoteNoteLockCounts($con);
-        $lockAllOn = $lockAllCounts['total'] > 0 && $lockAllCounts['locked'] === $lockAllCounts['total'];
-        $lockAllLabel = $lockAllOn
-            ? t_h('note_lock.unlock_all', [], 'Unlock all notes')
-            : t_h('note_lock.lock_all', [], 'Lock all notes against editing');
-        $lockAllButton = '<button type="button" class="sidebar-folder-toggle sidebar-lock-all' . ($lockAllOn ? ' active' : '') . '" id="sidebarLockAllBtn" data-action="toggle-lock-all-notes"'
-            . ' data-locked="' . ($lockAllOn ? '1' : '0') . '"'
-            . ' aria-pressed="' . ($lockAllOn ? 'true' : 'false') . '" title="' . $lockAllLabel . '" aria-label="' . $lockAllLabel . '">'
-            . '<i class="lucide ' . ($lockAllOn ? 'lucide-lock' : 'lucide-lock-open') . '"></i>'
-            . '</button>';
-    }
-
     // View options menu of the tree: one vertical three-dot toggle at the right end of
     // the rule after Favorites (notes_list.php) opens #tree-options-menu, which
-    // gathers the sort mode, the tree indentation and the offline dots
+    // gathers the sort mode, the tree indentation, the offline dots and the
+    // lock of every note
     // (js/tree-options-menu.js).
     // "Expand all folders" is a button of its own, left of the toggle
     // ($expandFoldersButton above). The menu is rendered with the state of the
@@ -1100,6 +1080,24 @@ $whats_new_preview_since = $whats_new_preview ? trim((string)@file_get_contents(
             . '<span data-label-show="' . t_h('sidebar.show_offline_dots', [], 'Show offline dots') . '" data-label-hide="' . t_h('sidebar.hide_offline_dots', [], 'Hide offline dots') . '">'
             . ($offlineDotsShown ? t_h('sidebar.hide_offline_dots', [], 'Hide offline dots') : t_h('sidebar.show_offline_dots', [], 'Show offline dots'))
             . '</span>'
+            . '</div>';
+    }
+
+    // The lock of the whole account: it locks or unlocks every note at once
+    // (PUT /api/v1/notes/locked, js/lock-all-notes.js), the per-note lock
+    // living in the ⋮ menu of the note itself. Closed and in the accent colour
+    // while every note is locked. A guest of a read-only workspace is not
+    // offered it, and neither is someone looking at another account. The item
+    // carries the card:sidebarLockAllBtn id of Element visibility.
+    if ($canWriteAccountSettings && (!function_exists('isSharedWorkspaceReadOnly') || !isSharedWorkspaceReadOnly())) {
+        require_once __DIR__ . '/../lib/note-lock.php';
+        $lockAllCounts = poznoteNoteLockCounts($con);
+        $lockAllOn = $lockAllCounts['total'] > 0 && $lockAllCounts['locked'] === $lockAllCounts['total'];
+        $treeOptionsGroups[] = '<div id="sidebarLockAllBtn" class="folder-actions-menu-item' . ($lockAllOn ? ' active-state' : '') . '" role="menuitem" data-action="toggle-lock-all-notes" data-locked="' . ($lockAllOn ? '1' : '0') . '">'
+            . '<i class="lucide ' . ($lockAllOn ? 'lucide-lock' : 'lucide-lock-open') . '"></i>'
+            . '<span>' . ($lockAllOn
+                ? t_h('note_lock.unlock_all', [], 'Unlock all notes')
+                : t_h('note_lock.lock_all', [], 'Lock all notes against editing')) . '</span>'
             . '</div>';
     }
 

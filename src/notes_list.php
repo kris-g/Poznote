@@ -859,14 +859,13 @@ if (!$is_search_mode && empty($folder_filter) && function_exists('poznoteUsesRec
     echo "</div>";
 }
 
-// "Expand all folders", the padlock that locks every note, and the view
-// options toggle (sort mode, offline dots), built by index.php, at the right
-// end of a thin rule between
-// Favorites and the rest of the tree (at the top of the tree when there are no
+// "Expand all folders" and the view options toggle (sort mode, offline dots,
+// lock of every note), built by index.php, at the right end of a thin rule
+// between Favorites and the rest of the tree (at the top of the tree when there are no
 // favorites). With account rows the expand button heads the active account's
 // row instead. The menu of the toggle is rendered below, with the other shared
 // menus.
-$notesListActions = (empty($showAccountRows) ? $expandFoldersButton : '') . ($lockAllButton ?? '') . ($treeOptionsButton ?? '');
+$notesListActions = (empty($showAccountRows) ? $expandFoldersButton : '') . ($treeOptionsButton ?? '');
 if ($notesListActions !== '') {
     echo '<div class="notes-list-actions">' . $notesListActions . '</div>';
 }

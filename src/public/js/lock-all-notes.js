@@ -1,14 +1,14 @@
 /**
- * The padlock at the top of the notes tree: locks or unlocks every note of
- * the account at once.
+ * "Lock all notes" of the view options menu of the notes tree: locks or
+ * unlocks every note of the account at once.
  *
  * The per-note lock lives in the menu of the note itself
  * (js/note-edit-lock.js); this one is the same state set on all of them, for
  * someone who keeps a whole account as a read-only archive. It acts straight
  * away and says so in a toast: nothing is written and nothing is lost either
- * way, and the same button undoes it.
+ * way, and the same entry undoes it.
  *
- * The button is rendered by index.php and rebuilt on every sidebar refresh,
+ * The entry is rendered by index.php and rebuilt on every sidebar refresh,
  * hence the delegated listener rather than one bound to the element.
  */
 (function () {
@@ -36,19 +36,24 @@
         }
     }
 
-    function paintButton(button, locked) {
+    // Looked up when the answer is in: a sidebar refresh during the request
+    // replaces the menu and its items
+    function paintItems(locked) {
         var label = locked
             ? t('note_lock.unlock_all', {}, 'Unlock all notes')
             : t('note_lock.lock_all', {}, 'Lock all notes against editing');
-        button.dataset.locked = locked ? '1' : '0';
-        button.classList.toggle('active', !!locked);
-        button.setAttribute('aria-pressed', locked ? 'true' : 'false');
-        button.setAttribute('title', label);
-        button.setAttribute('aria-label', label);
-        var icon = button.querySelector('i');
-        if (icon) {
-            icon.className = 'lucide ' + (locked ? 'lucide-lock' : 'lucide-lock-open');
-        }
+        document.querySelectorAll('[data-action="toggle-lock-all-notes"]').forEach(function (item) {
+            item.dataset.locked = locked ? '1' : '0';
+            item.classList.toggle('active-state', locked);
+            var icon = item.querySelector('i');
+            if (icon) {
+                icon.className = 'lucide ' + (locked ? 'lucide-lock' : 'lucide-lock-open');
+            }
+            var text = item.querySelector('span');
+            if (text) {
+                text.textContent = label;
+            }
+        });
     }
 
     // The note on screen was just locked or unlocked with the others, so its
@@ -65,10 +70,12 @@
         }
     }
 
-    function run(button) {
-        var locked = button.dataset.locked !== '1';
+    var saving = false;
 
-        button.disabled = true;
+    function run(item) {
+        var locked = item.dataset.locked !== '1';
+
+        saving = true;
         fetch('/api/v1/notes/locked', {
             method: 'PUT',
             headers: {
@@ -81,31 +88,31 @@
         }).then(function (response) {
             return response.json().catch(function () { return null; });
         }).then(function (data) {
-            button.disabled = false;
+            saving = false;
             if (!data || !data.success) {
                 notify((data && data.error)
                     || t('note_lock.lock_all_failed', {}, 'Unable to change the lock of the notes.'), 'warning');
                 return;
             }
 
-            paintButton(button, locked);
+            paintItems(locked);
             paintOpenNote(locked);
             notify(locked
                 ? t('note_lock.locked_all_toast', {}, 'All notes locked')
                 : t('note_lock.unlocked_all_toast', {}, 'All notes unlocked'));
         }).catch(function () {
-            button.disabled = false;
+            saving = false;
             notify(t('note_lock.lock_all_failed', {}, 'Unable to change the lock of the notes.'), 'warning');
         });
     }
 
     document.addEventListener('click', function (event) {
-        var button = event.target.closest ? event.target.closest('[data-action="toggle-lock-all-notes"]') : null;
-        if (!button || button.disabled) {
+        var item = event.target.closest ? event.target.closest('[data-action="toggle-lock-all-notes"]') : null;
+        if (!item || saving) {
             return;
         }
         event.preventDefault();
         event.stopPropagation();
-        run(button);
+        run(item);
     });
 })();

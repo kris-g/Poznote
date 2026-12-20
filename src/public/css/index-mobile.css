@@ -23,7 +23,7 @@
     outline: none;
 }
 
-/* "Expand all folders", the lock-all padlock and the view options toggle at
+/* "Expand all folders" and the view options toggle at
    the end of the rule after Favorites (css/sidebar.css): touching on desktop,
    too close to hit one by one with a finger. Each button gets a wider box
    (the padding is part of the tap target) and a gap before it. The ⋮ toggle
@@ -35,12 +35,6 @@
 
 .notes-list-actions .folder-actions-toggle {
     margin-left: 6px;
-}
-
-/* A little more room on both sides of the padlock (demandé par le dev) */
-.notes-list-actions #sidebarLockAllBtn {
-    margin-left: 12px;
-    margin-right: 6px;
 }
 
 /* Forcing the folder toggle and star visible on touch now lives with the rules

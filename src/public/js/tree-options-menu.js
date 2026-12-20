@@ -3,12 +3,14 @@
 // ============================================================================
 // The three-dot toggle at the right end of the rule after Favorites
 // (#sidebarTreeOptionsBtn, notes_list.php) opens #tree-options-menu, rendered
-// by index.php: the sort mode, the tree indentation and the offline dots.
+// by index.php: the sort mode, the tree indentation, the offline dots and the
+// lock of every note.
 //
 // This file only opens, places and closes the menu. Each item keeps the
 // data-action its former button had, handled where it was:
 //   set-note-sort       js/note-sort-cycle.js
 //   toggle-offline-dots js/offline-marks.js
+//   toggle-lock-all-notes js/lock-all-notes.js
 //   open-tree-follow-settings js/tree-follow-note.js
 // The indentation slider has no data-action, so using it keeps the menu
 // open; js/tree-indent-slider.js handles it.
