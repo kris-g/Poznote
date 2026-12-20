@@ -577,7 +577,7 @@ curl -X PUT -u 'username:password' -H "X-User-ID: 1" \
 PUT /notes/locked
 ```
 
-Set the same lock on every note at once, which is what the padlock at the top of the notes tree does. It covers every note of the profile, whatever its workspace, except the ones in the trash, so a note restored later comes back the way it went in. A session confined to a shared workspace only touches the notes of that workspace.
+Set the same lock on every note at once, which is what **Lock all notes against editing** in the view options menu (⋮) of the notes tree does. It covers every note of the profile, whatever its workspace, except the ones in the trash, so a note restored later comes back the way it went in. A session confined to a shared workspace only touches the notes of that workspace.
 
 **Request Body (JSON):**
 

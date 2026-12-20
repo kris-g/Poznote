@@ -480,6 +480,55 @@ html[data-theme='dark'] .folder-name-path {
     margin: 8px 0;
 }
 
+/* Shares page with nothing to list: what a share is and how to make one */
+.shares-list-page #emptyMessage {
+    max-width: 620px;
+    margin: 0 auto;
+    line-height: 1.5;
+}
+
+.shares-list-page #emptyMessage p,
+.shares-list-page .shares-empty-steps {
+    font-size: 14px;
+}
+
+.shares-list-page #emptyMessage .shares-empty-title {
+    font-size: 16px;
+    color: var(--pz-text);
+}
+
+.shares-empty-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.shares-empty-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.shares-list-page .shares-empty-steps i {
+    flex: none;
+    margin: 0;
+    font-size: 18px;
+    color: var(--pz-accent-text);
+}
+
+.shares-list-page .shares-empty-steps li > i {
+    margin-top: 2px;
+}
+
+.shares-list-page .shares-empty-steps span i {
+    font-size: 15px;
+    vertical-align: -2px;
+}
+
 /* Measurement pass (desktop): cells briefly hug their content on a single
    line so JS can read the widest cell of each column, then the column width
    variables are set from those readings. Never painted: the class is added
@@ -641,5 +690,39 @@ html[data-theme='dark'] .folder-name-path {
     margin: 0 auto 12px;
     text-align: center;
     font-size: 13px;
+    color: var(--pz-text-muted);
+}
+
+/* The Information dialog: the rules, the files, then what goes first */
+#offlineInfoModal .modal-content {
+    max-width: 740px;
+}
+
+#offlineInfoModal .modal-body {
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.offline-info-list {
+    display: grid;
+    gap: 4px;
+    margin: 6px 0 12px;
+    padding: 0 0 0 20px;
+    color: var(--pz-text-secondary);
+}
+
+#offlineInfoModal .offline-info-heading {
+    margin-top: 16px;
+    font-weight: var(--pz-weight-semibold);
+}
+
+#offlineInfoModal .offline-info-text {
+    margin-top: 6px;
+    color: var(--pz-text-secondary);
+}
+
+html[data-theme='dark'] #offlineInfoModal .offline-info-text,
+html[data-theme='dark'] .offline-info-list {
     color: var(--pz-text-muted);
 }

@@ -2926,7 +2926,12 @@
     "no_shared_notes": "No shared notes yet.",
     "no_shared_folders": "No shared folders yet.",
     "no_shares": "No shares yet.",
-    "no_shares_hint": "Share a note or folder by clicking the cloud button in the toolbar.",
+    "no_shares_hint": "Sharing gives a note or a folder a link that opens in any browser, without a Poznote account.",
+    "no_shares_note": "To share a note, open it and click {{icon}} in its toolbar, or choose \"{{share}}\" in its menu in the sidebar.",
+    "no_shares_folder": "To share a folder, choose \"{{share}}\" in its menu in the sidebar. Its notes and subfolders are shared with it.",
+    "no_shares_options": "You can then protect the link with a password, allow editing, or revoke it at any time.",
+    "no_shares_restrict": "You can also restrict it to some users of this instance, who sign in to open it.",
+    "no_shares_list": "The shares of this workspace will be listed here, along with what other users share with you.",
     "restrict_users": "Restrict to users",
     "restrict_users_mobile": "Restrict",
     "restrict_users_placeholder": "Select users...",
@@ -4717,15 +4722,11 @@
     "reset_layout": "Reset layout",
     "reset_layout_hint": "Forget the saved positions and rearrange the graph automatically",
     "info": "Information",
-    "help_ctrl_drag": "Ctrl + drag moves a dot on its own, independently of its links",
-    "help_ctrl_drag_line": "Ctrl + drag on a line moves the folder it comes from with everything in it",
-    "help_scroll": "Scroll moves the view up and down",
-    "help_zoom": "Ctrl + scroll zooms in and out",
     "folder_filter_all": "All folders",
     "folder_filter_hint": "Show only the notes of one folder",
     "folder_modal_title": "Choose a folder",
     "folder_modal_empty": "No matching folder.",
-    "stats": "{{notes}} notes · {{links}} links",
+    "stats": "Notes shown: {{notes}} · Links shown: {{links}}",
     "limit_notice": "The {{count}} most recently modified notes out of {{total}}",
     "show_all": "Show all",
     "show_all_hint": "Load every note of the workspace",
@@ -4735,6 +4736,24 @@
     "tooltip": {
       "links": "{{count}} links",
       "folder_notes": "Folder · {{count}} notes"
+    },
+    "help": {
+      "title": "How to use the graph",
+      "see_title": "What you see",
+      "see_dots": "Each dot is a note, and each line is a link between two notes",
+      "see_color": "The color of a dot shows its folder (gray when the note has no folder, or when the 8 colors are already used)",
+      "see_size": "The more links a note has, the bigger its dot",
+      "see_folders": "Folders are shown too, linked to what they contain, when you tick \"{{folders}}\" or switch to the tree view",
+      "explore_title": "Explore",
+      "explore_click": "Click a note to open it, or a folder to open its Kanban view",
+      "explore_hover": "Hover over a dot to highlight what it is linked to",
+      "explore_move": "Drag the background, or scroll, to move around",
+      "explore_zoom": "Ctrl + scroll to zoom in and out (on a touch screen, pinch with two fingers)",
+      "arrange_title": "Rearrange",
+      "arrange_drag": "Drag a dot to move it with everything linked to it",
+      "arrange_alone": "Ctrl + drag a dot to move it on its own (in the tree view, this is the only way to move a dot)",
+      "arrange_line": "Ctrl + drag a line to move a folder with everything in it, or two linked notes together",
+      "arrange_saved": "The positions are remembered in this browser. The \"{{reset}}\" button goes back to the automatic layout"
     }
   },
   "note_reference": {
@@ -5861,6 +5880,22 @@
       "no_notes": "No notes available offline.",
       "no_folders": "No folders kept offline.",
       "own_account_only": "Offline copies are only kept for your own account."
+    },
+    "info": {
+      "title": "Which notes are available offline?",
+      "intro": "Poznote keeps a copy of some notes in this browser, so you can read and edit them without an internet connection. A note is kept if at least one of these is true:",
+      "rule_note": "You chose \"Keep offline\" in its menu",
+      "rule_folder": "It is in a folder set to \"Keep offline\", or in one of its subfolders",
+      "rule_favorite": "It is a favorite",
+      "rule_recent": "It was modified in the last {{days}} days (you can change this number in Settings > Offline notes)",
+      "rule_recent_one": "It was modified in the last day (you can change the number of days in Settings > Offline notes)",
+      "excluded": "To stop keeping one of these notes, choose \"Stop keeping offline\" in its menu.",
+      "files_title": "Pictures and files",
+      "files_pictures": "The pictures shown in these notes are kept too",
+      "files_other": "Other files (PDF, audio...) are kept only for favorites and for notes or folders set to \"Keep offline\"",
+      "files_size": "A file larger than {{size}} MB is never kept",
+      "space_title": "If there is too much to keep",
+      "space": "Poznote keeps up to {{notes}} notes ({{text}} MB of text) and {{files}} files ({{total}} MB), or less if the browser is short of space. Favorites and \"Keep offline\" notes go first, then the most recently modified notes."
     }
   },
   "revisions": {

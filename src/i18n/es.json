@@ -3369,7 +3369,12 @@
     "no_shared_notes": "Aún no hay notas compartidas.",
     "no_shared_folders": "Aún no hay carpetas compartidas.",
     "no_shares": "Sin compartidos aún.",
-    "no_shares_hint": "Comparte una nota o carpeta haciendo clic en el botón de nube en la barra de herramientas.",
+    "no_shares_hint": "Compartir una nota o una carpeta le da un enlace que se abre en cualquier navegador, sin cuenta de Poznote.",
+    "no_shares_note": "Para compartir una nota, ábrala y haga clic en {{icon}} en su barra de herramientas, o elija «{{share}}» en su menú de la barra lateral.",
+    "no_shares_folder": "Para compartir una carpeta, elija «{{share}}» en su menú de la barra lateral. Sus notas y subcarpetas se comparten con ella.",
+    "no_shares_options": "Después puede proteger el enlace con una contraseña, permitir la edición o revocarlo en cualquier momento.",
+    "no_shares_restrict": "También puede restringirlo a algunos usuarios de esta instancia, que inician sesión para abrirlo.",
+    "no_shares_list": "Los elementos compartidos de este espacio de trabajo aparecerán aquí, junto con lo que otros usuarios compartan con usted.",
     "restrict_users": "Restringir a usuarios",
     "restrict_users_mobile": "Restringir",
     "restrict_users_placeholder": "Seleccionar usuarios...",
@@ -5097,15 +5102,11 @@
     "reset_layout": "Restablecer disposición",
     "reset_layout_hint": "Olvidar las posiciones guardadas y reorganizar el grafo automáticamente",
     "info": "Información",
-    "help_ctrl_drag": "Ctrl + arrastrar mueve un punto solo, independientemente de sus enlaces",
-    "help_ctrl_drag_line": "Ctrl + arrastrar sobre una línea mueve la carpeta de la que parte con todo su contenido",
-    "help_scroll": "La rueda desplaza la vista arriba y abajo",
-    "help_zoom": "Ctrl + rueda acerca y aleja",
     "folder_filter_all": "Todas las carpetas",
     "folder_filter_hint": "Mostrar solo las notas de una carpeta",
     "folder_modal_title": "Elegir una carpeta",
     "folder_modal_empty": "Ninguna carpeta coincide.",
-    "stats": "{{notes}} notas · {{links}} enlaces",
+    "stats": "Notas mostradas: {{notes}} · Enlaces mostrados: {{links}}",
     "limit_notice": "Las {{count}} notas modificadas más recientemente de {{total}}",
     "show_all": "Mostrar todo",
     "show_all_hint": "Cargar todas las notas del espacio de trabajo",
@@ -5115,6 +5116,24 @@
     "tooltip": {
       "links": "{{count}} enlaces",
       "folder_notes": "Carpeta · {{count}} notas"
+    },
+    "help": {
+      "title": "Cómo usar el grafo",
+      "see_title": "Lo que ve",
+      "see_dots": "Cada punto es una nota y cada línea es un enlace entre dos notas",
+      "see_color": "El color de un punto indica su carpeta (gris si la nota no tiene carpeta o si los 8 colores ya están usados)",
+      "see_size": "Cuantos más enlaces tiene una nota, más grande es su punto",
+      "see_folders": "Las carpetas también se muestran, unidas a lo que contienen, si marca «{{folders}}» o pasa a la vista de árbol",
+      "explore_title": "Explorar",
+      "explore_click": "Haga clic en una nota para abrirla, o en una carpeta para abrir su vista Kanban",
+      "explore_hover": "Pase el ratón sobre un punto para resaltar aquello con lo que está enlazado",
+      "explore_move": "Arrastre el fondo, o use la rueda, para desplazarse",
+      "explore_zoom": "Ctrl + rueda para acercar y alejar (en una pantalla táctil, pellizque con dos dedos)",
+      "arrange_title": "Reorganizar",
+      "arrange_drag": "Arrastre un punto para moverlo con todo lo que está enlazado a él",
+      "arrange_alone": "Ctrl + arrastrar un punto para moverlo solo (en la vista de árbol, es la única forma de mover un punto)",
+      "arrange_line": "Ctrl + arrastrar una línea para mover una carpeta con todo su contenido, o dos notas enlazadas a la vez",
+      "arrange_saved": "Las posiciones se recuerdan en este navegador. El botón «{{reset}}» vuelve a la disposición automática"
     }
   },
   "ai_settings": {
@@ -6026,6 +6045,22 @@
       "no_notes": "Ninguna nota disponible sin conexión.",
       "no_folders": "Ninguna carpeta guardada sin conexión.",
       "own_account_only": "Las copias sin conexión solo se guardan para su propia cuenta."
+    },
+    "info": {
+      "title": "¿Qué notas están disponibles sin conexión?",
+      "intro": "Poznote guarda una copia de algunas notas en este navegador, para que pueda leerlas y modificarlas sin conexión a internet. Una nota se guarda si se cumple al menos una de estas condiciones:",
+      "rule_note": "Eligió «Guardar sin conexión» en su menú",
+      "rule_folder": "Está en una carpeta marcada como «Guardar sin conexión», o en una de sus subcarpetas",
+      "rule_favorite": "Es una favorita",
+      "rule_recent": "Se modificó en los últimos {{days}} días (este número se cambia en Ajustes > Notas sin conexión)",
+      "rule_recent_one": "Se modificó en el último día (el número de días se cambia en Ajustes > Notas sin conexión)",
+      "excluded": "Para dejar de guardar una de estas notas, elija «Dejar de guardar sin conexión» en su menú.",
+      "files_title": "Imágenes y archivos",
+      "files_pictures": "Las imágenes que se ven en estas notas también se guardan",
+      "files_other": "Los demás archivos (PDF, audio...) solo se guardan para los favoritos y para las notas o carpetas marcadas como «Guardar sin conexión»",
+      "files_size": "Un archivo de más de {{size}} MB no se guarda nunca",
+      "space_title": "Si hay demasiado que guardar",
+      "space": "Poznote guarda hasta {{notes}} notas ({{text}} MB de texto) y {{files}} archivos ({{total}} MB), o menos si al navegador le falta espacio. Los favoritos y las notas con «Guardar sin conexión» van primero, y después las notas modificadas más recientemente."
     }
   },
   "revisions": {

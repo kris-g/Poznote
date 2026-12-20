@@ -2134,7 +2134,8 @@
             };
             infoBtn.addEventListener('click', function () {
                 infoModal.style.display = 'flex';
-                if (infoClose) { infoClose.focus(); }
+                // Not scrolled to: on a phone the dialog would open on its end
+                if (infoClose) { infoClose.focus({ preventScroll: true }); }
             });
             if (infoClose) { infoClose.addEventListener('click', closeInfo); }
             infoModal.addEventListener('click', function (e) {

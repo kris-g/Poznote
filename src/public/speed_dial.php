@@ -312,7 +312,7 @@ $cache_v = rawurlencode(poznoteBuildAssetCacheVersion(getAppVersion()));
 		</div>
 		<?php endif; ?>
 		<?php // What the page is and how to fill it, in a modal (js/speed-dial.js) ?>
-		<button type="button" id="speedDialHelpBtn" class="pz-toolbar-btn" aria-haspopup="dialog" aria-controls="speedDialHelpModal" title="<?php echo t_h('speed_dial.help.button', [], 'How the speed dial works'); ?>" aria-label="<?php echo t_h('speed_dial.help.button', [], 'How the speed dial works'); ?>"><i class="lucide lucide-help-circle"></i></button>
+		<button type="button" id="speedDialHelpBtn" class="pz-toolbar-btn" aria-haspopup="dialog" aria-controls="speedDialHelpModal" title="<?php echo t_h('speed_dial.help.button', [], 'How the speed dial works'); ?>" aria-label="<?php echo t_h('speed_dial.help.button', [], 'How the speed dial works'); ?>"><i class="lucide lucide-info"></i></button>
 		<?php $toolbarButtons = trim((string)ob_get_clean()); ?>
 
 		<?php if (empty($items)): ?>

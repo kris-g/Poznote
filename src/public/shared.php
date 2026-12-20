@@ -215,8 +215,27 @@ usort($shared_folders, function($a, $b) {
 			</div>
 			<div id="sharedItemsContainer"></div>
 			<div id="emptyMessage" class="empty-message initially-hidden">
-				<p><?php echo t_h('public.no_shares', [], 'No shares yet.'); ?></p>
-				<p class="empty-hint"><?php echo t_h('public.no_shares_hint', [], 'Share a note or folder by clicking the cloud button in the toolbar.'); ?></p>
+				<p class="shares-empty-title"><?php echo t_h('public.no_shares', [], 'No shares yet.'); ?></p>
+				<p><?php echo t_h('public.no_shares_hint', [], 'Sharing gives a note or a folder a link that opens in any browser, without a Poznote account.'); ?></p>
+				<ul class="shares-empty-steps">
+					<li><i class="lucide lucide-file-text" aria-hidden="true"></i><span><?php
+						// The icon of the toolbar button itself, put in once the text is escaped
+						echo str_replace(
+							'{{icon}}',
+							'<i class="lucide lucide-share-2" role="img" aria-label="' . t_h('index.toolbar.share_note', [], 'Share') . '"></i>',
+							t_h('public.no_shares_note', ['share' => t('notes_list.note_actions.share_note', [], 'Share note')], 'To share a note, open it and click {{icon}} in its toolbar, or choose "{{share}}" in its menu in the sidebar.')
+						);
+					?></span></li>
+					<li><i class="lucide lucide-folder" aria-hidden="true"></i><span><?php echo t_h('public.no_shares_folder', ['share' => t('notes_list.folder_actions.share_folder', [], 'Share')], 'To share a folder, choose "{{share}}" in its menu in the sidebar. Its notes and subfolders are shared with it.'); ?></span></li>
+					<li><i class="lucide lucide-settings" aria-hidden="true"></i><span><?php
+						echo t_h('public.no_shares_options', [], 'You can then protect the link with a password, allow editing, or revoke it at any time.');
+						// Not said where the share dialog does not offer it (share_settings_config.php)
+						if (poznoteCanTargetOtherUsers() && !poznoteIsUiElementHidden('share:restrict-users')) {
+							echo ' ' . t_h('public.no_shares_restrict', [], 'You can also restrict it to some users of this instance, who sign in to open it.');
+						}
+					?></span></li>
+				</ul>
+				<p><?php echo t_h('public.no_shares_list', [], 'The shares of this workspace will be listed here, along with what other users share with you.'); ?></p>
 			</div>
 		</div>
 	</div>

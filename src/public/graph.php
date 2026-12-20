@@ -122,19 +122,34 @@ $cache_v = rawurlencode(poznoteBuildAssetCacheVersion(getAppVersion()));
 		</div>
 	</div>
 
-	<!-- Information: what the page shows, and what the mouse does on it -->
+	<!-- Information: how many notes and links are shown, what the dots, lines and colors mean, and what the mouse does -->
 	<div id="graphInfoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="graphInfoModalTitle">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h3 id="graphInfoModalTitle"><?php echo t_h('graph.info', [], 'Information'); ?></h3>
+				<h3 id="graphInfoModalTitle"><?php echo t_h('graph.help.title', [], 'How to use the graph'); ?></h3>
 			</div>
 			<div class="modal-body">
-				<p class="graph-stats" id="graphStats" data-txt-stats="<?php echo t_h('graph.stats', [], '{{notes}} notes · {{links}} links'); ?>"></p>
+				<p class="graph-stats" id="graphStats" data-txt-stats="<?php echo t_h('graph.stats', [], 'Notes shown: {{notes}} · Links shown: {{links}}'); ?>"></p>
+				<p class="graph-info-heading"><?php echo t_h('graph.help.see_title', [], 'What you see'); ?></p>
 				<ul class="graph-info-help">
-					<li><?php echo t_h('graph.help_ctrl_drag', [], 'Ctrl + drag moves a dot on its own, independently of its links'); ?></li>
-					<li><?php echo t_h('graph.help_ctrl_drag_line', [], 'Ctrl + drag on a line moves the folder it comes from with everything in it'); ?></li>
-					<li><?php echo t_h('graph.help_scroll', [], 'Scroll moves the view up and down'); ?></li>
-					<li><?php echo t_h('graph.help_zoom', [], 'Ctrl + scroll zooms in and out'); ?></li>
+					<li><?php echo t_h('graph.help.see_dots', [], 'Each dot is a note, and each line is a link between two notes'); ?></li>
+					<li><?php echo t_h('graph.help.see_color', [], 'The color of a dot shows its folder (gray when the note has no folder, or when the 8 colors are already used)'); ?></li>
+					<li><?php echo t_h('graph.help.see_size', [], 'The more links a note has, the bigger its dot'); ?></li>
+					<li><?php echo t_h('graph.help.see_folders', ['folders' => t('graph.show_folders', [], 'Folders')], 'Folders are shown too, linked to what they contain, when you tick "{{folders}}" or switch to the tree view'); ?></li>
+				</ul>
+				<p class="graph-info-heading"><?php echo t_h('graph.help.explore_title', [], 'Explore'); ?></p>
+				<ul class="graph-info-help">
+					<li><?php echo t_h('graph.help.explore_click', [], 'Click a note to open it, or a folder to open its Kanban view'); ?></li>
+					<li><?php echo t_h('graph.help.explore_hover', [], 'Hover over a dot to highlight what it is linked to'); ?></li>
+					<li><?php echo t_h('graph.help.explore_move', [], 'Drag the background, or scroll, to move around'); ?></li>
+					<li><?php echo t_h('graph.help.explore_zoom', [], 'Ctrl + scroll to zoom in and out (on a touch screen, pinch with two fingers)'); ?></li>
+				</ul>
+				<p class="graph-info-heading"><?php echo t_h('graph.help.arrange_title', [], 'Rearrange'); ?></p>
+				<ul class="graph-info-help">
+					<li><?php echo t_h('graph.help.arrange_drag', [], 'Drag a dot to move it with everything linked to it'); ?></li>
+					<li><?php echo t_h('graph.help.arrange_alone', [], 'Ctrl + drag a dot to move it on its own (in the tree view, this is the only way to move a dot)'); ?></li>
+					<li><?php echo t_h('graph.help.arrange_line', [], 'Ctrl + drag a line to move a folder with everything in it, or two linked notes together'); ?></li>
+					<li><?php echo t_h('graph.help.arrange_saved', ['reset' => t('graph.reset_layout', [], 'Reset layout')], 'The positions are remembered in this browser. The "{{reset}}" button goes back to the automatic layout'); ?></li>
 				</ul>
 			</div>
 			<div class="modal-buttons">

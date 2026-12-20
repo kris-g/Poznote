@@ -773,6 +773,34 @@
         list.style.width = (widths[0] + widths[1] + widths[2] + gap * 2 + 12) + 'px';
     }
 
+    // ========== Information dialog ==========
+
+    // Which notes are kept offline, and the limits (offline_notes.php)
+    function initInfoDialog() {
+        var infoBtn = document.getElementById('offlineInfoBtn');
+        var infoModal = document.getElementById('offlineInfoModal');
+        var infoClose = document.getElementById('offlineInfoModalClose');
+        if (!infoBtn || !infoModal || !infoClose) return;
+
+        function closeInfo() {
+            infoModal.style.display = 'none';
+            infoBtn.focus();
+        }
+
+        infoBtn.addEventListener('click', function() {
+            infoModal.style.display = 'flex';
+            // Not scrolled to: on a phone the dialog would open on its end
+            infoClose.focus({ preventScroll: true });
+        });
+        infoClose.addEventListener('click', closeInfo);
+        infoModal.addEventListener('click', function(e) {
+            if (e.target === infoModal) closeInfo();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && infoModal.style.display === 'flex') closeInfo();
+        });
+    }
+
     // ========== Initialization ==========
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -780,6 +808,8 @@
         var clearFilterBtn = document.getElementById('clearFilterBtn');
         var toggleAllBtn = document.getElementById('toggleAllFoldersBtn');
         var reasonSelect = document.getElementById('reasonFilter');
+
+        initInfoDialog();
 
         var urlParams = new URLSearchParams(window.location.search);
         var initialFilter = urlParams.get('filter');
