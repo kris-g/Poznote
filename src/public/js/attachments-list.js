@@ -1,5 +1,6 @@
 // JavaScript for attachments list page
-// Requires: navigation.js (for getPageWorkspace, goBackToNotes)
+// Requires: navigation.js (for getPageWorkspace, goBackToNotes),
+// drawio-preview.js (thumbnails and viewer of the draw.io diagrams)
 
 let allRows = [];
 let filteredRows = [];
@@ -247,6 +248,25 @@ function isImageAttachment(attachment) {
     return imageExtensions.includes(attachment.extension);
 }
 
+// A draw.io diagram (discussion #1849), by its extension: the stored type of an
+// XML file says nothing. js/drawio-preview.js draws its thumbnail and opens it
+// in the viewer page.
+function isDrawioAttachment(attachment) {
+    const extension = String(attachment.extension || '').toLowerCase();
+    return extension === 'drawio' || extension === 'dio';
+}
+
+function attachmentFileUrl(noteId, attachmentId) {
+    const workspace = getPageWorkspace();
+    return `/api/v1/notes/${noteId}/attachments/${attachmentId}` +
+        (workspace ? `?workspace=${encodeURIComponent(workspace)}` : '');
+}
+
+// The icon until the diagram is drawn, and for a file that cannot be read
+function drawioThumbnail(noteId, attachment, className) {
+    return `<span class="${className}" data-drawio-src="${attachmentFileUrl(noteId, attachment.id)}"><i class="lucide lucide-network attachments-grid-icon" aria-hidden="true"></i></span>`;
+}
+
 function applyFilter() {
     const hasTextFilter = filterText !== '';
     const hasTypeFilter = selectedFileType !== '';
@@ -366,6 +386,7 @@ const GRID_KINDS = {
     sheet: ['table', ['xls', 'xlsx', 'xlsm', 'ods', 'csv', 'tsv', 'numbers']],
     slides: ['projector', ['ppt', 'pptx', 'odp', 'key']],
     archive: ['archive', ['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz', 'zst']],
+    diagram: ['network', ['drawio', 'dio']],
     image: ['file-image', ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'heic', 'heif', 'avif', 'tif', 'tiff', 'ico']],
     audio: ['music', ['mp3', 'wav', 'm4a', 'ogg', 'oga', 'flac', 'aac', 'opus', 'wma']],
     video: ['file-video', ['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v', 'ogv']],
@@ -449,9 +470,9 @@ function renderRows() {
                 const isImage = isImageAttachment(att);
                 let media;
                 if (isImage && showThumbnails) {
-                    let fileUrl = `/api/v1/notes/${row.noteId}/attachments/${att.id}`;
-                    if (workspace) fileUrl += `?workspace=${encodeURIComponent(workspace)}`;
-                    media = `<img data-src="${fileUrl}" alt="" class="lazy-thumb">`;
+                    media = `<img data-src="${attachmentFileUrl(row.noteId, att.id)}" alt="" class="lazy-thumb">`;
+                } else if (showThumbnails && isDrawioAttachment(att)) {
+                    media = drawioThumbnail(row.noteId, att, 'attachments-grid-drawio');
                 } else {
                     const kind = gridKind(att);
                     media = `<i class="lucide lucide-${kind.icon} attachments-grid-icon attachments-grid-icon-${kind.kind}" aria-hidden="true"></i>`;
@@ -472,9 +493,9 @@ function renderRows() {
             let preview = '';
 
             if (isImage && showThumbnails) {
-                let fileUrl = `/api/v1/notes/${row.noteId}/attachments/${att.id}`;
-                if (workspace) fileUrl += `?workspace=${encodeURIComponent(workspace)}`;
-                preview = `<div class="attachment-image-preview"><img data-src="${fileUrl}" alt="" class="lazy-thumb"></div>`;
+                preview = `<div class="attachment-image-preview"><img data-src="${attachmentFileUrl(row.noteId, att.id)}" alt="" class="lazy-thumb"></div>`;
+            } else if (showThumbnails && isDrawioAttachment(att)) {
+                preview = `<div class="attachment-image-preview">${drawioThumbnail(row.noteId, att, 'attachment-drawio-preview')}</div>`;
             }
 
             return `<div class="attachment-file-item">
@@ -565,6 +586,12 @@ function handleAttachmentClick(e) {
         e.preventDefault();
         const attachmentId = link.getAttribute('data-attachment-id');
         const noteId = link.getAttribute('data-note-id');
+        // A draw.io diagram opens in its viewer, not as the raw file
+        const extension = getAttachmentExtension({ filename: link.getAttribute('title') });
+        if (isDrawioAttachment({ extension: extension }) && typeof window.poznoteOpenDrawioViewer === 'function' &&
+            window.poznoteOpenDrawioViewer(attachmentFileUrl(noteId, attachmentId))) {
+            return;
+        }
         downloadAttachment(attachmentId, noteId);
     }
 }

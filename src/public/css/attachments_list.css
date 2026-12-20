@@ -383,6 +383,56 @@ html[data-theme='dark'] .attachment-image-preview img {
     background: var(--pz-code-bg);
 }
 
+/* A draw.io diagram (discussion #1849): its first page, drawn by
+   js/drawio-preview.js on the diagram's white sheet, whole; the icon until it
+   is drawn, and for a file that cannot be read. A click opens the viewer. */
+.attachment-drawio-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 110px;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: zoom-in;
+    border: 1px solid var(--border-color, var(--pz-border));
+    border-radius: var(--pz-radius-sm);
+    background: var(--pz-surface);
+}
+
+.attachments-grid-drawio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    cursor: zoom-in;
+}
+
+.attachment-drawio-preview[data-drawio-state="ready"],
+.attachments-grid-drawio[data-drawio-state="ready"] {
+    background: var(--pz-diagram-sheet);
+}
+
+html .attachment-image-preview .attachment-drawio-preview > img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 6px;
+    box-sizing: border-box;
+    object-fit: contain;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.attachments-grid-media .attachments-grid-drawio > img {
+    padding: 8px;
+    box-sizing: border-box;
+    object-fit: contain;
+}
+
 .attachment-file-item .lucide-paperclip {
     font-size: 12px;
     margin-top: 3px;
