@@ -5861,6 +5861,15 @@
       "no_notes": "Geen notities offline beschikbaar.",
       "no_folders": "Geen mappen offline bewaard.",
       "own_account_only": "Offline kopieën worden alleen voor je eigen account bewaard."
+    },
+    "info": {
+      "intro": "Poznote bewaart een kopie van deze notities in je browser, zodat je ze zonder netwerk kunt openen en bewerken:",
+      "rule_note": "Notities die in hun menu als \"Offline bewaren\" zijn gemarkeerd",
+      "rule_folder": "Notities in een map die als \"Offline bewaren\" is gemarkeerd, submappen inbegrepen",
+      "rule_favorite": "Je favorieten",
+      "rule_recent": "Notities die in de afgelopen {{days}} dagen zijn gewijzigd (het aantal dagen stel je in bij Instellingen, Offline notities)",
+      "rule_recent_one": "Notities die in de afgelopen dag zijn gewijzigd (het aantal dagen stel je in bij Instellingen, Offline notities)",
+      "excluded": "Een notitie waarvoor je \"Niet meer offline bewaren\" hebt gekozen, wordt overgeslagen, ook als een van deze regels erop van toepassing is."
     }
   },
   "revisions": {

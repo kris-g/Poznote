@@ -643,3 +643,30 @@ html[data-theme='dark'] .folder-name-path {
     font-size: 13px;
     color: var(--pz-text-muted);
 }
+
+/* The Information dialog: the rules, then the limits */
+#offlineInfoModal .modal-content {
+    max-width: 620px;
+}
+
+#offlineInfoModal .modal-body {
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.offline-info-list {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 16px;
+    padding: 0 0 0 20px;
+    color: var(--pz-text-secondary);
+}
+
+#offlineInfoModal .modal-body p + p {
+    margin-top: 16px;
+}
+
+html[data-theme='dark'] .offline-info-list {
+    color: var(--pz-text-muted);
+}

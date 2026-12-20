@@ -5861,6 +5861,15 @@
       "no_notes": "No hi ha notes disponibles fora de línia.",
       "no_folders": "No hi ha cap carpeta conservada fora de línia.",
       "own_account_only": "Les còpies fora de línia només es conserven per al vostre compte."
+    },
+    "info": {
+      "intro": "Poznote conserva una còpia d'aquestes notes al vostre navegador, per obrir-les i modificar-les sense xarxa:",
+      "rule_note": "Les notes marcades amb «Conserva fora de línia» al seu menú",
+      "rule_folder": "Les notes d'una carpeta marcada amb «Conserva fora de línia», subcarpetes incloses",
+      "rule_favorite": "Els vostres preferits",
+      "rule_recent": "Les notes modificades els últims {{days}} dies (el nombre de dies es tria a Paràmetres, Notes fora de línia)",
+      "rule_recent_one": "Les notes modificades l'últim dia (el nombre de dies es tria a Paràmetres, Notes fora de línia)",
+      "excluded": "Una nota per a la qual heu triat «Deixa de conservar fora de línia» en queda exclosa, encara que compleixi una d'aquestes regles."
     }
   },
   "revisions": {

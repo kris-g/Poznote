@@ -6026,6 +6026,15 @@
       "no_notes": "Ninguna nota disponible sin conexión.",
       "no_folders": "Ninguna carpeta guardada sin conexión.",
       "own_account_only": "Las copias sin conexión solo se guardan para su propia cuenta."
+    },
+    "info": {
+      "intro": "Poznote guarda una copia de estas notas en su navegador, para abrirlas y modificarlas sin red:",
+      "rule_note": "Las notas marcadas con «Guardar sin conexión» en su menú",
+      "rule_folder": "Las notas de una carpeta marcada con «Guardar sin conexión», subcarpetas incluidas",
+      "rule_favorite": "Sus favoritos",
+      "rule_recent": "Las notas modificadas en los últimos {{days}} días (el número de días se elige en Ajustes, Notas sin conexión)",
+      "rule_recent_one": "Las notas modificadas en el último día (el número de días se elige en Ajustes, Notas sin conexión)",
+      "excluded": "Una nota para la que eligió «Dejar de guardar sin conexión» queda fuera, aunque cumpla una de estas reglas."
     }
   },
   "revisions": {

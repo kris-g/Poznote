@@ -6130,6 +6130,15 @@
       "no_notes": "Aucune note disponible hors ligne.",
       "no_folders": "Aucun dossier gardé hors ligne.",
       "own_account_only": "Les copies hors ligne ne sont gardées que pour votre propre compte."
+    },
+    "info": {
+      "intro": "Poznote garde une copie de ces notes dans votre navigateur, pour les ouvrir et les modifier sans réseau :",
+      "rule_note": "Les notes marquées « Garder hors ligne » dans leur menu",
+      "rule_folder": "Les notes d'un dossier marqué « Garder hors ligne », sous-dossiers compris",
+      "rule_favorite": "Vos favoris",
+      "rule_recent": "Les notes modifiées ces {{days}} derniers jours (nombre de jours réglable dans Paramètres, Notes hors ligne)",
+      "rule_recent_one": "Les notes modifiées ces dernières 24 heures (nombre de jours réglable dans Paramètres, Notes hors ligne)",
+      "excluded": "Une note pour laquelle vous avez choisi « Ne plus garder hors ligne » est laissée de côté, même si l'une de ces règles s'applique à elle."
     }
   },
   "revisions": {

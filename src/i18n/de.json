@@ -6025,6 +6025,15 @@
       "no_notes": "Keine Notizen offline verfügbar.",
       "no_folders": "Keine Ordner offline behalten.",
       "own_account_only": "Offline-Kopien werden nur für Ihr eigenes Konto behalten."
+    },
+    "info": {
+      "intro": "Poznote behält eine Kopie dieser Notizen in Ihrem Browser, damit Sie sie ohne Netzwerk öffnen und bearbeiten können:",
+      "rule_note": "Notizen, die in ihrem Menü mit „Offline behalten“ markiert sind",
+      "rule_folder": "Notizen in einem mit „Offline behalten“ markierten Ordner, einschließlich Unterordnern",
+      "rule_favorite": "Ihre Favoriten",
+      "rule_recent": "In den letzten {{days}} Tagen geänderte Notizen (die Anzahl der Tage wird unter Einstellungen, Offline-Notizen festgelegt)",
+      "rule_recent_one": "Am letzten Tag geänderte Notizen (die Anzahl der Tage wird unter Einstellungen, Offline-Notizen festgelegt)",
+      "excluded": "Eine Notiz, für die Sie „Nicht mehr offline behalten“ gewählt haben, wird ausgelassen, auch wenn eine dieser Regeln auf sie zutrifft."
     }
   },
   "revisions": {

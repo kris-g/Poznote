@@ -341,6 +341,11 @@
     },
     "page": {
       "empty_hint": "Wählen Sie «Offline behalten» im Menü einer Notiz oder eines Ordners. Ihre Favoriten und die in den letzten {{days}} Tagen geänderten Notizen werden ebenfalls behalten."
+    },
+    "info": {
+      "rule_note": "Notizen, die in ihrem Menü mit «Offline behalten» markiert sind",
+      "rule_folder": "Notizen in einem mit «Offline behalten» markierten Ordner, einschliesslich Unterordnern",
+      "excluded": "Eine Notiz, für die Sie «Nicht mehr offline behalten» gewählt haben, wird ausgelassen, auch wenn eine dieser Regeln auf sie zutrifft."
     }
   },
   "mermaid_zoom": {

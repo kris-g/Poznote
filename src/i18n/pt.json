@@ -6026,6 +6026,15 @@
       "no_notes": "Nenhuma nota disponível offline.",
       "no_folders": "Nenhuma pasta mantida offline.",
       "own_account_only": "As cópias offline só são mantidas para a sua própria conta."
+    },
+    "info": {
+      "intro": "O Poznote mantém uma cópia destas notas no seu navegador, para abri-las e editá-las sem rede:",
+      "rule_note": "As notas marcadas com \"Manter offline\" no menu delas",
+      "rule_folder": "As notas de uma pasta marcada com \"Manter offline\", incluindo as subpastas",
+      "rule_favorite": "Seus favoritos",
+      "rule_recent": "As notas modificadas nos últimos {{days}} dias (o número de dias é definido em Configurações, Notas offline)",
+      "rule_recent_one": "As notas modificadas no último dia (o número de dias é definido em Configurações, Notas offline)",
+      "excluded": "Uma nota para a qual você escolheu \"Deixar de manter offline\" fica de fora, mesmo que uma destas regras se aplique a ela."
     }
   },
   "revisions": {

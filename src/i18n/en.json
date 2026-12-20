@@ -5861,6 +5861,15 @@
       "no_notes": "No notes available offline.",
       "no_folders": "No folders kept offline.",
       "own_account_only": "Offline copies are only kept for your own account."
+    },
+    "info": {
+      "intro": "Poznote keeps a copy of these notes in your browser, so you can open and edit them without a network:",
+      "rule_note": "Notes marked \"Keep offline\" in their menu",
+      "rule_folder": "Notes in a folder marked \"Keep offline\", subfolders included",
+      "rule_favorite": "Your favorites",
+      "rule_recent": "Notes modified in the last {{days}} days (the number of days is set in Settings, Offline notes)",
+      "rule_recent_one": "Notes modified in the last day (the number of days is set in Settings, Offline notes)",
+      "excluded": "A note you chose to \"Stop keeping offline\" is left out, even when one of these rules applies to it."
     }
   },
   "revisions": {
