@@ -85,6 +85,10 @@
       "s3_restore_section": "Wiederherstellungsseite: Abschnitt «Aus S3 wiederherstellen»",
       "local_restore_section": "Wiederherstellungsseite: Abschnitt «Aus einem Ordner auf dem Server wiederherstellen»"
     },
+    "icon_sidebar_order": {
+      "icon_size": "Symbolgrösse",
+      "icon_size_toolbar_hint": "Legt die Grösse aller Symbole der Notizenseite fest: diese Symbolleiste, die Notizliste und die Suchleiste."
+    },
     "font_size": {
       "title": "Schriftgrösse",
       "help": {

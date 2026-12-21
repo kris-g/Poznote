@@ -24,7 +24,8 @@
  * holds only the "Element visibility" entry, opened on the "Task lists"
  * section. A link or a selection in that text keeps the browser's menu.
  *
- * Left alone: text being edited (the browser's own menu belongs to it), and
+ * Left alone: text being edited (the browser's own menu belongs to it, but
+ * for an empty "Add tags..." field, EMPTY_FIELDS_OFFERED), and
  * the regions that answer a right-click with a menu of their own.
  */
 (function () {
@@ -53,6 +54,11 @@
     // this a right-click on it would answer "Hide the frame around each task"
     // instead of the browser's own copy and spelling menu.
     var CONTENT_REGIONS = '.task-text, .task-subitem-text, .tasklist-embed-text';
+
+    // Fields offered all the same while they are empty, which leaves the
+    // browser's menu nothing to copy: the "Add tags..." field of a note
+    // (Shift + right-click still gives the browser's menu, to paste).
+    var EMPTY_FIELDS_OFFERED = '.note-tags-row .tag-input';
 
     // A task row, in a task list note or in a list embedded in a note. Its
     // text matches no key, so a right-click on it offers only the way to the
@@ -124,7 +130,8 @@
      * nearest answer rather than whether an editable host sits somewhere above.
      */
     function isTextEditingContext(target) {
-        if (target.closest('input, textarea, select')) return true;
+        var field = target.closest('input, textarea, select');
+        if (field) return !(field.value === '' && field.matches && field.matches(EMPTY_FIELDS_OFFERED));
         var host = target.closest('[contenteditable]');
         return !!host && host.getAttribute('contenteditable') !== 'false';
     }
@@ -219,6 +226,18 @@
             run: function () { panel.openSection(sectionId); }
         };
     }
+
+    // The "Element visibility" key of an element under the pointer, '' when
+    // the list has no row for it: for the menus other files build on the
+    // same elements (the icon size menu of js/index-icon-size-menu.js), which
+    // pass it as the hideKey of PoznoteIconContextMenu.open().
+    window.PoznoteHideElementMenu = {
+        visibilityKeyFor: function (target) {
+            if (!target || !mayCustomize()) return '';
+            var found = candidates(target);
+            return found.length ? found[0].key : '';
+        }
+    };
 
     document.addEventListener('contextmenu', function (event) {
         if (event.defaultPrevented || event.shiftKey || !mayCustomize()) return;

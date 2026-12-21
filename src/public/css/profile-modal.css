@@ -499,6 +499,89 @@ html[data-theme='dark'] #iconContextMenu .icon-context-menu-item i {
     background-color: var(--pz-text-muted);
 }
 
+/* Size slider of the same menu (addSizeSlider() of js/icon-sidebar-colors.js):
+   icon, name, value and a reset button where an entry has its icon and label,
+   the slider under them, like the sliders of the tree's View options menu.
+   A row, not an entry: no hover ground. */
+#iconContextMenu .icon-context-menu-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 220px;
+    padding: 7px 15px 9px;
+    color: var(--pz-text);
+    font-size: 14px;
+}
+
+#iconContextMenu .icon-context-menu-slider-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 22px;
+    white-space: nowrap;
+}
+
+#iconContextMenu .icon-context-menu-slider-head > i {
+    width: 16px;
+    height: 16px;
+    color: var(--pz-text-muted);
+    background-color: var(--pz-text-muted);
+}
+
+#iconContextMenu .icon-context-menu-slider-value {
+    margin-left: auto;
+    font-size: 0.9em;
+    font-weight: var(--pz-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--pz-text-secondary);
+}
+
+#iconContextMenu .icon-context-menu-slider-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: var(--pz-radius);
+    background: transparent;
+    cursor: pointer;
+}
+
+#iconContextMenu .icon-context-menu-slider-reset[hidden] {
+    display: none;
+}
+
+#iconContextMenu .icon-context-menu-slider-reset i {
+    width: 14px;
+    height: 14px;
+    background-color: var(--pz-text-muted);
+}
+
+#iconContextMenu .icon-context-menu-slider-reset:hover,
+#iconContextMenu .icon-context-menu-slider-reset:focus-visible {
+    background-color: var(--pz-surface-hover);
+    outline: none;
+}
+
+#iconContextMenu .icon-context-menu-slider-reset:hover i,
+#iconContextMenu .icon-context-menu-slider-reset:focus-visible i {
+    background-color: var(--pz-text);
+}
+
+#iconContextMenu .icon-context-menu-slider-input {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--pz-accent);
+    cursor: pointer;
+}
+
+#iconContextMenu .icon-context-menu-slider-input:focus-visible {
+    outline: 2px solid var(--pz-accent);
+    outline-offset: 2px;
+}
+
 /* Logging out would erase changes made offline that the server never got
    (js/offline-store.js confirmLosingChanges): the dialog says it loudly. */
 #offlineLossModal .modal-content {
