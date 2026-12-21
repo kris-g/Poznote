@@ -8,12 +8,18 @@
 /* The indentation of a level is --pz-tree-indent (css/tokens.css, the
    account's "Tree indentation" setting, written by index.php): it is the
    whole step of a subfolder, this margin plus the 6px nudge below, so the
-   margin is what is left once the nudge is taken out. A note sits two pixels
-   further than a subfolder at every value (measured). */
+   margin is what is left once the nudge is taken out. A note's icon starts
+   where a subfolder's does at every value (measured). Under 6px (the
+   setting goes down to 2px) this margin is negative and the nudge brings
+   the step back to the value. */
 .folder-content {
-    margin-left: calc(var(--pz-tree-indent, 21px) - 6px);
-    margin-bottom: 5px;
+    margin-left: calc(var(--pz-tree-indent, 14px) - 6px);
 }
+
+/* No space under an open folder's contents: the row after it is at the row
+   spacing like any other (2026-12-21, it had 5px more). The rule under the
+   Favorites / Recent notes block keeps its distance on its own margin
+   (css/sidebar.css). */
 
 /* Nudge subfolders (and their subtree) slightly further right than sibling notes */
 .folder-content > .folder-header {
@@ -25,7 +31,10 @@
     position: relative;
     display: flex !important;
     align-items: center !important;
-    padding-left: 14px !important;
+    /* 12px (14px until 2026-12-21), so the note's icon starts on the same
+       pixel as a subfolder's at the same level, as a root note does with a
+       root folder (css/sidebar.css) */
+    padding-left: 12px !important;
     transition: padding-left 0.2s;
 }
 

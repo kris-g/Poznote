@@ -133,15 +133,13 @@ html[data-theme='dark'] .folder-header.folder-drop-after::after {
     display: flex;
     align-items: center;
     /* 3px vertical like the note rows (a.links_arbo_left in toolbar.css), so
-       both hover backgrounds are the same height. The margins rebuild, outside
-       the hover band, the row spacing that shrank when the box did (rows used
-       to be 32px tall: 22px in-flow .folder-actions + 5px paddings). The big
-       side sits ON TOP, the 4px below: a folder title hugs its contents, and
-       a modest 6px above separates it from the section before.
-       Between two bare folder rows the margins collapse through the
-       padding-less .folder-header, so the gap is max(6, 4), not 10. */
+       both hover backgrounds are the same height. The margin above is the
+       account's "Row spacing" (--pz-tree-row-spacing, css/tokens.css), the
+       same as a note row's (css/sidebar.css), and there is none below: every
+       gap between two rows, note or folder, is that value (2026-12-21; a
+       folder had 2px more above and 4px below before). */
     padding: 3px 6px;
-    margin: 6px 0 4px;
+    margin: var(--pz-tree-row-spacing, 4px) 0 0;
     cursor: pointer;
     border-radius: var(--pz-radius);
     background-color: transparent;
@@ -149,6 +147,16 @@ html[data-theme='dark'] .folder-header.folder-drop-after::after {
     user-select: none;
     position: relative;
     width: 100%;
+}
+
+/* The only row the row spacing does not reach: the first one under the rule
+   that ends the Favorites / Recent notes block (.notes-list-actions), the
+   first folder or note after .tree-pinned-top, sits 3px under it (6px until
+   2026-12-21; this margin collapses with the rule's 2px). Every other row,
+   the section titles and the first row under any title included, follows
+   it. css/sidebar.css does the same for a note row. */
+.tree-pinned-top ~ .folder-header:not(.tree-pinned-top ~ :is(.folder-header, .note-list-item) ~ *) > .folder-toggle {
+    margin-top: 3px;
 }
 
 /* Row hover feedback, like the notes' blue tint below but a neutral grey, so

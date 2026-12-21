@@ -1064,6 +1064,8 @@
     "hide_offline_dots": "Masquer les points hors ligne",
     "tree_indent": "Indentation de l'arborescence",
     "tree_indent_hint": "Décalage de chaque niveau de dossiers et de notes dans la liste des notes.",
+    "tree_row_spacing": "Espacement des lignes",
+    "tree_row_spacing_hint": "Espace entre les lignes de dossiers et de notes dans la liste des notes.",
     "view_options": "Options d'affichage",
     "customize": "Personnaliser la barre latérale",
     "customize_hint": "Choisir les éléments affichés dans la barre latérale",

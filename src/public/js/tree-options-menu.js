@@ -12,8 +12,8 @@
 //   toggle-offline-dots js/offline-marks.js
 //   toggle-lock-all-notes js/lock-all-notes.js
 //   open-tree-follow-settings js/tree-follow-note.js
-// The indentation slider has no data-action, so using it keeps the menu
-// open; js/tree-indent-slider.js handles it.
+// The indentation and row spacing sliders have no data-action, so using them
+// keeps the menu open; js/tree-indent-slider.js handles them.
 //
 // Both the toggle and the menu are rendered inside #left_col, so a sidebar
 // refresh replaces them: they are looked up on every use.

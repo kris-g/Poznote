@@ -3138,6 +3138,8 @@
     "hide_offline_dots": "オフライン利用可能マークを非表示",
     "tree_indent": "ツリーのインデント",
     "tree_indent_hint": "ノート一覧でフォルダーとノートの各階層をどれだけ字下げするか。",
+    "tree_row_spacing": "行の間隔",
+    "tree_row_spacing_hint": "ノート一覧でフォルダーとノートの各行の間をどれだけ空けるか。",
     "view_options": "表示オプション",
     "customize": "サイドバーをカスタマイズ",
     "customize_hint": "サイドバーに表示する要素を選択します",

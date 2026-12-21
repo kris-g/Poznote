@@ -1063,6 +1063,8 @@
     "hide_offline_dots": "隐藏离线圆点",
     "tree_indent": "树形缩进",
     "tree_indent_hint": "笔记列表中每一级文件夹和笔记的缩进距离。",
+    "tree_row_spacing": "行间距",
+    "tree_row_spacing_hint": "笔记列表中文件夹和笔记各行之间的间距。",
     "view_options": "视图选项",
     "customize": "自定义侧边栏",
     "customize_hint": "选择侧边栏中显示的元素",

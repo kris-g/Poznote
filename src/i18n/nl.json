@@ -3138,6 +3138,8 @@
     "hide_offline_dots": "Offline-stippen verbergen",
     "tree_indent": "Inspringing van de structuur",
     "tree_indent_hint": "Hoe ver elk niveau van mappen en notities inspringt in de notitielijst.",
+    "tree_row_spacing": "Regelafstand",
+    "tree_row_spacing_hint": "Hoeveel ruimte er tussen de regels met mappen en notities in de notitielijst zit.",
     "view_options": "Weergaveopties",
     "customize": "Zijbalk aanpassen",
     "customize_hint": "Kies welke elementen van de zijbalk worden getoond",

@@ -1064,6 +1064,8 @@
     "hide_offline_dots": "Ocultar os pontos offline",
     "tree_indent": "Recuo da árvore",
     "tree_indent_hint": "Quanto cada nível de pastas e notas é recuado na lista de notas.",
+    "tree_row_spacing": "Espaçamento entre linhas",
+    "tree_row_spacing_hint": "Quanto espaço separa as linhas de pastas e notas na lista de notas.",
     "view_options": "Opções de exibição",
     "customize": "Personalizar a barra lateral",
     "customize_hint": "Escolher quais elementos da barra lateral são exibidos",

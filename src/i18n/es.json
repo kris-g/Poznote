@@ -1064,6 +1064,8 @@
     "hide_offline_dots": "Ocultar los puntos sin conexión",
     "tree_indent": "Sangría del árbol",
     "tree_indent_hint": "Cuánto se sangra cada nivel de carpetas y notas en la lista de notas.",
+    "tree_row_spacing": "Espaciado entre filas",
+    "tree_row_spacing_hint": "Cuánto espacio separa las filas de carpetas y notas en la lista de notas.",
     "view_options": "Opciones de vista",
     "customize": "Personalizar la barra lateral",
     "customize_hint": "Elegir qué elementos de la barra lateral se muestran",

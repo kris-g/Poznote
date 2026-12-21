@@ -636,6 +636,15 @@ class SettingsController {
             return (string) $intVal;
         }
 
+        // Space between the rows of the notes tree, in px (lib/tree-row-spacing.php)
+        if ($key === 'sidebar_tree_row_spacing') {
+            $intVal = (int) $value;
+            if (!is_numeric($value) || $intVal < POZNOTE_TREE_ROW_SPACING_MIN || $intVal > POZNOTE_TREE_ROW_SPACING_MAX) {
+                throw new InvalidArgumentException('value must be between ' . POZNOTE_TREE_ROW_SPACING_MIN . ' and ' . POZNOTE_TREE_ROW_SPACING_MAX, 400);
+            }
+            return (string) $intVal;
+        }
+
         // Rows of the Recent notes section of the tree (lib/recent-notes.php)
         if ($key === 'recent_notes_count') {
             $intVal = (int) $value;

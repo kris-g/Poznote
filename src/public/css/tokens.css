@@ -104,8 +104,12 @@
     /* Step of one level of the notes tree (css/folders/content.css).
        index.php overwrites this on :root with the account's choice
        (sidebar_tree_indent, lib/tree-indent.php, whose default is this
-       same 21px: the 15px the tree always had plus the 6px subfolder nudge). */
-    --pz-tree-indent: 21px;
+       same 14px: 8px plus the 6px subfolder nudge; 21px until 2026-12-21). */
+    --pz-tree-indent: 14px;
+    /* Space above a note row of the notes tree, in px
+       (sidebar_tree_row_spacing, lib/tree-row-spacing.php, whose default is
+       this value): the gap between any two rows, note or folder. */
+    --pz-tree-row-spacing: 4px;
 
     /* Width of an attachment preview tile (css/notes/noteentry.css, and the
        one-line row in css/notes/attachments-row.css). index.php overwrites it
