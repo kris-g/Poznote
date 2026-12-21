@@ -402,7 +402,15 @@ require_once __DIR__ . '/markdown_syntax_content.php';
                         <li class="keyboard-shortcuts-item" data-help-entry>
                             <?php if (($item['select'] ?? '') === 'new_note_type'): ?>
                             <span class="keyboard-shortcuts-label keyboard-shortcuts-label-select">
-                                <label for="newNoteShortcutType"><?php echo $item['label']; ?></label>
+                                <label for="newNoteShortcutType"><?php
+                                    // The trailing colon leads to the picker: it goes with it on
+                                    // mobile, where the picker is hidden (css/ui-customization-panel.css)
+                                    if (preg_match('/^(.*?)([\s\x{00A0}\x{202F}]*[:：])\s*$/su', $item['label'], $pzLabelParts)) {
+                                        echo $pzLabelParts[1] . '<span class="keyboard-shortcuts-colon">' . $pzLabelParts[2] . '</span>';
+                                    } else {
+                                        echo $item['label'];
+                                    }
+                                ?></label>
                                 <select id="newNoteShortcutType" class="keyboard-shortcuts-select">
                                     <?php foreach ($pzNewNoteShortcutTypes as $typeValue => $typeLabel): ?>
                                     <option value="<?php echo $typeValue; ?>"<?php echo $typeValue === $pzNewNoteShortcutType ? ' selected' : ''; ?>><?php echo $typeLabel; ?></option>
