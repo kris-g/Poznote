@@ -80,3 +80,17 @@ test('a bare address stops at a tag', function () {
     assertContains('<a href="http://x.y/z" target="_blank" rel="noopener">http://x.y/z</a>&lt;b&gt;', parseMarkdown('see http://x.y/z<b> end'));
     assertContains('<a href="http://a.b/" target="_blank" rel="noopener">http://a.b/</a><code>code</code>', parseMarkdown('http://a.b/`code`'));
 });
+
+test('a bare address that opens a line of a paragraph is a link', function () {
+    // The lines of a paragraph are joined with <br> before the addresses are
+    // looked for, so an address on the second line followed a <br>
+    assertContains('foo<br><a href="https://example.com" target="_blank" rel="noopener">https://example.com</a>', parseMarkdown("foo\nhttps://example.com"));
+    assertContains('<strong><a href="https://x.y/a" target="_blank" rel="noopener">https://x.y/a</a></strong>', parseMarkdown("foo\n**https://x.y/a**"));
+});
+
+test('video and audio need an http(s) or path source, like the preview', function () {
+    assertContains('<video src="/api/v1/notes/12/attachments/68f0ab" controls></video>', parseMarkdown('<video src="/api/v1/notes/12/attachments/68f0ab" controls></video>'));
+    assertContains('<audio src="https://e.com/a.mp3" controls></audio>', parseMarkdown('<audio src="https://e.com/a.mp3" controls></audio>'));
+    assertContains('&lt;video src=&quot;attachments/demo.mp4&quot; controls&gt;', parseMarkdown('<video src="attachments/demo.mp4" controls></video>'));
+    assertContains('&lt;audio src=&quot;javascript:alert(1)&quot;', parseMarkdown('<audio src="javascript:alert(1)" controls></audio>'));
+});

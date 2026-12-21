@@ -1883,7 +1883,9 @@ function parseMarkdown(text) {
             // An address stops at a placeholder (\x00…) and at an escaped < or >:
             // swallowing a protected span put its tag inside href="…", whose
             // quote then let the span's style write attributes of the link
-            var urlRegex = /((?:^|[\s(])[*_~]*)((?:https?:\/\/)(?:(?!&lt;|&gt;)[^\s<\x00])+)/g;
+            // A paragraph's lines are joined with <br> before this runs, so an
+            // address that opens a line follows a <br>, not a space or ^
+            var urlRegex = /((?:^|[\s(]|<br>)[*_~]*)((?:https?:\/\/)(?:(?!&lt;|&gt;)[^\s<\x00])+)/g;
             return input.replace(urlRegex, function (match, prefix, url) {
                 var parts = _mdSplitAutolinkTrailing(url);
                 url = parts[0];
