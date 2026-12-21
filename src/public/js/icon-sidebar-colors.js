@@ -192,6 +192,37 @@
         save(current.id, selectedColor);
     }
 
+    // The size slider of the rail's menus: the icon_rail_scale of Settings.
+    function railSizeOption() {
+        return {
+            storageKey: 'icon_rail_scale',
+            hint: config.menuIconSizeRailHint || '',
+            settingsControl: 'icon-rail-scale-range',
+            apply: function () {
+                if (typeof window.__poznoteApplyIconRailScale === 'function') {
+                    window.__poznoteApplyIconRailScale();
+                }
+            }
+        };
+    }
+
+    // Right-click on the rail away from its buttons: the size of its icons,
+    // its section of "Element visibility" and the layout modal. The logo and
+    // any other link or control keep their own right-click.
+    function openRailMenu(event) {
+        if (event.target.closest('a[href], button, input, select, textarea')) return;
+        event.preventDefault();
+        var canCustomize = config.canCustomize !== false;
+        openContextMenu(event, null, {
+            size: railSizeOption(),
+            items: [],
+            visibilitySection: canCustomize ? 'icon-rail' : '',
+            onCustomize: canCustomize && typeof window.poznoteOpenIconSidebarOrderModal === 'function'
+                ? function () { window.poznoteOpenIconSidebarOrderModal(); }
+                : null
+        });
+    }
+
     function init() {
         var modal = getModal();
         if (!modal) return;
@@ -229,20 +260,28 @@
         }, true);
 
         // Every button of the rail, account group included; the overflow
-        // button lists entries rather than being one.
+        // button lists entries rather than being one. The empty space between
+        // them answers too, for the rail as a whole.
         document.addEventListener('contextmenu', function (event) {
-            var button = event.target.closest && event.target.closest('#icon_sidebar .icon-sidebar-btn[id]');
-            if (!button || button.id === 'iconSidebarOverflowBtn') return;
+            if (!event.target.closest || !event.target.closest('#icon_sidebar')) return;
+            var button = event.target.closest('#icon_sidebar .icon-sidebar-btn[id]');
+            if (!button) {
+                openRailMenu(event);
+                return;
+            }
+            if (button.id === 'iconSidebarOverflowBtn') return;
             // Entries a button adds for itself (the theme button's click mode,
             // js/theme-manager.js) come whether or not the rail can be
             // customised
             var items = contextItemsFor(button);
             var canCustomize = config.canCustomize !== false;
-            if (!canCustomize && !items.length) return;
             event.preventDefault();
             var nonHideable = Array.isArray(config.nonHideable) ? config.nonHideable : [];
             openContextMenu(event, button, {
                 items: items,
+                // Kept in this browser like the Settings slider it mirrors,
+                // so offered to whoever looks at the rail
+                size: railSizeOption(),
                 hideKey: canCustomize && nonHideable.indexOf(button.id) === -1 ? 'card:' + button.id : '',
                 onColor: canCustomize ? function () { open(button.id); } : null,
                 // The icon sidebar layout modal, rendered next to the rail for
@@ -264,8 +303,9 @@
     }
 
     // ------------------------------------------------------------------
-    // Right-click menu of an icon button: change its colour, or open the
-    // Element visibility list on its row, where it is hidden by its box.
+    // Right-click menu of an icon button: change its colour, change the
+    // size of the icons, or open the Element visibility list on its row,
+    // where it is hidden by its box.
     // Shared with the note toolbar (js/toolbar-icon-colors.js).
     // ------------------------------------------------------------------
 
@@ -281,8 +321,10 @@
         menuOwner = null;
     }
 
+    // The entries, and the size slider between them, in the order the arrow
+    // keys walk them.
     function menuItems() {
-        return menuEl ? Array.prototype.slice.call(menuEl.querySelectorAll('.icon-context-menu-item')) : [];
+        return menuEl ? Array.prototype.slice.call(menuEl.querySelectorAll('.icon-context-menu-item, .icon-context-menu-slider-input')) : [];
     }
 
     function getMenu() {
@@ -291,11 +333,17 @@
         menuEl.id = 'iconContextMenu';
         menuEl.setAttribute('role', 'menu');
         menuEl.hidden = true;
-        // Keep the note's caret and selection where they are.
-        menuEl.addEventListener('mousedown', function (event) { event.preventDefault(); });
+        // Keep the note's caret and selection where they are. The size
+        // slider is left alone: it needs its mousedown to be dragged.
+        menuEl.addEventListener('mousedown', function (event) {
+            if (event.target.closest && event.target.closest('.icon-context-menu-slider-input')) return;
+            event.preventDefault();
+        });
         menuEl.addEventListener('contextmenu', function (event) { event.preventDefault(); });
         menuEl.addEventListener('keydown', function (event) {
-            // Escape is handled by the capture listener in init().
+            // Escape is handled by the capture listener in init(). On the
+            // size slider, up and down still move between the rows; left and
+            // right change the size.
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 var items = menuItems();
                 if (!items.length) return;
@@ -330,6 +378,120 @@
         menu.appendChild(item);
     }
 
+    // ------------------------------------------------------------------
+    // Size slider of the menu: the icon scale the Settings page sets with
+    // its own slider (Display > Index icon scaling / Icon sidebar icon
+    // scaling), kept in this browser. Moving it resizes the icons at once.
+    // ------------------------------------------------------------------
+
+    var SCALE_MIN = 0.5;
+    var SCALE_MAX = 2;
+    var SCALE_STEP = 0.1;
+    var sizeStore = window.__poznoteUserStorage || window.localStorage;
+
+    function readScale(key) {
+        var value = parseFloat(sizeStore.getItem(key) || '1');
+        if (!isFinite(value) || value <= 0) value = 1;
+        return Math.min(SCALE_MAX, Math.max(SCALE_MIN, value));
+    }
+
+    function formatScale(value) {
+        return value.toFixed(1) + 'x';
+    }
+
+    // The Settings card of the same scale, when it is on the page: the rail
+    // is on the Settings page too.
+    function syncSettingsControl(id, value) {
+        var input = id ? document.getElementById(id) : null;
+        if (!input) return;
+        input.value = value.toFixed(1);
+        var output = input.parentNode && input.parentNode.querySelector('output');
+        if (output) output.textContent = formatScale(value);
+    }
+
+    /**
+     * size.storageKey       browser storage key of the scale
+     * size.apply()          repaints the icons from the stored value
+     * size.hint             tooltip of the label: which icons it sizes
+     * size.settingsControl  id of the Settings slider of the same scale
+     */
+    function addSizeSlider(menu, size) {
+        var labelId = 'iconContextMenuSizeLabel';
+        var inputId = 'iconContextMenuSizeInput';
+        var value = readScale(size.storageKey);
+
+        var row = document.createElement('div');
+        row.className = 'icon-context-menu-slider';
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-labelledby', labelId);
+
+        var head = document.createElement('div');
+        head.className = 'icon-context-menu-slider-head';
+        var icon = document.createElement('i');
+        icon.className = 'lucide lucide-maximize-2';
+        icon.setAttribute('aria-hidden', 'true');
+        head.appendChild(icon);
+        var label = document.createElement('span');
+        label.id = labelId;
+        label.textContent = config.menuIconSize || 'Icon size';
+        if (size.hint) label.title = size.hint;
+        head.appendChild(label);
+        var output = document.createElement('output');
+        output.className = 'icon-context-menu-slider-value';
+        output.setAttribute('for', inputId);
+        head.appendChild(output);
+        var reset = document.createElement('button');
+        reset.type = 'button';
+        reset.className = 'icon-context-menu-slider-reset';
+        var resetLabel = config.menuIconSizeReset || 'Reset to default';
+        reset.title = resetLabel;
+        reset.setAttribute('aria-label', resetLabel);
+        var resetIcon = document.createElement('i');
+        resetIcon.className = 'lucide lucide-rotate-ccw';
+        resetIcon.setAttribute('aria-hidden', 'true');
+        reset.appendChild(resetIcon);
+        head.appendChild(reset);
+        row.appendChild(head);
+
+        var input = document.createElement('input');
+        input.type = 'range';
+        input.id = inputId;
+        input.className = 'icon-context-menu-slider-input';
+        input.min = String(SCALE_MIN);
+        input.max = String(SCALE_MAX);
+        input.step = String(SCALE_STEP);
+        input.value = value.toFixed(1);
+        input.setAttribute('aria-labelledby', labelId);
+        row.appendChild(input);
+
+        function paint(next) {
+            output.textContent = formatScale(next);
+            reset.hidden = next === 1;
+        }
+
+        function setScale(next) {
+            next = Math.min(SCALE_MAX, Math.max(SCALE_MIN, Math.round(next * 10) / 10));
+            sizeStore.setItem(size.storageKey, next.toFixed(1));
+            if (typeof size.apply === 'function') size.apply(next);
+            syncSettingsControl(size.settingsControl, next);
+            paint(next);
+        }
+
+        input.addEventListener('input', function () {
+            setScale(parseFloat(input.value));
+        });
+        reset.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            input.value = '1.0';
+            setScale(1);
+            input.focus();
+        });
+
+        paint(value);
+        menu.appendChild(row);
+    }
+
     /**
      * Opens the "Element visibility" list on the row of one key, where the
      * reader hides it (or shows it again) by its box: nothing is hidden
@@ -346,9 +508,23 @@
         window.location.href = 'settings.php?open=ui-customization';
     }
 
+    // The same list opened on a whole section, unfolded, the others folded,
+    // for a right-click that names no element (the rail's empty space).
+    function revealUiSection(sectionId) {
+        var panel = window.PoznoteUiCustomizationPanel;
+        if (panel && typeof panel.openSection === 'function' && typeof panel.hasSection === 'function' && panel.hasSection(sectionId)) {
+            panel.openSection(sectionId);
+            return;
+        }
+        window.location.href = 'settings.php?open=ui-customization';
+    }
+
     /**
      * Show the menu for a right-clicked button.
      * options.onColor  opens the colour modal
+     * options.size     a size slider (addSizeSlider())
+     * options.visibilitySection  section of the Element visibility list the
+     *                  entry opens when there is no hideKey
      * options.hideKey  UI Customization key that hides the button, '' when
      *                  the button cannot be hidden: its "Element visibility"
      *                  entry opens the list on that row (left out when '')
@@ -378,9 +554,16 @@
         if (typeof options.onColor === 'function') {
             addMenuItem(menu, 'lucide-palette', config.menuChangeColor || 'Change icon color', options.onColor);
         }
+        if (options.size && options.size.storageKey) {
+            addSizeSlider(menu, options.size);
+        }
         if (options.hideKey) {
             addMenuItem(menu, 'lucide-eye-off', config.menuElementVisibility || 'Element visibility', function () {
                 revealUiKey(options.hideKey);
+            });
+        } else if (options.visibilitySection) {
+            addMenuItem(menu, 'lucide-eye-off', config.menuElementVisibility || 'Element visibility', function () {
+                revealUiSection(options.visibilitySection);
             });
         }
         if (typeof options.onCustomize === 'function') {
@@ -423,7 +606,7 @@
     };
 
     // Right-click menu for any other icon button.
-    // openContextMenu(event, button, { items: [{ icon, label, run }], onColor(), hideKey, onCustomize() })
+    // openContextMenu(event, button, { items: [{ icon, label, run }], onColor(), size: { storageKey, apply(), hint, settingsControl }, hideKey, onCustomize() })
     window.PoznoteIconContextMenu = {
         open: openContextMenu,
         close: function () { closeContextMenu(false); },

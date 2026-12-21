@@ -568,6 +568,11 @@ window.PoznoteIconSidebarColorsConfig = <?php echo json_encode([
         array_keys(poznoteGetNonHideableUiKeys())
     ))),
     'menuChangeColor' => t('modals.icon_sidebar_order.change_color', [], 'Change icon color'),
+    // Size slider of the same menu: the icon scales of Settings > Display
+    'menuIconSize' => t('modals.icon_sidebar_order.icon_size', [], 'Icon size'),
+    'menuIconSizeReset' => t('page_menu.width_reset', [], 'Reset to default'),
+    'menuIconSizeRailHint' => t('settings.card_help.icon_rail_scale', [], 'Adjust the size of the icons in the icon sidebar.'),
+    'menuIconSizeToolbarHint' => t('modals.icon_sidebar_order.icon_size_toolbar_hint', [], 'Sizes all the icons of the notes page: this toolbar, the notes list and the search bar.'),
     'menuCustomize' => t('common.customize_menu', [], 'Customize this menu'),
     'menuElementVisibility' => t('modals.ui_customization.panel_title', [], 'Element visibility'),
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;

@@ -202,6 +202,7 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:search-bar-container" checked><span><?php echo t_h('modals.ui_customization.index_search_bar', [], 'Search bar'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:sidebarSortBtn" checked><span><?php echo t_h('sort.header', [], 'Sort by'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:sidebarTreeIndentSlider" checked><span><?php echo t_h('sidebar.tree_indent', [], 'Tree indentation'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:sidebarTreeRowSpacingSlider" checked><span><?php echo t_h('sidebar.tree_row_spacing', [], 'Row spacing'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:sidebarFollowNoteBtn" checked><span><?php echo t_h('sidebar.follow_note', [], 'Follow the open note'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:sidebarLockAllBtn" checked><span><?php echo t_h('note_lock.lock_all', [], 'Lock all notes against editing'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="card:sidebarExpandFoldersBtn" checked><span><?php echo t_h('sidebar.expand_all_folders', [], 'Expand all folders'); ?></span></label>
@@ -410,6 +411,10 @@ if (!function_exists('poznoteUiCustomizationSectionHeader')) {
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:outline-panel" checked><span><?php echo t_h('common.outline.title', [], 'Outline'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-scrollbar" checked><span><?php echo t_h('modals.ui_customization.note_scrollbar', [], 'Note scrollbar'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-scroll-arrows" checked><span><?php echo t_h('modals.ui_customization.note_scroll_arrows', [], 'Scroll to top and bottom arrows'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-folder-icon" checked><span><?php echo t_h('modals.folder.change_folder', [], 'Change folder'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-folder-path" checked><span><?php echo t_h('modals.ui_customization.note_folder_path', [], 'Folder path'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-tags-icon" checked><span><?php echo t_h('tags.manage_note_tags', [], 'Manage note tags'); ?></span></label>
+    <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-tags-input" checked><span><?php echo t_h('modals.ui_customization.note_tags_input', [], 'Add tags field'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-section-link" checked><span><?php echo t_h('modals.ui_customization.note_section_link', [], 'Copy section link icon on headings'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:note-icons" checked><span><?php echo t_h('display.cards.show_note_icons', [], 'Show note icons'); ?></span></label>
     <label class="ui-custom-item"><input type="checkbox" data-ui-key="panel:backlinks-mentions" checked><span><?php echo t_h('modals.ui_customization.backlinks_mentions', [], 'Text around each backlink'); ?></span></label>

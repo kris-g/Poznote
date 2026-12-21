@@ -498,6 +498,16 @@ function poznotePanelUiSelectors(): array {
         'note-stats-lines' => '.note-sub-stat-lines',
         'note-id' => '.note-sub-id',
         'note-info-icon' => '.note-sub-info',
+        // The two icons of the row above the title (note_display.php): the
+        // folder one opens Change folder, the tag one Manage note tags. The
+        // tags stay. Next to the folder icon, the folder path (breadcrumb, or
+        // the plain name of a note outside any folder), one key of its own.
+        'note-folder-icon' => '.note-tags-row .icon_folder',
+        'note-folder-path' => '.note-tags-row .folder_name',
+        'note-tags-icon' => '.note-tags-row .icon_tag',
+        // The "Add tags..." field after the tags: they can still be added
+        // from the Manage note tags window.
+        'note-tags-input' => '.note-tags-row .tag-input',
         // The icon that copies a link to one section of the note
         // (js/note-section-link.js): the one on the hovered heading and the
         // one on each outline row, hidden together.

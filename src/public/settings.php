@@ -1249,7 +1249,7 @@ $localRestoreCardVisible = !empty(LocalBackupService::restorePageBackups());
             </div>
 
             <!-- Index Icon Scale: a slider in the row -->
-            <div class="home-card settings-inline-card" id="index-icon-scale-card">
+            <div class="home-card settings-inline-card settings-card-stacks" id="index-icon-scale-card">
                 <span class="setting-help" data-tooltip="<?php echo t_h('settings.card_help.index_icon_scale', [], 'Adjust the size of the icons in the note list.'); ?>"><i class="lucide lucide-help-circle"></i></span>
                 <div class="home-card-icon">
                     <i class="lucide lucide-maximize-2"></i>
@@ -1264,7 +1264,7 @@ $localRestoreCardVisible = !empty(LocalBackupService::restorePageBackups());
             </div>
 
             <!-- Icon sidebar icon scale: the same slider for the rail on the far left -->
-            <div class="home-card settings-inline-card" id="icon-rail-scale-card">
+            <div class="home-card settings-inline-card settings-card-stacks" id="icon-rail-scale-card">
                 <span class="setting-help" data-tooltip="<?php echo t_h('settings.card_help.icon_rail_scale', [], 'Adjust the size of the icons in the icon sidebar.'); ?>"><i class="lucide lucide-help-circle"></i></span>
                 <div class="home-card-icon">
                     <i class="lucide lucide-maximize-2"></i>

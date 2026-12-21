@@ -1075,17 +1075,25 @@ html[data-theme='dark'] .settings-collapse-all:hover {
         font-size: 15px;
     }
 
+    /* The title keeps its natural width (three lines at most) and the badge or
+       control next to it goes to a line of its own, at the right, when the
+       two do not fit side by side: a title cut to "Change…" or "Revisio"
+       no longer says what the row is. */
     .settings-with-nav .home-card-content {
         flex: 1;
         flex-direction: row;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
+        row-gap: 4px;
         min-width: 0;
     }
 
     .settings-with-nav .home-card-title {
-        -webkit-line-clamp: 1;
-        line-clamp: 1;
+        flex: 1 0 auto;
+        max-width: 100%;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
     }
 
     /* Status badges move to the right edge of the row */
@@ -2094,12 +2102,26 @@ html[data-theme='dark'] body:has(> .settings-shell.settings-subpage) {
 
     .settings-with-nav .settings-card-stacks .home-card-title {
         flex-basis: 100%;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
     }
 
     .settings-with-nav .settings-card-stacks .home-card-content > .settings-inline-control {
         margin-left: 0;
+    }
+
+    /* The two icon scaling sliders: their titles differ only at their end,
+       so the slider goes under the title and takes the row's width */
+    .settings-with-nav .settings-card-stacks .home-card-content > .settings-inline-range {
+        flex: 1 1 100%;
+        min-width: 0;
+        margin-left: 0;
+    }
+
+    .settings-with-nav .settings-card-stacks .settings-inline-range input[type="range"] {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
     }
 
     /* The eight badges of the Font size card: on a line of their own under

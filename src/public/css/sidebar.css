@@ -173,6 +173,15 @@
     margin: 2px 0;
 }
 
+/* Under Favorites or Recent notes, 3px above the rule (5px until
+   2026-12-21, the space their contents used to keep under them,
+   css/folders/content.css), set here so the Recent notes title follows the
+   row spacing like any row. 3px under it too (css/drag-drop.css). */
+.tree-pinned-top > .folder-header:not([hidden]) + .notes-list-actions,
+.tree-pinned-top > .folder-header:not([hidden]) + .folder-header[hidden] + .notes-list-actions {
+    margin-top: 3px;
+}
+
 .notes-list-actions::before {
     content: "";
     flex: 1 1 auto;
@@ -255,7 +264,21 @@
 
 .links_arbo_left {
     padding: 8px 10px;
-    margin: 4px 0 0 0;
+    /* The account's "Row spacing" (--pz-tree-row-spacing, css/tokens.css) */
+    margin: var(--pz-tree-row-spacing, 4px) 0 0 0;
+}
+
+/* ...except as the first row under the rule that ends the Favorites /
+   Recent notes block (.tree-pinned-top): 3px under the rule, its own 2px
+   margin plus this 1px, which does not collapse into it (css/drag-drop.css
+   gives a folder row the same 3px). Its "..." toggle follows
+   (css/tabs.css). */
+.tree-pinned-top ~ .note-list-item:not(.tree-pinned-top ~ :is(.folder-header, .note-list-item) ~ *) > a.links_arbo_left {
+    margin-top: 1px;
+}
+
+.tree-pinned-top ~ .note-list-item:not(.tree-pinned-top ~ :is(.folder-header, .note-list-item) ~ *) > .note-actions {
+    top: 1px;
 }
 
 .links_arbo_left .note-title {
@@ -337,10 +360,13 @@
     color: var(--pz-accent-text) !important;
 }
 
-/* Notes without folder - indent to align with folder items */
+/* Notes without folder - indent to align with folder items: 6px, the
+   padding of a folder row (.folder-toggle, css/drag-drop.css), so a root
+   note's icon starts on the same pixel as a root folder's (7px put it one
+   pixel to the right, 2026-12-21). */
 .links_arbo_left.note-without-folder {
     margin-left: 0px !important;
-    padding-left: 7px !important;
+    padding-left: 6px !important;
 }
 
 /* Hover effect: keep text metrics stable while changing only the color */

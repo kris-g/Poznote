@@ -312,6 +312,7 @@ $settings = [
     'note_font_size' => '15',
     'sidebar_font_size' => '13',
     'sidebar_tree_indent' => '',
+    'sidebar_tree_row_spacing' => '',
     'attachment_preview_size' => '',
     'center_note_content' => '0',
     'show_note_created' => false,
@@ -360,7 +361,7 @@ $settings = [
 ];
 
 try {
-    $stmt = $con->query("SELECT key, value FROM settings WHERE key IN ('note_font_size', 'sidebar_font_size', 'sidebar_tree_indent', 'attachment_preview_size', 'center_note_content', 'show_note_created', 'show_note_icons', 'hide_folder_actions', 'note_list_sort', 'notes_without_folders_after_folders', 'folder_icon_opens_kanban', 'folder_count_parentheses', 'code_block_word_wrap', 'code_block_line_numbers', 'code_block_collapsed_lines', 'code_block_pinned_actions', 'markdown_split_card_view', 'markdown_split_preview_left', 'markdown_heading_underline', 'markdown_editor_word_wrap', 'markdown_live_editing', 'markdown_colored', 'markdown_colored_custom', 'attachment_previews_in_note', 'attachments_show_inserted_images', 'attachments_at_bottom', 'attachments_single_line', 'attachment_links_as_cards', 'backlinks_at_bottom', 'note_virtual_space', 'note_link_preview', 'default_image_border_no_padding', 'spellcheck_html_notes', 'note_autocapitalize', 'highlight_current_folder_tree', 'folder_tree_dim_level', 'markdown_default_view_mode', 'markdown_new_note_view_mode', 'markdown_live_show_syntax', 'markdown_view_cycle', 'sidebar_offline_marks', 'favorites_sort', 'favorites_icon_color', 'tab_follows_note', 'sidebar_follow_note', 'sidebar_follow_note_cases')");
+    $stmt = $con->query("SELECT key, value FROM settings WHERE key IN ('note_font_size', 'sidebar_font_size', 'sidebar_tree_indent', 'sidebar_tree_row_spacing', 'attachment_preview_size', 'center_note_content', 'show_note_created', 'show_note_icons', 'hide_folder_actions', 'note_list_sort', 'notes_without_folders_after_folders', 'folder_icon_opens_kanban', 'folder_count_parentheses', 'code_block_word_wrap', 'code_block_line_numbers', 'code_block_collapsed_lines', 'code_block_pinned_actions', 'markdown_split_card_view', 'markdown_split_preview_left', 'markdown_heading_underline', 'markdown_editor_word_wrap', 'markdown_live_editing', 'markdown_colored', 'markdown_colored_custom', 'attachment_previews_in_note', 'attachments_show_inserted_images', 'attachments_at_bottom', 'attachments_single_line', 'attachment_links_as_cards', 'backlinks_at_bottom', 'note_virtual_space', 'note_link_preview', 'default_image_border_no_padding', 'spellcheck_html_notes', 'note_autocapitalize', 'highlight_current_folder_tree', 'folder_tree_dim_level', 'markdown_default_view_mode', 'markdown_new_note_view_mode', 'markdown_live_show_syntax', 'markdown_view_cycle', 'sidebar_offline_marks', 'favorites_sort', 'favorites_icon_color', 'tab_follows_note', 'sidebar_follow_note', 'sidebar_follow_note_cases')");
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $settings[$row['key']] = $row['value'];
     }
@@ -375,6 +376,9 @@ $sidebar_font_size = ($settings['sidebar_font_size'] !== '' && $settings['sideba
 // Step of one level of the notes tree, in px (lib/tree-indent.php,
 // css/folders/content.css)
 $sidebar_tree_indent = poznoteTreeIndent($settings['sidebar_tree_indent']);
+// Space between the rows of the notes tree, in px (lib/tree-row-spacing.php,
+// css/sidebar.css and css/drag-drop.css)
+$sidebar_tree_row_spacing = poznoteTreeRowSpacing($settings['sidebar_tree_row_spacing']);
 // Width of an attachment preview tile, in px (lib/attachment-preview-size.php),
 // set from the attachment right-click menu (js/note-attachment-menu.js)
 $attachment_preview_size = poznoteAttachmentPreviewSize($settings['attachment_preview_size']);
@@ -568,7 +572,7 @@ if ($center_note_content_enabled && $width_value !== '1' && $width_value !== 'tr
     <!-- Dark-mode stylesheets are served concatenated (same order as the css/dark-mode/ sources) -->
     <link type="text/css" rel="stylesheet" href="dark_mode_css.php?v=<?php echo $v; ?>"/>
     <link type="text/css" rel="stylesheet" href="js/katex/katex.min.css?v=<?php echo $v; ?>"/>
-    <style>:root { --note-font-size: <?php echo htmlspecialchars($note_font_size, ENT_QUOTES); ?>px; --sidebar-font-size: <?php echo htmlspecialchars($sidebar_font_size, ENT_QUOTES); ?>px; --pz-tree-indent: <?php echo (int)$sidebar_tree_indent; ?>px; --pz-attachment-preview-size: <?php echo (int)$attachment_preview_size; ?>px; --note-max-width: <?php echo htmlspecialchars($note_max_width, ENT_QUOTES); ?>; }</style>
+    <style>:root { --note-font-size: <?php echo htmlspecialchars($note_font_size, ENT_QUOTES); ?>px; --sidebar-font-size: <?php echo htmlspecialchars($sidebar_font_size, ENT_QUOTES); ?>px; --pz-tree-indent: <?php echo (int)$sidebar_tree_indent; ?>px; --pz-tree-row-spacing: <?php echo (int)$sidebar_tree_row_spacing; ?>px; --pz-attachment-preview-size: <?php echo (int)$attachment_preview_size; ?>px; --note-max-width: <?php echo htmlspecialchars($note_max_width, ENT_QUOTES); ?>; }</style>
     <?php poznoteRenderUiCustomizationBootstrap(); ?>
     <?php poznoteRenderToolbarIconColorsBootstrap(); ?>
     <!-- Editor/toolbar modules served as one concatenated deferred bundle
@@ -1043,7 +1047,7 @@ $whats_new_preview_since = $whats_new_preview ? trim((string)@file_get_contents(
         $treeIndentLabel = t_h('sidebar.tree_indent', [], 'Tree indentation');
         $treeIndentReset = t_h('page_menu.width_reset', [], 'Reset to default');
         $treeOptionsGroups[] = '<div id="sidebarTreeIndentSlider" class="folder-actions-menu-slider" role="group" aria-labelledby="sidebarTreeIndentLabel"'
-            . ' data-default="' . POZNOTE_TREE_INDENT_DEFAULT . '" data-min="' . POZNOTE_TREE_INDENT_MIN . '" data-max="' . POZNOTE_TREE_INDENT_MAX . '">'
+            . ' data-setting="sidebar_tree_indent" data-css-var="--pz-tree-indent" data-default="' . POZNOTE_TREE_INDENT_DEFAULT . '" data-min="' . POZNOTE_TREE_INDENT_MIN . '" data-max="' . POZNOTE_TREE_INDENT_MAX . '">'
             . '<div class="folder-actions-menu-slider-head">'
             . '<i class="lucide lucide-indent-increase"></i>'
             . '<span id="sidebarTreeIndentLabel" title="' . t_h('sidebar.tree_indent_hint', [], 'How far each level of folders and notes is indented in the notes list.') . '">' . $treeIndentLabel . '</span>'
@@ -1053,6 +1057,27 @@ $whats_new_preview_since = $whats_new_preview ? trim((string)@file_get_contents(
             . '</button>'
             . '</div>'
             . '<input type="range" id="sidebarTreeIndentInput" class="folder-actions-menu-slider-input" min="' . POZNOTE_TREE_INDENT_MIN . '" max="' . POZNOTE_TREE_INDENT_MAX . '" step="1" value="' . (int)$sidebar_tree_indent . '" aria-labelledby="sidebarTreeIndentLabel">'
+            . '</div>';
+    }
+
+    // Space between the tree's rows (sidebar_tree_row_spacing,
+    // lib/tree-row-spacing.php): the same slider row, right under the
+    // indentation, handled by the same js/tree-indent-slider.js. The row
+    // carries the card:sidebarTreeRowSpacingSlider id of Element visibility.
+    if ($canWriteAccountSettings) {
+        $treeRowSpacingLabel = t_h('sidebar.tree_row_spacing', [], 'Row spacing');
+        $treeRowSpacingReset = t_h('page_menu.width_reset', [], 'Reset to default');
+        $treeOptionsGroups[] = '<div id="sidebarTreeRowSpacingSlider" class="folder-actions-menu-slider" role="group" aria-labelledby="sidebarTreeRowSpacingLabel"'
+            . ' data-setting="sidebar_tree_row_spacing" data-css-var="--pz-tree-row-spacing" data-default="' . POZNOTE_TREE_ROW_SPACING_DEFAULT . '" data-min="' . POZNOTE_TREE_ROW_SPACING_MIN . '" data-max="' . POZNOTE_TREE_ROW_SPACING_MAX . '">'
+            . '<div class="folder-actions-menu-slider-head">'
+            . '<i class="lucide lucide-move-vertical"></i>'
+            . '<span id="sidebarTreeRowSpacingLabel" title="' . t_h('sidebar.tree_row_spacing_hint', [], 'How much space separates the rows of folders and notes in the notes list.') . '">' . $treeRowSpacingLabel . '</span>'
+            . '<output class="folder-actions-menu-slider-value" for="sidebarTreeRowSpacingInput">' . (int)$sidebar_tree_row_spacing . ' px</output>'
+            . '<button type="button" class="folder-actions-menu-slider-reset"' . ((int)$sidebar_tree_row_spacing === POZNOTE_TREE_ROW_SPACING_DEFAULT ? ' hidden' : '') . ' title="' . $treeRowSpacingReset . '" aria-label="' . $treeRowSpacingReset . '">'
+            . '<i class="lucide lucide-rotate-ccw"></i>'
+            . '</button>'
+            . '</div>'
+            . '<input type="range" id="sidebarTreeRowSpacingInput" class="folder-actions-menu-slider-input" min="' . POZNOTE_TREE_ROW_SPACING_MIN . '" max="' . POZNOTE_TREE_ROW_SPACING_MAX . '" step="1" value="' . (int)$sidebar_tree_row_spacing . '" aria-labelledby="sidebarTreeRowSpacingLabel">'
             . '</div>';
     }
 

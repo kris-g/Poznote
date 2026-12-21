@@ -447,6 +447,10 @@
         'note-stats-lines': '.note-sub-stat-lines',
         'note-id': '.note-sub-id',
         'note-info-icon': '.note-sub-info',
+        'note-folder-icon': '.note-tags-row .icon_folder',
+        'note-folder-path': '.note-tags-row .folder_name',
+        'note-tags-icon': '.note-tags-row .icon_tag',
+        'note-tags-input': '.note-tags-row .tag-input',
         // The icon that copies a link to one section of the note
         // (js/note-section-link.js): the one on the hovered heading and the
         // one on each outline row, hidden together.

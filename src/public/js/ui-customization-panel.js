@@ -987,6 +987,17 @@
                 revealSection(sectionId);
                 return;
             }
+            // On a phone, over the notes list (not the note), the entry of
+            // the "..." menu opens the panel on the Sidebar section: the list
+            // on screen is what the reader came to adjust.
+            if (!isOpen()
+                && window.matchMedia('(max-width: 800px)').matches
+                && !document.body.classList.contains('note-open')
+                && panel.querySelector('[data-ui-section-id="sidebar"]')) {
+                setOpen(true);
+                revealSection('sidebar');
+                return;
+            }
             setOpen(!isOpen());
         });
 

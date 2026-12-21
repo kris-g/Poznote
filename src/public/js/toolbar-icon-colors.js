@@ -159,8 +159,17 @@
         if (!key) return;
 
         event.preventDefault();
+        var config = window.PoznoteIconSidebarColorsConfig || {};
         menu.open(event, target, {
             hideKey: hideKeyOf(key),
+            // The notes page icon scale of Settings (Index icon scaling,
+            // js/index-icon-scale-settings.js), kept in this browser: it
+            // sizes this toolbar with the other icons of the page.
+            size: typeof window.applyIndexIconScale === 'function' ? {
+                storageKey: 'index_icon_scale',
+                hint: config.menuIconSizeToolbarHint || '',
+                apply: function (scale) { window.applyIndexIconScale(String(scale)); }
+            } : null,
             onColor: function () {
                 modal.open({
                     color: colors[key] || '',

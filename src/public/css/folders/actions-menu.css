@@ -244,8 +244,9 @@ body.folder-actions-always-visible .folder-toggle .folder-actions i {
 }
 
 /* A slider row of the tree's View options menu (#sidebarTreeIndentSlider,
-   index.php, js/tree-indent-slider.js): the icon, the name, the value and a
-   reset button where an entry has its icon and label, the slider under them.
+   #sidebarTreeRowSpacingSlider, index.php, js/tree-indent-slider.js): the
+   icon, the name, the value and a reset button where an entry has its icon
+   and label, the slider under them.
    A row, not an entry: no hover ground and no pointer. */
 .folder-actions-menu-slider {
     display: flex;

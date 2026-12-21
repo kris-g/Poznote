@@ -39,6 +39,22 @@ function sanitizeAttributes($attrs, $allowedAttrs, $booleanAttrs = []) {
 }
 
 /**
+ * A <video> or <audio> tag written in Markdown is kept only when its source is
+ * an http(s) address or a path (/, ./, ../), the rule of js/markdown-parser.js:
+ * the preview and a public share must agree on what a note shows.
+ */
+function markdownMediaSourceAllowed($attrs) {
+    if (preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $attrs, $m) !== 1) {
+        return false;
+    }
+    $src = $m[1];
+    return preg_match('#^https?://#i', $src) === 1
+        || strpos($src, '/') === 0
+        || strpos($src, './') === 0
+        || strpos($src, '../') === 0;
+}
+
+/**
  * Attributes kept on raw <details>/<summary>/<u> tags written in Markdown.
  * Only `class` (safe token characters) and, for <details>, the boolean `open`
  * survive: everything else (inline event handlers, style, id, ...) is dropped
@@ -1578,6 +1594,9 @@ function parseMarkdown($text, array $options = []) {
     // Protect video tags (for MP4 embeds and other video formats)
     $text = preg_replace_callback('/<video\s+([^>]*)>\s*<\/video>/is', function($matches) use (&$protectedElements, &$protectedIndex) {
         $attrs = $matches[1];
+        if (!markdownMediaSourceAllowed($attrs)) {
+            return $matches[0];
+        }
         $placeholder = "\x00PVIDEO" . $protectedIndex . "\x00";
         
         $allowedAttrs = ['src', 'width', 'height', 'preload', 'poster', 'class', 'style', 'controls', 'muted', 'playsinline', 'loop', 'autoplay'];
@@ -1593,6 +1612,9 @@ function parseMarkdown($text, array $options = []) {
     // Protect audio tags (for MP3, WAV, and other audio formats)
     $text = preg_replace_callback('/<audio\s+([^>]*)>\s*<\/audio>/is', function($matches) use (&$protectedElements, &$protectedIndex) {
         $attrs = $matches[1];
+        if (!markdownMediaSourceAllowed($attrs)) {
+            return $matches[0];
+        }
         $placeholder = "\x00PAUDIO" . $protectedIndex . "\x00";
 
         $allowedAttrs = ['src', 'preload', 'class', 'style', 'controls', 'muted', 'loop', 'autoplay'];
@@ -1640,7 +1662,9 @@ function parseMarkdown($text, array $options = []) {
         // (an address stops at a placeholder and at an escaped < or >:
         // swallowing a protected span put its tag inside href="…", whose
         // quote then let the span's style write attributes of the link)
-        $text = preg_replace_callback('/((?:^|[\s(])[*_~]*)((?:https?:\/\/)(?:(?!&lt;|&gt;)[^\s<\x00])+)/m', function($matches) use (&$protectedUrls) {
+        // A paragraph's lines are joined with <br> before this runs, so an
+        // address that opens a line follows a <br>, not a space or ^
+        $text = preg_replace_callback('/((?:^|[\s(]|<br>)[*_~]*)((?:https?:\/\/)(?:(?!&lt;|&gt;)[^\s<\x00])+)/m', function($matches) use (&$protectedUrls) {
             $prefix = $matches[1];
             $url = $matches[2];
             // (the emphasis markers closing a format right behind the address
