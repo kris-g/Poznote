@@ -30,9 +30,9 @@
 
     function onContextMenu(event) {
         if (event.shiftKey) return;
-        // No right-click on a touch screen: a long press there drags tree
-        // rows (js/tree-touch-drag.js)
-        if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+        // On a touch screen this is the long press. The tree's long-press drag
+        // (js/tree-touch-drag.js) leaves the three-dot toggles alone, and the
+        // other icons are not in a tree row.
         if (typeof window.applyIndexIconScale !== 'function') return;
 
         var menu = window.PoznoteIconContextMenu;
