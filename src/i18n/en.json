@@ -2338,7 +2338,8 @@
       "pin": "Also show outside the menu",
       "unpin": "Show in the menu only",
       "failed": "The change could not be saved"
-    }
+    },
+    "toggle_details": "Details"
   },
   "image_menu": {
     "view_large": "Open",

@@ -1437,7 +1437,8 @@
       "pin": "Auch außerhalb des Menüs anzeigen",
       "unpin": "Nur im Menü anzeigen",
       "failed": "Die Änderung konnte nicht gespeichert werden"
-    }
+    },
+    "toggle_details": "Details"
   },
   "info": {
     "page_title": "Notiz-Informationen",

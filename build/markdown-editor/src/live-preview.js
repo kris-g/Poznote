@@ -173,6 +173,15 @@ function getToggles(doc) {
   for (let number = 1; number <= doc.lines; number++) {
     const line = doc.line(number)
     const text = line.text
+    // A <summary> is the title only when it comes first in the block, on
+    // the <details> line or as the next line that is not blank, the rule of
+    // the parsers (js/markdown-parser.js); anything else first and the block
+    // has no title of its own (#1894)
+    const waiting = open.length && open[open.length - 1].awaitingSummary ? open[open.length - 1] : null
+    if (waiting && !inFence && text.trim()) {
+      waiting.awaitingSummary = false
+      if (/^\s*<summary(?=[\s/>])/i.test(text)) waiting.summaryLine = number
+    }
     if (/^\s*(```|~~~)/.test(text)) {
       inFence = !inFence
       continue
@@ -181,21 +190,30 @@ function getToggles(doc) {
 
     const opening = /<details\b([^>]*)>/i.exec(text)
     if (opening) {
+      const after = text.slice(opening.index + opening[0].length)
+      const summaryHere = /^\s*<summary(?=[\s/>])/i.test(after)
       open.push({
         from: line.from,
         firstLine: number,
-        summaryLine: 0,
+        summaryLine: summaryHere ? number : 0,
         lastLine: 0,
+        implicitTitle: false,
+        awaitingSummary: !summaryHere && !after.trim(),
         openByDefault: /(^|\s)open(\s|=|$)/i.test(opening[1])
       })
-    }
-    if (open.length && !open[open.length - 1].summaryLine && /<summary\b/i.test(text)) {
-      open[open.length - 1].summaryLine = number
     }
     if (/<\/details\s*>/i.test(text) && open.length) {
       const toggle = open.pop()
       toggle.lastLine = number
-      if (toggle.summaryLine) toggles.push(toggle)
+      // A <details> written by hand with no <summary> (pasted from GitHub,
+      // Obsidian...): its own line is the title line, showing the title a
+      // browser gives it, "Details", as the preview does (#1894)
+      if (!toggle.summaryLine) {
+        toggle.summaryLine = toggle.firstLine
+        toggle.implicitTitle = true
+      }
+      delete toggle.awaitingSummary
+      toggles.push(toggle)
     }
   }
 
@@ -667,6 +685,21 @@ class LineBreakWidget extends WidgetType {
   ignoreEvent() { return false }
 }
 const lineBreakDecoration = Decoration.widget({ widget: new LineBreakWidget(), side: 1 })
+
+// The title of a toggle written with no <summary> (#1894): not in the source,
+// so it is drawn, and a click on it puts the caret on the line, which brings
+// the source back to be edited
+class ToggleDefaultTitleWidget extends WidgetType {
+  eq() { return true }
+  toDOM() {
+    const span = document.createElement('span')
+    span.className = 'cm-live-toggle-default-title'
+    span.textContent = window.t ? window.t('editor.toggle_details', null, 'Details') : 'Details'
+    return span
+  }
+  ignoreEvent() { return false }
+}
+const toggleDefaultTitleDecoration = Decoration.widget({ widget: new ToggleDefaultTitleWidget(), side: 1 })
 
 // The spacing of the preview, which a public share renders too: what each
 // line is part of, so that css/markdown.css can give the space between two
@@ -1675,7 +1708,8 @@ function buildLivePreviewDecorations(view, armedPair, pendingFormat) {
         }
 
         if (number === toggle.summaryLine) {
-          const level = toggleHeadingLevel(doc, toggle)
+          if (toggle.implicitTitle && !rest.trim()) decorations.push(toggleDefaultTitleDecoration.range(line.to))
+          const level = toggle.implicitTitle ? 0 : toggleHeadingLevel(doc, toggle)
           const header = level
             ? Decoration.line({ class: 'cm-live-toggle-header cm-live-toggle-h' + level + (isOpen ? ' cm-live-toggle-open' : '') })
             : (isOpen ? toggleHeaderOpenDecoration : toggleHeaderClosedDecoration)

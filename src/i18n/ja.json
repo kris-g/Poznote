@@ -2338,7 +2338,8 @@
       "pin": "メニューの外にも表示",
       "unpin": "メニュー内にのみ表示",
       "failed": "変更を保存できませんでした"
-    }
+    },
+    "toggle_details": "詳細"
   },
   "image_menu": {
     "view_large": "開く",

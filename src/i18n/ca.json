@@ -2338,7 +2338,8 @@
       "pin": "Mostra també fora del menú",
       "unpin": "Mostra només al menú",
       "failed": "No s'ha pogut desar el canvi"
-    }
+    },
+    "toggle_details": "Detalls"
   },
   "image_menu": {
     "view_large": "Obre",

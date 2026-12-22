@@ -1435,7 +1435,8 @@
       "pin": "同时在菜单外显示",
       "unpin": "仅在菜单中显示",
       "failed": "无法保存更改"
-    }
+    },
+    "toggle_details": "详细信息"
   },
   "info": {
     "page_title": "笔记信息",

@@ -1437,7 +1437,8 @@
       "pin": "Afficher aussi hors du menu",
       "unpin": "Afficher seulement dans le menu",
       "failed": "La modification n’a pas pu être enregistrée"
-    }
+    },
+    "toggle_details": "Détails"
   },
   "info": {
     "page_title": "Informations de la note",

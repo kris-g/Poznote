@@ -2338,7 +2338,8 @@
       "pin": "Ook buiten het menu tonen",
       "unpin": "Alleen in het menu tonen",
       "failed": "De wijziging kon niet worden opgeslagen"
-    }
+    },
+    "toggle_details": "Details"
   },
   "image_menu": {
     "view_large": "Openen",

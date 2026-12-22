@@ -1437,7 +1437,8 @@
       "pin": "Mostrar también fuera del menú",
       "unpin": "Mostrar solo en el menú",
       "failed": "No se pudo guardar el cambio"
-    }
+    },
+    "toggle_details": "Detalles"
   },
   "info": {
     "page_title": "Información de la nota",
