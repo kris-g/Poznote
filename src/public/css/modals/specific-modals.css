@@ -1508,6 +1508,15 @@
     font-weight: var(--pz-weight-semibold);
 }
 
+/* Line under "Code (no highlighting)": what that block allows */
+.code-block-language-item .code-block-language-hint {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: var(--pz-weight-normal);
+    color: var(--pz-text-muted);
+}
+
 /* "Remove the label", first in the list of a block that has one, set apart
    from the languages under it */
 .code-block-language-item.code-block-language-remove {

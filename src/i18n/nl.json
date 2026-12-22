@@ -2217,6 +2217,7 @@
       "remove_tag": "Tag verwijderen",
       "button": "De taal van dit codeblok wijzigen",
       "plain_code": "Code (geen markering)",
+      "plain_code_hint": "Geen automatische kleuren, maar je kunt delen van het blok markeren, vet maken, kleuren…",
       "no_match": "Geen overeenkomende taal",
       "change": "Tag wijzigen",
       "add": "Tag toevoegen"

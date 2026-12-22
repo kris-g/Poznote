@@ -2217,6 +2217,7 @@
       "remove_tag": "Remove the label",
       "button": "Change the language of this code block",
       "plain_code": "Code (no highlighting)",
+      "plain_code_hint": "No automatic colors, but you can highlight, bold, color… parts of the block.",
       "no_match": "No matching language",
       "change": "Change the label",
       "add": "Add a label"

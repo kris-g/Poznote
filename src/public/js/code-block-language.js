@@ -367,7 +367,8 @@
         }] : [];
         return removal.concat([{
             lang: 'code',
-            label: tl('editor.code_block_language.plain_code', 'Code (no highlighting)')
+            label: tl('editor.code_block_language.plain_code', 'Code (no highlighting)'),
+            hint: tl('editor.code_block_language.plain_code_hint', 'No automatic colors, but you can highlight, bold, color… parts of the block.')
         }], window.CODE_BLOCK_LANGUAGES || []);
     }
 
@@ -416,6 +417,13 @@
             }
 
             item.textContent = String(entry.label || '');
+            if (entry.hint) {
+                // What the plain ```code block offers instead of colours
+                var hint = document.createElement('span');
+                hint.className = 'code-block-language-hint';
+                hint.textContent = String(entry.hint);
+                item.appendChild(hint);
+            }
             container.appendChild(item);
         });
 

@@ -1316,6 +1316,7 @@
       "remove_tag": "Markierung entfernen",
       "button": "Die Sprache dieses Codeblocks ändern",
       "plain_code": "Code (ohne Hervorhebung)",
+      "plain_code_hint": "Keine automatische Hervorhebung, aber Sie können Teile des Blocks markieren, fett setzen, einfärben…",
       "no_match": "Keine passende Sprache",
       "change": "Markierung ändern",
       "add": "Markierung hinzufügen"
