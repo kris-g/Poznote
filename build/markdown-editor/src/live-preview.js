@@ -1753,9 +1753,26 @@ function buildLivePreviewDecorations(view, armedPair, pendingFormat) {
         const tagRegex = /<\/?(?:details|summary)\b[^>]*>/gi
         let rest = text
         let match
+        const tags = []
         while ((match = tagRegex.exec(text))) {
-          hide(line.from + match.index, line.from + match.index + match[0].length)
+          tags.push([line.from + match.index, line.from + match.index + match[0].length])
           rest = rest.replace(match[0], '')
+        }
+        // Rich text, a title with no text yet: its tags are all the line
+        // holds, so the caret had nowhere to be drawn and was lost when it
+        // reached the title. Like an empty aligned line, the tags keep a
+        // place in the layout, with a strut before </summary> for the caret.
+        const closeTag = number === toggle.summaryLine && !toggle.implicitTitle && !revealSyntax && !rest.trim()
+          ? /<\/summary\s*>/i.exec(text) : null
+        if (closeTag) {
+          const strutAt = line.from + closeTag.index
+          tags.forEach(([from, to]) => {
+            decorations.push(emptyPairMarker.range(from, to))
+            neverShown.push(squeezedMarker.range(from, to))
+          })
+          decorations.push(Decoration.widget({ widget: new EmptyPairWidget('toggle', ''), side: 1 }).range(strutAt))
+        } else {
+          tags.forEach(([from, to]) => hide(from, to))
         }
 
         if (number === toggle.summaryLine) {
@@ -5690,6 +5707,147 @@ const codeFenceCaretFilter = EditorState.transactionFilter.of(transaction => {
   return [transaction, { selection: { anchor: target }, sequential: true }]
 })
 
+// Rich text, a caret in what a toggle hides: the body of a folded one, the
+// closing lines of an open one (its blank line before </details> and that
+// line itself), or the <details> line above a title of its own. Those lines
+// have no height, so a caret there was drawn on top of what follows, or not
+// at all, and what was typed went into the tags: pasting a toggle at the end
+// of a note left the caret after </details>, and the next word became
+// "</details>word", breaking the toggle. A caret below the title goes past
+// the toggle, to the start of the line after it, or one opened after a
+// toggle that ends the note (as Arrow down out of a code block does), or
+// back to the end of what shows above (the title of a folded toggle, the
+// last line of an open one's body) when it came from below. One on the
+// <details> line goes to the title, or out above the toggle when it came
+// from the title. With the syntax revealed (Live preview) the caret brings
+// the toggle back as text, nothing to do.
+function toggleTitleCaret(doc, toggle) {
+  const title = doc.line(toggle.summaryLine)
+  const close = /<\/summary\s*>/i.exec(title.text)
+  return close ? title.from + close.index : title.to
+}
+
+function toggleHiddenSpans(doc, toggle, open) {
+  const spans = []
+  if (toggle.firstLine < toggle.summaryLine) {
+    const above = toggle.firstLine > 1 ? doc.line(toggle.firstLine - 1).to : null
+    spans.push({ from: doc.line(toggle.firstLine).from, to: doc.line(toggle.summaryLine).from - 1, down: toggleTitleCaret(doc, toggle), up: above, before: true })
+  }
+  if (toggle.summaryLine >= toggle.lastLine) return spans
+  const last = doc.line(toggle.lastLine)
+  if (!open) {
+    spans.push({ from: doc.line(toggle.summaryLine + 1).from, to: last.to, up: toggleTitleCaret(doc, toggle), outer: true })
+    return spans
+  }
+  if (/\S/.test(last.text.replace(/<\/details\s*>/gi, ''))) return spans
+  let first = toggle.lastLine
+  if (first - 1 > toggle.summaryLine && !doc.line(first - 1).text.trim()) first--
+  if (first - 1 > toggle.summaryLine) spans.push({ from: doc.line(first).from, to: last.to, up: doc.line(first - 1).to })
+  return spans
+}
+
+// A caret just after text leans back on it: leaning forward on a hidden tag
+// (the </summary> of a title), it was drawn against text of no size and had
+// no height
+function caretLeaningOnText(doc, pos) {
+  const before = pos > 0 ? doc.sliceString(pos - 1, pos) : ''
+  return EditorSelection.create([EditorSelection.cursor(pos, before && before !== '\n' && before !== '>' ? -1 : 1)])
+}
+
+const toggleHiddenCaretFilter = EditorState.transactionFilter.of(transaction => {
+  if (isSyntaxRevealed()) return transaction
+  // Typing in a title leaves the caret just before its squeezed </summary>,
+  // leaning forward on it: drawn against text of no size, it had no height
+  // until End. Leaning back on the typed text, it shows.
+  if (transaction.docChanged && transaction.isUserEvent('input.type')) {
+    const cursor = transaction.newSelection.main
+    if (transaction.newSelection.ranges.length === 1 && cursor.empty && cursor.assoc >= 0) {
+      const line = transaction.newDoc.lineAt(cursor.head)
+      const close = /<\/summary\s*>/i.exec(line.text)
+      if (close && line.from + close.index === cursor.head && cursor.head > line.from &&
+          !/>$/.test(line.text.slice(0, close.index))) {
+        return [transaction, { selection: EditorSelection.create([EditorSelection.cursor(cursor.head, -1)]), sequential: true }]
+      }
+    }
+  }
+  if (!transaction.selection) return transaction
+  if (!transaction.isUserEvent('select') && !transaction.isUserEvent('input.paste') && !transaction.isUserEvent('input.drop')) return transaction
+  const selection = transaction.newSelection
+  if (selection.ranges.length !== 1 || !selection.main.empty) return transaction
+  const state = transaction.state
+  const doc = state.doc
+  const head = selection.main.head
+  const previous = transaction.changes.mapPos(transaction.startState.selection.main.head, -1)
+  const headLine = doc.lineAt(head)
+  // A key that stepped over a whole toggle, from the line under it to the
+  // one above or back: the editor finds no line of text in between when the
+  // title is all it shows. The caret stops on the title, or coming up into
+  // an open toggle, on the last line of its body.
+  if (lastInputWasKey && !transaction.docChanged) {
+    const previousLine = doc.lineAt(previous).number
+    for (const toggle of getToggles(doc)) {
+      const up = previousLine === toggle.lastLine + 1 && headLine.number === toggle.firstLine - 1
+      const down = previousLine === toggle.firstLine - 1 && headLine.number === toggle.lastLine + 1
+      if (!up && !down) continue
+      let target = toggleTitleCaret(doc, toggle)
+      if (up && isToggleOpen(state, toggle)) {
+        const closing = toggleHiddenSpans(doc, toggle, true).find(candidate => !candidate.before)
+        if (closing) target = closing.up
+      }
+      return [transaction, { selection: caretLeaningOnText(doc, target), sequential: true }]
+    }
+  }
+  for (const toggle of getToggles(doc)) {
+    // A title with no text: the one place for the caret is the strut before
+    // </summary> (decorateToggles); the rest of the line is its hidden tags.
+    // Leaving that place by a key goes on out of the title, above the
+    // toggle or into what follows it.
+    if (toggle.implicitTitle || headLine.number !== toggle.summaryLine) continue
+    if (headLine.text.replace(/<\/?(?:details|summary)\b[^>]*>/gi, '').trim()) break
+    const strut = toggleTitleCaret(doc, toggle)
+    if (head === strut) break
+    let target = strut
+    if (previous === strut && head < strut && toggle.firstLine > 1) {
+      target = doc.line(toggle.firstLine - 1).to
+    } else if (previous === strut && head > strut && toggle.lastLine > toggle.summaryLine) {
+      const open = isToggleOpen(state, toggle)
+      let line = toggle.summaryLine + 1
+      if (open) { while (line < toggle.lastLine && !doc.line(line).text.trim()) line++ }
+      if (!open || line >= toggle.lastLine) {
+        if (toggle.lastLine === doc.lines) {
+          return [transaction, { changes: { from: doc.length, insert: '\n' }, selection: { anchor: doc.length + 1 }, sequential: true }]
+        }
+        line = toggle.lastLine + 1
+      }
+      target = doc.line(line).from
+    }
+    return [transaction, { selection: caretLeaningOnText(doc, target), sequential: true }]
+  }
+  let span = null
+  for (const toggle of getToggles(doc)) {
+    for (const candidate of toggleHiddenSpans(doc, toggle, isToggleOpen(state, toggle))) {
+      if (head < candidate.from || head > candidate.to) continue
+      // The outermost folded toggle hides everything inside it
+      if (!span || (candidate.outer && (!span.outer || candidate.from < span.from))) span = candidate
+    }
+  }
+  if (!span) return transaction
+  let target
+  if (span.before) {
+    target = previous > span.to && span.up !== null ? span.up : span.down
+  } else if (previous > span.to) {
+    target = span.up
+  } else {
+    const lastLine = doc.lineAt(span.to)
+    if (lastLine.number === doc.lines) {
+      return [transaction, { changes: { from: doc.length, insert: '\n' }, selection: { anchor: doc.length + 1 }, sequential: true }]
+    }
+    target = doc.line(lastLine.number + 1).from
+  }
+  if (target === head) return transaction
+  return [transaction, { selection: caretLeaningOnText(doc, target), sequential: true }]
+})
+
 // Rich text: a heading whose whole text has just been deleted goes back to a
 // plain line, as a word processor does (#1785). Its "## " is out of sight, so the
 // line looked empty and still drew the "Heading N" placeholder, and what was
@@ -7461,6 +7619,7 @@ export const livePreview = [
   tableNeighbourTypingFilter,
   columnWidthsCaretFilter,
   codeFenceCaretFilter,
+  toggleHiddenCaretFilter,
   emptiedHeadingFilter,
   lineClickFilter,
   livePreviewPlugin,

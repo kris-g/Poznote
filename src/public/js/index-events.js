@@ -1419,7 +1419,9 @@
             return;
         }
         if (typeof codeMirror.setSelection === 'function') {
-            codeMirror.setSelection(el, end, end);
+            // A click under the note: a gesture, so that a note ending with a
+            // folded toggle gets a line after it to write on (live-preview.js)
+            codeMirror.setSelection(el, end, end, { userEvent: 'select.end' });
         } else if (typeof codeMirror.focus === 'function') {
             codeMirror.focus(el);
         }
