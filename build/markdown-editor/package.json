@@ -35,6 +35,6 @@
   },
   "devDependencies": {
     "rollup": "^4.60.1",
-    "vite": "^8.3.5"
+    "vite": "^8.4.5"
   }
 }
