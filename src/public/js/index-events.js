@@ -442,6 +442,15 @@
         }
         var height = Math.max(0, fill - space._pzRoomTrail) + 'px';
         if (space.style.height !== height) space.style.height = height;
+        // At a browser zoom other than 100% the note's boxes take fractional
+        // heights and the column can still overflow by a pixel, which shows a
+        // scrollbar under a short note: that pixel joins the trail, so the
+        // next pass gives the same height and nothing scrolls
+        var over = rightCol.scrollHeight - rightCol.clientHeight;
+        if (over > 0 && parseFloat(space.style.height) > 0) {
+            space._pzRoomTrail += over;
+            space.style.height = Math.max(0, fill - space._pzRoomTrail) + 'px';
+        }
     }
 
     function updatePaneRoom(entry, enabled) {

@@ -159,6 +159,22 @@ function isToggleOpen(state, toggle) {
   return choice !== null ? choice : toggle.openByDefault
 }
 
+// The body of each folded toggle the caret is not bringing back as text
+// (the rule of decorateToggles), from the line under its title to the end of
+// its closing line
+function foldedToggleBodies(state, touches) {
+  const doc = state.doc
+  const bodies = []
+  getToggles(doc).forEach(toggle => {
+    if (toggle.summaryLine >= toggle.lastLine) return
+    const first = doc.line(toggle.firstLine)
+    const last = doc.line(toggle.lastLine)
+    if (touches(first.from, last.to) || isToggleOpen(state, toggle)) return
+    bodies.push({ from: doc.line(toggle.summaryLine + 1).from, to: last.to })
+  })
+  return bodies
+}
+
 // The <details> blocks of a document: where each starts, where its title
 // line is, where it ends. Kept per document, like the pictures further down.
 const togglesCache = new WeakMap()
@@ -432,6 +448,15 @@ const toggleHeaderClosedDecoration = Decoration.line({ class: 'cm-live-toggle-he
 // The body of an open toggle: the lines carry the guide line the preview
 // draws along the body of a toggle (css/markdown.css)
 const toggleBodyLineDecoration = Decoration.line({ class: 'cm-live-toggle-body' })
+// The body of an open toggle sits in one element, set in under the title
+// with the guide line on its left edge (css/markdown.css), as the preview's
+// <details> body is. A border on each line drew that line until a block drew
+// its own frame or bar on the same edge: a code block covered the guide and
+// stood out of the indent, a quote or a callout lost its bar, a table and a
+// nested toggle stayed at the margin (#1893). Ranked above the wrappers of a
+// code block and of a block's top margin, so that it goes around them; two
+// toggles at the same rank nest by their length.
+const toggleBodyWrapper = BlockWrapper.create({ tagName: 'div', rank: 80, attributes: { class: 'cm-live-toggle-body-block' } })
 
 // The size a toggle's title is shown at, from the class the <summary> carries
 // (css/components/toggle-block.css). 0 when it has none.
@@ -484,9 +509,23 @@ function noteIdOfView(view) {
   return /^\d+$/.test(id) ? id : ''
 }
 
-function storeCodeChoice(key, view, blockFrom, on) {
+// A toggle opened or closed is kept the same way, in the store the
+// rendered preview keeps it in (js/toggle-block.js): reloading the page, or
+// going from one view to the other, opens it again the way it was left. It is
+// known by its rank among the note's <details> blocks, which is the preview's
+// rank too: the preview draws every <details> as a toggle but a callout's.
+const TOGGLE_OPEN_KEY = 'toggle_open'
+
+function toggleStarts(doc) {
+  return getToggles(doc)
+    .filter(toggle => !/<details\b[^>]*\bclass\s*=\s*"[^"]*\bcallout\b/i.test(doc.lineAt(toggle.from).text))
+    .map(toggle => toggle.from)
+    .sort((a, b) => a - b)
+}
+
+function storeCodeChoice(key, view, blockFrom, on, starts) {
   const noteId = noteIdOfView(view)
-  const rank = codeFenceStarts(view.state.doc).indexOf(blockFrom)
+  const rank = (starts || codeFenceStarts(view.state.doc)).indexOf(blockFrom)
   if (!noteId || rank === -1) return
   try {
     const all = readStoredCodeChoices(key)
@@ -520,6 +559,14 @@ function restoreCodeChoices(view) {
   collect(CODE_LINE_NUMBERS_KEY, setCodeLineNumbersEffect)
   collect(CODE_COLLAPSED_KEY, setCodeCollapsedEffect)
   collect(CODE_WRAP_KEY, setCodeWrapEffect)
+  const toggles = toggleStarts(view.state.doc)
+  const openNote = readStoredCodeChoices(TOGGLE_OPEN_KEY)[noteId]
+  if (openNote && typeof openNote === 'object') {
+    Object.keys(openNote).forEach(rank => {
+      const pos = toggles[Number(rank)]
+      if (pos !== undefined) effects.push(setToggleOpenEffect.of({ pos, on: !!openNote[rank] }))
+    })
+  }
   if (effects.length) view.dispatch({ effects })
 }
 
@@ -1692,6 +1739,10 @@ function buildLivePreviewDecorations(view, armedPair, pendingFormat) {
       if (touches(first.from, last.to)) return
 
       const isOpen = isToggleOpen(state, toggle)
+      if (isOpen && toggle.lastLine > toggle.summaryLine && !wrappedToggles.has(toggle.from)) {
+        wrappedToggles.add(toggle.from)
+        codeBlocks.push(toggleBodyWrapper.range(doc.line(toggle.summaryLine + 1).from, last.to))
+      }
       for (let number = toggle.firstLine; number <= toggle.lastLine; number++) {
         const line = doc.line(number)
         if (line.to < visibleFrom || line.from > visibleTo) continue
@@ -1865,6 +1916,8 @@ function buildLivePreviewDecorations(view, armedPair, pendingFormat) {
   }
 
   const decoratedToggleLines = new Set()
+  // (a toggle seen from two visible ranges gets one body wrapper)
+  const wrappedToggles = new Set()
   let lastHtmlLine = -1
   // The lines that are drawn as a table (renderedBlocksField) while the caret
   // is away, and are its source while it is in it. As source, nothing in
@@ -2316,6 +2369,38 @@ function buildLivePreviewDecorations(view, armedPair, pendingFormat) {
   const hidden = revealSyntax ? [] : neverShown.concat(decorations.filter(range =>
     range.to > range.from && range.value.point && !(range.value.widget instanceof MathWidget)
   ))
+
+  // The body of a folded toggle is lines of no height (cm-live-toggle-folded),
+  // and nothing else is drawn on them: the frame, the corner buttons and the
+  // wrapper of a code block, a heading's size, the spacing classes and the
+  // widgets all won over that height or stood out of it, so a folded toggle
+  // showed the empty frames of the code blocks it holds (#1893). The
+  // decorations of a toggle nested in it go too, its lines folded with the
+  // rest. The caret keeps the atomic ranges above.
+  const folded = foldedToggleBodies(state, touches)
+  if (folded.length) {
+    const inFolded = pos => folded.some(range => pos >= range.from && pos <= range.to)
+    const foldedLineStarts = new Set()
+    const kept = decorations.filter(range => {
+      if (!inFolded(range.from)) return true
+      if (range.value === toggleFoldedLineDecoration || range.value === toggleEdgeLineDecoration) {
+        foldedLineStarts.add(range.from)
+        return true
+      }
+      return false
+    })
+    folded.forEach(range => {
+      for (let line = doc.lineAt(range.from); ; line = doc.line(line.number + 1)) {
+        if (!foldedLineStarts.has(line.from)) kept.push(toggleFoldedLineDecoration.range(line.from))
+        if (line.to >= range.to) break
+      }
+    })
+    decorations.length = 0
+    decorations.push(...kept)
+    const keptBlocks = codeBlocks.filter(range => !inFolded(range.from))
+    codeBlocks.length = 0
+    codeBlocks.push(...keptBlocks)
+  }
 
   return {
     decorations: Decoration.set(decorations, true),
@@ -5548,6 +5633,63 @@ const columnWidthsCaretFilter = EditorState.transactionFilter.of(transaction => 
   return [transaction, { selection: { anchor: target }, sequential: true }]
 })
 
+// Rich text: a caret on a fence line of a code block, whose "```" is out of
+// sight, had nowhere to be drawn (the opening fence of a bare block is
+// replaced by an empty label, the closing one squeezed to a height of
+// nothing), and what was typed went into the fence. A click on the frame
+// above the first line of code or below the last one landed there, and in a
+// block of one empty line those two lines are most of the frame, so a click
+// in it seemed to do nothing. The caret goes to the start of the first line
+// of code or the end of the last one instead; one leaving that line for its
+// fence (Left at the start of the block, Right at its end) goes on out of the
+// block, to the line above or below it. A browser-made click (the first one,
+// left to the browser for the spell checker) and the keys both come as
+// "select". A block with no line between its fences is left as it is.
+const CODE_FENCE_LINE = /^\s*(?:`{3,}|~{3,})/
+
+// Whether the last thing the person did was a key or a click: the user event
+// does not tell (a key read back from the page within 50ms of a click comes
+// as "select.pointer", a click left to the browser as "select")
+let lastInputWasKey = false
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', () => { lastInputWasKey = true }, true)
+  window.addEventListener('pointerdown', () => { lastInputWasKey = false }, true)
+}
+
+const codeFenceCaretFilter = EditorState.transactionFilter.of(transaction => {
+  if (!transaction.selection || isSyntaxRevealed() || !transaction.isUserEvent('select')) return transaction
+  const selection = transaction.newSelection
+  if (selection.ranges.length !== 1 || !selection.main.empty) return transaction
+  const state = transaction.state
+  const doc = state.doc
+  const head = selection.main.head
+  const line = doc.lineAt(head)
+  if (!CODE_FENCE_LINE.test(line.text)) return transaction
+  let node = syntaxTree(state).resolveInner(line.from + /^\s*/.exec(line.text)[0].length, 1)
+  while (node && node.name !== 'FencedCode') node = node.parent
+  if (!node) return transaction
+  const first = doc.lineAt(node.from)
+  const last = doc.lineAt(node.to)
+  const closed = last.number > first.number && CODE_FENCE_LINE.test(last.text)
+  const lastCode = closed ? last.number - 1 : last.number
+  if (lastCode <= first.number) return transaction
+  const byKey = lastInputWasKey
+  const previous = transaction.startState.selection.main
+  const previousLine = previous.empty && previous.head <= doc.length ? doc.lineAt(previous.head).number : 0
+  let target = null
+  if (line.number === first.number) {
+    target = byKey && previousLine === first.number + 1 && first.number > 1
+      ? doc.line(first.number - 1).to
+      : doc.line(first.number + 1).from
+  } else if (closed && line.number === last.number) {
+    target = byKey && previousLine === lastCode && last.number < doc.lines
+      ? doc.line(last.number + 1).from
+      : doc.line(lastCode).to
+  }
+  if (target === null || target === head) return transaction
+  return [transaction, { selection: { anchor: target }, sequential: true }]
+})
+
 // Rich text: a heading whose whole text has just been deleted goes back to a
 // plain line, as a word processor does (#1785). Its "## " is out of sight, so the
 // line looked empty and still drew the "Heading N" placeholder, and what was
@@ -7062,7 +7204,9 @@ const livePreviewPlugin = ViewPlugin.fromClass(class {
         const line = view.state.doc.lineAt(view.posAtDOM(toggleHeader))
         const toggle = getToggles(view.state.doc).find(candidate => candidate.summaryLine === line.number)
         if (toggle) {
-          view.dispatch({ effects: setToggleOpenEffect.of({ pos: toggle.from, on: !isToggleOpen(view.state, toggle) }) })
+          const open = !isToggleOpen(view.state, toggle)
+          view.dispatch({ effects: setToggleOpenEffect.of({ pos: toggle.from, on: open }) })
+          storeCodeChoice(TOGGLE_OPEN_KEY, view, toggle.from, open, toggleStarts(view.state.doc))
           event.preventDefault()
           return true
         }
@@ -7316,6 +7460,7 @@ export const livePreview = [
   typeOutsideLinkFilter,
   tableNeighbourTypingFilter,
   columnWidthsCaretFilter,
+  codeFenceCaretFilter,
   emptiedHeadingFilter,
   lineClickFilter,
   livePreviewPlugin,
