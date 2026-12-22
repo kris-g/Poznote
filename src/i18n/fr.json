@@ -1316,6 +1316,7 @@
       "remove_tag": "Supprimer l’étiquette",
       "button": "Changer le langage de ce bloc de code",
       "plain_code": "Code (sans coloration)",
+      "plain_code_hint": "Pas de coloration automatique, mais vous pouvez surligner, mettre en gras, en couleur… des parties du bloc.",
       "no_match": "Aucun langage correspondant",
       "change": "Changer l’étiquette",
       "add": "Ajouter une étiquette"
@@ -1436,7 +1437,8 @@
       "pin": "Afficher aussi hors du menu",
       "unpin": "Afficher seulement dans le menu",
       "failed": "La modification n’a pas pu être enregistrée"
-    }
+    },
+    "toggle_details": "Détails"
   },
   "info": {
     "page_title": "Informations de la note",

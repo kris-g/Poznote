@@ -1316,6 +1316,7 @@
       "remove_tag": "Remover etiqueta",
       "button": "Alterar a linguagem deste bloco de código",
       "plain_code": "Código (sem realce)",
+      "plain_code_hint": "Sem coloração automática, mas pode realçar, pôr em negrito, colorir… partes do bloco.",
       "no_match": "Nenhuma linguagem correspondente",
       "change": "Alterar a etiqueta",
       "add": "Adicionar uma etiqueta"
@@ -1436,7 +1437,8 @@
       "pin": "Mostrar também fora do menu",
       "unpin": "Mostrar apenas no menu",
       "failed": "Não foi possível guardar a alteração"
-    }
+    },
+    "toggle_details": "Detalhes"
   },
   "info": {
     "page_title": "Informações da Nota",

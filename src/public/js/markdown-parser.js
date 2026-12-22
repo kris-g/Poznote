@@ -753,6 +753,25 @@ function _mdSanitizePassthroughTagAttrs(tag, attrs) {
     return safe;
 }
 
+// A <details> written by hand (pasted from GitHub, Obsidian...) is drawn as
+// the toggle the slash menu writes (#1894): it takes the classes that
+// css/components/toggle-block.css and js/toggle-block.js read, and one with
+// no <summary> gets the title a browser would show, "Details". Only the
+// rendered HTML changes, never the note.
+function _mdToggleClassed(tagHtml, wanted, skip) {
+    var match = /^<(\w+)(?: class="([^"]*)")?/.exec(tagHtml);
+    var classes = match && match[2] ? match[2].split(/\s+/) : [];
+    if (classes.indexOf(wanted) !== -1 || classes.indexOf(skip) !== -1) return tagHtml;
+    classes.push(wanted);
+    var rest = tagHtml.slice(match[0].length);
+    return '<' + match[1] + ' class="' + classes.join(' ').trim() + '"' + rest;
+}
+
+function _mdToggleDefaultSummary() {
+    var label = window.t ? window.t('editor.toggle_details', null, 'Details') : 'Details';
+    return '<summary class="toggle-header">' + _mdEscapeHtml(label) + '</summary>';
+}
+
 function _mdDecodeHtmlEntities(value) {
     if (!value || value.indexOf('&') === -1) return value || '';
     var namedEntities = {
@@ -1701,13 +1720,22 @@ function parseMarkdown(text) {
 
 
     // Protect details, summary, br, and underline tags
-    text = text.replace(/<(details|summary|br|u)(?=[\s\/>])([^>]*)>/gi, function (match, tag, attrs) {
+    text = text.replace(/<(details|summary|br|u)(?=[\s\/>])([^>]*)>/gi, function (match, tag, attrs, offset, whole) {
         tag = tag.toLowerCase();
         let placeholder = '\x00PTAG' + protectedIndex + '\x00';
         if (tag === 'br') {
             protectedElements[protectedIndex] = '<br>';
         } else {
-            protectedElements[protectedIndex] = '<' + tag + _mdSanitizePassthroughTagAttrs(tag, attrs) + '>';
+            let tagHtml = '<' + tag + _mdSanitizePassthroughTagAttrs(tag, attrs) + '>';
+            if (tag === 'details') {
+                tagHtml = _mdToggleClassed(tagHtml, 'toggle-block', 'callout');
+                if (!/^\s*<summary(?=[\s\/>])/i.test(whole.slice(offset + match.length))) {
+                    tagHtml += _mdToggleDefaultSummary();
+                }
+            } else if (tag === 'summary') {
+                tagHtml = _mdToggleClassed(tagHtml, 'toggle-header', 'callout-title');
+            }
+            protectedElements[protectedIndex] = tagHtml;
         }
         protectedIndex++;
         return rememberPlaceholderSource(placeholder, match);

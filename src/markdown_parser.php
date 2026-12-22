@@ -75,6 +75,31 @@ function sanitizeMarkdownPassthroughTagAttrs($tag, $attrs) {
 }
 
 /**
+ * A <details> written by hand (pasted from GitHub, Obsidian...) is drawn as
+ * the toggle the slash menu writes (#1894): it takes the classes that
+ * css/components/toggle-block.css and js/toggle-block.js read, and one with no
+ * <summary> gets the title a browser would show, "Details". Only the rendered
+ * HTML changes, never the note. Same rules as _mdToggleClassed() in
+ * js/markdown-parser.js.
+ */
+function markdownToggleClassed($tagHtml, $wanted, $skip) {
+    if (!preg_match('/^<(\w+)(?: class="([^"]*)")?/', $tagHtml, $m)) {
+        return $tagHtml;
+    }
+    $classes = isset($m[2]) && $m[2] !== '' ? preg_split('/\s+/', $m[2]) : [];
+    if (in_array($wanted, $classes, true) || in_array($skip, $classes, true)) {
+        return $tagHtml;
+    }
+    $classes[] = $wanted;
+    return '<' . $m[1] . ' class="' . trim(implode(' ', $classes)) . '"' . substr($tagHtml, strlen($m[0]));
+}
+
+function markdownToggleDefaultSummary() {
+    $label = function_exists('t') ? t('editor.toggle_details', [], 'Details') : 'Details';
+    return '<summary class="toggle-header">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</summary>';
+}
+
+/**
  * Parse markdown content and convert it to HTML
  * 
  * @param string $text Markdown content
@@ -1518,21 +1543,32 @@ function parseMarkdown($text, array $options = []) {
     }
 
     // Protect details, summary, br, and underline tags
-    $text = preg_replace_callback('/<(details|summary|br|u)(?=[\s\/>])([^>]*)>/i', function($matches) use (&$protectedElements, &$protectedIndex, &$placeholderSources) {
-        $tag = strtolower($matches[1]);
-        $attrs = $matches[2];
+    $passthroughSource = $text;
+    $text = preg_replace_callback('/<(details|summary|br|u)(?=[\s\/>])([^>]*)>/i', function($matches) use (&$protectedElements, &$protectedIndex, &$placeholderSources, $passthroughSource) {
+        $tag = strtolower($matches[1][0]);
+        $attrs = $matches[2][0];
         $placeholder = "\x00PTAG" . $protectedIndex . "\x00";
-        $placeholderSources[$placeholder] = $matches[0];
+        $placeholderSources[$placeholder] = $matches[0][0];
         if ($tag === 'br') {
             $protectedElements[$protectedIndex] = '<br>';
         } else {
             // Attribute allow-list: raw HTML in Markdown must never carry
             // inline event handlers into the rendered preview.
-            $protectedElements[$protectedIndex] = '<' . $tag . sanitizeMarkdownPassthroughTagAttrs($tag, $attrs) . '>';
+            $tagHtml = '<' . $tag . sanitizeMarkdownPassthroughTagAttrs($tag, $attrs) . '>';
+            if ($tag === 'details') {
+                $tagHtml = markdownToggleClassed($tagHtml, 'toggle-block', 'callout');
+                $after = substr($passthroughSource, $matches[0][1] + strlen($matches[0][0]));
+                if (!preg_match('/^\s*<summary(?=[\s\/>])/i', $after)) {
+                    $tagHtml .= markdownToggleDefaultSummary();
+                }
+            } elseif ($tag === 'summary') {
+                $tagHtml = markdownToggleClassed($tagHtml, 'toggle-header', 'callout-title');
+            }
+            $protectedElements[$protectedIndex] = $tagHtml;
         }
         $protectedIndex++;
         return $placeholder;
-    }, $text);
+    }, $text, -1, $passthroughCount, PREG_OFFSET_CAPTURE);
 
     $text = preg_replace_callback('/<\/(details|summary|u)>/i', function($matches) use (&$protectedElements, &$protectedIndex, &$placeholderSources) {
         $tag = $matches[1];

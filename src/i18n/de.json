@@ -1316,6 +1316,7 @@
       "remove_tag": "Markierung entfernen",
       "button": "Die Sprache dieses Codeblocks ändern",
       "plain_code": "Code (ohne Hervorhebung)",
+      "plain_code_hint": "Keine automatische Hervorhebung, aber Sie können Teile des Blocks markieren, fett setzen, einfärben…",
       "no_match": "Keine passende Sprache",
       "change": "Markierung ändern",
       "add": "Markierung hinzufügen"
@@ -1436,7 +1437,8 @@
       "pin": "Auch außerhalb des Menüs anzeigen",
       "unpin": "Nur im Menü anzeigen",
       "failed": "Die Änderung konnte nicht gespeichert werden"
-    }
+    },
+    "toggle_details": "Details"
   },
   "info": {
     "page_title": "Notiz-Informationen",

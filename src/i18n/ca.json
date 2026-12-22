@@ -2217,6 +2217,7 @@
       "remove_tag": "Elimina l'etiqueta",
       "button": "Canvia el llenguatge d'aquest bloc de codi",
       "plain_code": "Codi (sense ressaltat)",
+      "plain_code_hint": "Sense acoloriment automàtic, però podeu ressaltar, posar en negreta, acolorir… parts del bloc.",
       "no_match": "No hi ha cap llenguatge coincident",
       "change": "Canvia l'etiqueta",
       "add": "Afegeix una etiqueta"
@@ -2337,7 +2338,8 @@
       "pin": "Mostra també fora del menú",
       "unpin": "Mostra només al menú",
       "failed": "No s'ha pogut desar el canvi"
-    }
+    },
+    "toggle_details": "Detalls"
   },
   "image_menu": {
     "view_large": "Obre",

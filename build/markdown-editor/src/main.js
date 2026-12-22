@@ -1754,7 +1754,10 @@ function getSelectionOffsets(host) {
   }
 }
 
-function setSelection(host, start, end = start) {
+// options.userEvent: the person's gesture this selection answers, such as
+// "select.end" for a click under the note (index-events.js focusAtEnd), so
+// that the live views can treat it as one
+function setSelection(host, start, end = start, options = {}) {
   const instance = getInstance(host)
   if (!instance) return false
 
@@ -1764,7 +1767,8 @@ function setSelection(host, start, end = start) {
 
   instance.view.dispatch({
     selection: { anchor, head },
-    effects: EditorView.scrollIntoView(head, { y: 'nearest' })
+    effects: EditorView.scrollIntoView(head, { y: 'nearest' }),
+    ...(options && options.userEvent ? { userEvent: options.userEvent } : {})
   })
   instance.view.focus()
   return true

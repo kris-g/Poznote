@@ -295,9 +295,26 @@
     function findNoteContentBottom(inner, lastLine) {
         if (!inner || !inner.lastChild) return undefined;
 
+        // A hidden subtree (the Markdown preview left in the page once back
+        // in the editor) has nothing to see: skipped whole, or every scroll
+        // walked thousands of its nodes and made a Range per text node,
+        // which slowed every DOM change of the editor (#1895)
+        var isHidden = function (el) {
+            return el.nodeType === Node.ELEMENT_NODE && getComputedStyle(el).display === 'none';
+        };
         var last = inner;
-        while (last.lastChild) last = last.lastChild;
-        var walker = document.createTreeWalker(inner, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+        for (;;) {
+            var child = last.lastChild;
+            while (child && isHidden(child)) child = child.previousSibling;
+            if (!child) break;
+            last = child;
+        }
+        if (last === inner) return null;
+        var walker = document.createTreeWalker(inner, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+            acceptNode: function (node) {
+                return isHidden(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+            }
+        });
         walker.currentNode = last;
 
         var bottom = null;
@@ -425,6 +442,15 @@
         }
         var height = Math.max(0, fill - space._pzRoomTrail) + 'px';
         if (space.style.height !== height) space.style.height = height;
+        // At a browser zoom other than 100% the note's boxes take fractional
+        // heights and the column can still overflow by a pixel, which shows a
+        // scrollbar under a short note: that pixel joins the trail, so the
+        // next pass gives the same height and nothing scrolls
+        var over = rightCol.scrollHeight - rightCol.clientHeight;
+        if (over > 0 && parseFloat(space.style.height) > 0) {
+            space._pzRoomTrail += over;
+            space.style.height = Math.max(0, fill - space._pzRoomTrail) + 'px';
+        }
     }
 
     function updatePaneRoom(entry, enabled) {
@@ -1393,7 +1419,9 @@
             return;
         }
         if (typeof codeMirror.setSelection === 'function') {
-            codeMirror.setSelection(el, end, end);
+            // A click under the note: a gesture, so that a note ending with a
+            // folded toggle gets a line after it to write on (live-preview.js)
+            codeMirror.setSelection(el, end, end, { userEvent: 'select.end' });
         } else if (typeof codeMirror.focus === 'function') {
             codeMirror.focus(el);
         }

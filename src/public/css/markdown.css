@@ -829,10 +829,11 @@ body.pz-toggle-marker-hover .markdown-codemirror-host .cm-live-preview .cm-line.
 }
 
 /* The body of an open toggle, under the guide line the rendered preview
-   draws as well (css/components/toggle-block.css). The
-   lines of an editor sit one on top of the other, so a border on each makes
-   one unbroken line. */
-.markdown-codemirror-host .cm-live-preview .cm-line.cm-live-toggle-body {
+   draws as well (css/components/toggle-block.css): one element around its
+   lines (toggleBodyWrapper in live-preview.js), so that a block drawing its
+   own frame or bar on its left edge (code, quote, callout) sits inside the
+   indent instead of covering the guide (#1893) */
+.markdown-codemirror-host .cm-live-preview .cm-live-toggle-body-block {
     margin-left: 6px;
     padding-left: 16px;
     border-left: 1px solid var(--pz-border);
@@ -2836,7 +2837,7 @@ body.markdown-split-preview-left:not(.markdown-split-card-view) .noteentry.markd
     padding-left: calc(var(--cm-live-list-inset, 0px) + (2 + 1.6 * var(--cm-live-list-depth, 0)) * var(--cm-live-em));
 }
 
-.markdown-codemirror-host .cm-live-preview .cm-line.cm-live-li:is(.cm-live-quote, .cm-live-toggle-body) {
+.markdown-codemirror-host .cm-live-preview .cm-line.cm-live-li.cm-live-quote {
     --cm-live-list-inset: 16px;
 }
 
