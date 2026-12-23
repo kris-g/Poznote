@@ -379,6 +379,7 @@
     function renderNoteItem(note, isRecent, workspace) {
         const item = document.createElement('div');
         item.className = 'note-reference-item';
+        item.setAttribute('data-note-id', String(note.id));
         if (isRecent) {
             item.classList.add('is-recent');
         }
@@ -468,6 +469,9 @@
         const list = document.getElementById('noteReferenceList');
         if (list) {
             list.innerHTML = `<div class="note-reference-loading"><i class="lucide lucide-loader-2 lucide-spin"></i> ${escapeHtml(tr('common.loading', {}, 'Loading...'))}</div>`;
+            // The search box is hidden in this step: the list takes the
+            // keyboard, so the arrows, Enter and Left still answer (#1897)
+            list.focus({ preventScroll: true });
         }
 
         const sections = await loadNoteSections(sectionPickerNote.id, sectionPickerNote.workspace);
@@ -569,6 +573,10 @@
 
             list.appendChild(item);
         });
+
+        // Nothing is typed in this step, so the first heading is the one
+        // Enter takes, and it says so
+        setActiveItem(list.querySelector('.note-reference-item'), false);
     }
 
     /**
@@ -641,6 +649,9 @@
                 const item = renderNoteItem(note, isRecent, workspace);
                 listContainer.appendChild(item);
             });
+
+            // What Enter takes, once something is typed (as in "Move to folder")
+            if (isSearching) setActiveItem(listContainer.querySelector('.note-reference-item'), false);
             
         } catch (error) {
             console.error('Error loading notes:', error);
@@ -755,6 +766,8 @@
             folders.forEach((folder) => {
                 listContainer.appendChild(renderFolderItem(folder, workspace));
             });
+
+            if (query !== '') setActiveItem(listContainer.querySelector('.note-reference-item'), false);
         } catch (error) {
             console.error('Error loading folders:', error);
             listContainer.innerHTML = '<div class="note-reference-empty">' + escapeHtml(tr('note_reference.folder.error_loading', {}, 'Error loading folders')) + '</div>';
@@ -1160,8 +1173,9 @@
         searchInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                // Select first result on Enter; with no match, create the note
-                const firstItem = document.querySelector('.note-reference-item');
+                // The highlighted row on Enter, else the first one; with no
+                // match, create the note
+                const firstItem = getActiveItem() || document.querySelector('#noteReferenceList .note-reference-item');
                 if (firstItem) {
                     firstItem.click();
                 } else if (referenceMode === 'note' && searchInput.value.trim() !== '') {
@@ -1230,9 +1244,140 @@
 
         back.addEventListener('click', function (e) {
             e.preventDefault();
-            showSectionStep(false);
-            const searchInput = document.getElementById('noteReferenceSearch');
-            loadNotesList(searchInput ? searchInput.value : '');
+            leaveSectionStep();
+        });
+    }
+
+    /**
+     * Back from a note's headings to the note list. The note the headings
+     * came from is highlighted again, so the arrows go on from where the
+     * reader left.
+     */
+    async function leaveSectionStep() {
+        const fromNoteId = sectionPickerNote ? String(sectionPickerNote.id) : '';
+        showSectionStep(false);
+        const searchInput = document.getElementById('noteReferenceSearch');
+        if (searchInput) searchInput.focus({ preventScroll: true });
+        await loadNotesList(searchInput ? searchInput.value : '');
+
+        if (!fromNoteId) return;
+        const rows = getListItems();
+        const row = rows.find((item) => item.getAttribute('data-note-id') === fromNoteId);
+        if (row) setActiveItem(row, true);
+    }
+
+    // ============================================================================
+    // KEYBOARD (#1897)
+    // ============================================================================
+
+    function getListItems() {
+        return Array.from(document.querySelectorAll('#noteReferenceList .note-reference-item'));
+    }
+
+    function getActiveItem() {
+        return document.querySelector('#noteReferenceList .note-reference-item.is-kb-active');
+    }
+
+    function setActiveItem(item, scroll) {
+        getListItems().forEach((row) => {
+            if (row !== item) {
+                row.classList.remove('is-kb-active');
+                row.removeAttribute('aria-selected');
+            }
+        });
+        if (!item) return;
+        item.classList.add('is-kb-active');
+        item.setAttribute('aria-selected', 'true');
+        if (scroll) item.scrollIntoView({ block: 'nearest' });
+    }
+
+    function moveActiveItem(step) {
+        const items = getListItems();
+        if (items.length === 0) return false;
+        const index = items.indexOf(getActiveItem());
+        const next = index < 0
+            ? (step > 0 ? 0 : items.length - 1)
+            : (index + step + items.length) % items.length;
+        setActiveItem(items[next], true);
+        return true;
+    }
+
+    /**
+     * ↑/↓ and Tab/Shift+Tab move through the list (as in the slash menu),
+     * Enter takes the highlighted row, → opens the headings of the
+     * highlighted note, ← or Backspace comes back from them. Only while the
+     * search box or the list has the keyboard: the checkbox and the buttons
+     * keep their own keys.
+     */
+    function initKeyboardNavigation() {
+        const modal = document.getElementById('noteReferenceModal');
+        const list = document.getElementById('noteReferenceList');
+        const searchInput = document.getElementById('noteReferenceSearch');
+        if (!modal || !list || !searchInput) return;
+
+        list.tabIndex = -1;
+
+        // The pointer and the keyboard share one highlight, never two rows lit
+        list.addEventListener('mousemove', function (e) {
+            const row = e.target.closest ? e.target.closest('.note-reference-item') : null;
+            if (row && !row.classList.contains('is-kb-active')) setActiveItem(row, false);
+        });
+
+        modal.addEventListener('keydown', function (e) {
+            if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const inSearch = e.target === searchInput;
+            const inList = e.target === list || list.contains(e.target);
+            if (!inSearch && !inList) return;
+
+            const content = modal.querySelector('.note-reference-modal-content');
+            const sectionStep = !!(content && content.classList.contains('is-section-step'));
+
+            switch (e.key) {
+                case 'ArrowDown':
+                case 'ArrowUp':
+                case 'Tab': {
+                    const step = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
+                    if (moveActiveItem(step)) e.preventDefault();
+                    break;
+                }
+                case 'Enter': {
+                    // In the search box, its own handler already took Enter
+                    if (!inList) break;
+                    const row = getActiveItem();
+                    if (row) {
+                        e.preventDefault();
+                        row.click();
+                    }
+                    break;
+                }
+                case 'ArrowRight': {
+                    if (sectionStep || !inSearch) break;
+                    // Only at the end of what is typed: elsewhere → moves the caret
+                    const end = searchInput.value.length;
+                    if (searchInput.selectionStart !== end || searchInput.selectionEnd !== end) break;
+                    const row = getActiveItem();
+                    const sectionsBtn = row && row.querySelector('.note-reference-item-sections');
+                    if (sectionsBtn) {
+                        e.preventDefault();
+                        sectionsBtn.click();
+                    }
+                    break;
+                }
+                case 'ArrowLeft':
+                case 'Backspace':
+                    if (sectionStep && inList) {
+                        e.preventDefault();
+                        leaveSectionStep();
+                    }
+                    break;
+                case 'Escape':
+                    if (inList) {
+                        e.preventDefault();
+                        closeNoteReferenceModal();
+                    }
+                    break;
+            }
         });
     }
 
@@ -1243,6 +1388,7 @@
             initCreateButton();
             initAllWorkspacesToggle();
             initSectionBackButton();
+            initKeyboardNavigation();
         });
     }
 

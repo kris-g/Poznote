@@ -2897,12 +2897,76 @@ function leaveTable(view, blockFrom, after) {
       scrollIntoView: true
     })
   } else {
+    const above = after ? null : textLineAboveTableGap(doc, tableBlock)
     view.dispatch({
-      selection: { anchor: after ? tableBlock.to + 1 : doc.lineAt(tableBlock.from - 1).from },
+      selection: { anchor: after ? tableBlock.to + 1 : (above ? above.to : doc.lineAt(tableBlock.from - 1).from) },
       scrollIntoView: true
     })
   }
   return true
+}
+
+// A table keeps one empty line between itself and the text above it (typed
+// text goes behind one, tableNeighbourInsert), and an arrow that stopped on
+// that line made it look like a new line each time (#1893). The text line
+// above that single empty line, or null
+function textLineAboveTableGap(doc, tableBlock) {
+  const first = doc.lineAt(tableBlock.widthsFrom === undefined ? tableBlock.from : tableBlock.widthsFrom)
+  if (first.number < 3) return null
+  const gap = doc.line(first.number - 1)
+  const above = doc.line(first.number - 2)
+  return /^\s*$/.test(gap.text) && !/^\s*$/.test(above.text) ? above : null
+}
+
+// Arrow down from the last row of that text line goes into the table (its
+// first row, the cell under the caret), arrow up from the table's first row
+// back to the end of that text line: the empty line between them is stepped
+// over. Arrow up from the line under a table goes into its last row, where
+// it went past the whole table to that empty line. Rich text leaves a drawn
+// table through leaveTable
+function stepOverTableGap(forward) {
+  return view => {
+    const range = view.state.selection.main
+    if (!range.empty || view.state.selection.ranges.length > 1) return false
+    const doc = view.state.doc
+    const line = doc.lineAt(range.head)
+    const moved = view.moveVertically(range, forward)
+    if (forward ? moved.head <= line.to : moved.head >= line.from) return false
+    const tables = getRenderedBlocks(doc).filter(candidate => candidate.kind === 'table')
+    const firstLine = tableBlock => doc.lineAt(tableBlock.widthsFrom === undefined ? tableBlock.from : tableBlock.widthsFrom).number
+    // The cell of a drawn table's row under the caret's column
+    const cellUnder = (tableBlock, last) => {
+      const element = findTableBlockElement(view, tableBlock.from)
+      const rows = element ? element.querySelectorAll('tr') : []
+      const row = rows.length ? rows[last ? rows.length - 1 : 0] : null
+      const caret = view.coordsAtPos(range.head)
+      if (!row || !caret) return 0
+      const cells = Array.from(row.children)
+      const under = cells.findIndex(cell => caret.left < cell.getBoundingClientRect().right)
+      return under < 0 ? cells.length - 1 : under
+    }
+    if (forward) {
+      const tableBlock = tables.find(candidate => {
+        const first = firstLine(candidate)
+        if (first === line.number + 1) return true
+        const above = first === line.number + 2 ? textLineAboveTableGap(doc, candidate) : null
+        return !!above && above.number === line.number
+      })
+      if (!tableBlock) return false
+      return focusTableCell(view, doc.lineAt(tableBlock.from).number - 1, 0, cellUnder(tableBlock, false), false)
+    }
+    const below = tables.find(candidate => doc.lineAt(candidate.to).number + 1 === line.number)
+    if (below) {
+      const header = doc.lineAt(below.from).number
+      const rowCount = doc.lineAt(below.to).number - header
+      return focusTableCell(view, header - 1, Math.max(0, rowCount - 1), cellUnder(below, true), false)
+    }
+    const tableBlock = tables.find(candidate => firstLine(candidate) === line.number)
+    const above = tableBlock ? textLineAboveTableGap(doc, tableBlock) : null
+    if (!above) return false
+    view.dispatch({ selection: { anchor: above.to }, scrollIntoView: true })
+    return true
+  }
 }
 
 // select: the cell's text selected, 'start': the caret at its start, at its
@@ -6408,7 +6472,15 @@ function verticalTargetOverHiddenStart(view, range, forward) {
   const contentRect = view.contentDOM.getBoundingClientRect()
   const goal = moved.goalColumn != null ? moved.goalColumn : start.left - contentRect.left
   const half = view.defaultLineHeight / 2
-  const probe = textLineAtProbe(view, forward ? start.bottom + half : start.top - half, forward)
+  let probe = textLineAtProbe(view, forward ? start.bottom + half : start.top - half, forward)
+  // (a line that follows a block with no empty line between them carries
+  // the gap as its own top padding, cm-live-gap-top: going up, a probe that
+  // lands there is still on the line it starts from, and the caret stayed
+  // put; the probe goes on above that line)
+  if (probe && !forward && probe.block.from <= range.head && range.head <= probe.block.to &&
+      !(moved.head >= probe.block.from && moved.head <= probe.block.to)) {
+    probe = textLineAtProbe(view, view.documentTop + probe.block.top - half, forward)
+  }
   if (!probe) return null
   const { y, block } = probe
   if (y < contentRect.top || y > contentRect.bottom) return null
@@ -6864,6 +6936,8 @@ const richTextKeymap = Prec.highest(keymap.of([
   { key: 'ArrowRight', run: dropArmedPairOnArrow },
   { key: 'ArrowLeft', run: arrowLeftOverHiddenMarkers },
   { key: 'ArrowRight', run: arrowRightOverHiddenMarkers },
+  { key: 'ArrowUp', run: stepOverTableGap(false) },
+  { key: 'ArrowDown', run: stepOverTableGap(true) },
   { key: 'ArrowUp', run: arrowVerticallyOverHiddenStarts(false, false), shift: arrowVerticallyOverHiddenStarts(false, true) },
   { key: 'ArrowDown', run: arrowVerticallyOverHiddenStarts(true, false), shift: arrowVerticallyOverHiddenStarts(true, true) },
   { key: 'Backspace', run: deletePendingSpaceOnBackspace },
