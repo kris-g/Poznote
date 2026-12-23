@@ -155,7 +155,8 @@
     border-bottom: none;
 }
 
-.note-reference-item:hover {
+.note-reference-item:hover,
+.note-reference-item.is-kb-active {
     background-color: rgba(var(--pz-accent-rgb), 0.08);
     padding-left: 20px;
 }
@@ -366,7 +367,8 @@ html[data-theme='dark'] .note-reference-item {
     border-bottom-color: var(--pz-border);
 }
 
-html[data-theme='dark'] .note-reference-item:hover {
+html[data-theme='dark'] .note-reference-item:hover,
+html[data-theme='dark'] .note-reference-item.is-kb-active {
     background-color: rgba(33, 150, 243, 0.15);
 }
 
@@ -469,15 +471,20 @@ html[data-theme='dark'] .note-internal-link.note-link-broken {
 .note-reference-section-item[data-level="5"] { padding-left: 80px; }
 .note-reference-section-item[data-level="6"] { padding-left: 96px; }
 
-.note-reference-section-item:hover {
+.note-reference-section-item:is(:hover, .is-kb-active) {
     padding-left: 20px;
 }
 
-.note-reference-section-item[data-level="2"]:hover { padding-left: 36px; }
-.note-reference-section-item[data-level="3"]:hover { padding-left: 52px; }
-.note-reference-section-item[data-level="4"]:hover { padding-left: 68px; }
-.note-reference-section-item[data-level="5"]:hover { padding-left: 84px; }
-.note-reference-section-item[data-level="6"]:hover { padding-left: 100px; }
+.note-reference-section-item[data-level="2"]:is(:hover, .is-kb-active) { padding-left: 36px; }
+.note-reference-section-item[data-level="3"]:is(:hover, .is-kb-active) { padding-left: 52px; }
+.note-reference-section-item[data-level="4"]:is(:hover, .is-kb-active) { padding-left: 68px; }
+.note-reference-section-item[data-level="5"]:is(:hover, .is-kb-active) { padding-left: 84px; }
+.note-reference-section-item[data-level="6"]:is(:hover, .is-kb-active) { padding-left: 100px; }
+
+/* The list takes the keyboard in this step (#1897), the highlight shows it */
+#noteReferenceList:focus {
+    outline: none;
+}
 
 /* The button that opens a note's sections, on each row of the note list */
 .note-reference-item-sections {
@@ -496,7 +503,8 @@ html[data-theme='dark'] .note-internal-link.note-link-broken {
     cursor: pointer;
 }
 
-.note-reference-item:hover .note-reference-item-sections {
+.note-reference-item:hover .note-reference-item-sections,
+.note-reference-item.is-kb-active .note-reference-item-sections {
     border-color: var(--pz-border);
 }
 

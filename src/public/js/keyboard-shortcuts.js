@@ -350,6 +350,10 @@
             (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
             // On macOS, Option+Arrow is native text navigation inside editable fields
             if (isMacPlatform && isTextEditingContext(e.target)) return;
+            // Not under a window (#1897): the note behind it would change, and
+            // a window that inserts something (Link to note, Embed note) would
+            // then write into the wrong note
+            if (e.target && e.target.closest && e.target.closest('.modal, [role="dialog"]')) return;
             e.preventDefault();
             navigateToSiblingNote(e.key === 'ArrowDown' ? 1 : -1);
             return;
