@@ -582,6 +582,14 @@ function handleAttachmentClick(e) {
             window.poznoteOpenDrawioViewer(attachmentFileUrl(noteId, attachmentId))) {
             return;
         }
+        // An image opens over the page on touch screens and in the installed
+        // app (js/image-viewer.js, #1916)
+        const row = allRows.find(r => String(r.noteId) === String(noteId));
+        const attachment = row && row.attachments.find(a => String(a.id) === String(attachmentId));
+        if (attachment && isImageAttachment(attachment) && typeof window.poznoteOpenImageViewer === 'function' &&
+            window.poznoteOpenImageViewer(attachmentFileUrl(noteId, attachmentId), attachment.filename)) {
+            return;
+        }
         downloadAttachment(attachmentId, noteId);
     }
 }

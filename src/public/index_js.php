@@ -36,6 +36,8 @@ function poznoteGetIndexJsGroups(): array {
         'js/color-palette.js',
         'js/mermaid-theme.js',
         'js/excalidraw-theme-colors.js',
+        'js/zoom-viewer.js',
+        'js/image-viewer.js',
         'js/mermaid-zoom.js',
         'js/toolbar-popups.js',
         'js/toolbar-overflow.js',

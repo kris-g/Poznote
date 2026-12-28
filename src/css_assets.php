@@ -49,6 +49,7 @@ function poznoteCssGroups(): array
             'css/components/toggle-block-unwrapped.css',
             'css/components/toolbar-button.css',
             'css/components/drawio-viewer.css',
+            'css/components/zoom-viewer.css',
         ],
 
         // The dialog stack, in cascade order.
