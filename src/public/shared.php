@@ -166,7 +166,7 @@ usort($shared_folders, function($a, $b) {
 	data-txt-collapse-all="<?php echo t_h('public.collapse_all', [], 'Collapse all'); ?>">
 
 	<!-- Shared folders data from PHP -->
-	<script>
+	<script<?php echo poznoteScriptNonceAttribute(); ?>>
 		window.__sharedFoldersData = <?php echo json_encode($shared_folders, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 	</script>
 

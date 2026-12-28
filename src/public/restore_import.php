@@ -385,7 +385,7 @@ $localRestoreContentOpen = $restoreImportPart === 'restore-local';
             </div>
         </div>
         <?php if ($localRestoreAllowed): ?>
-        <script>
+        <script<?php echo poznoteScriptNonceAttribute(); ?>>
         document.addEventListener('DOMContentLoaded', function() {
             var i18n = {
                 confirm: <?php echo json_encode(t('restore_import.sections.local_restore.confirm', [], 'Restore your account from {{filename}}? Your current notes, attachments and settings will be replaced by the archive content.')); ?>,
@@ -511,7 +511,7 @@ $localRestoreContentOpen = $restoreImportPart === 'restore-local';
                 </form>
             </div>
         </div>
-        <script>
+        <script<?php echo poznoteScriptNonceAttribute(); ?>>
         document.addEventListener('DOMContentLoaded', function() {
             var i18n = {
                 empty: <?php echo json_encode(t('restore_import.sections.s3_restore.empty', [], 'No backup of your account in the bucket yet.')); ?>,

@@ -31,14 +31,8 @@ foreach (poznoteAllowedIframeDomains() as $domain) {
     $frameSrcDomains .= " https://{$domain}";
 }
 
-// Per-request nonce so the page's own inline <script> blocks can run while
-// 'unsafe-inline' stays out of script-src (prevents injected inline scripts).
-// Issued through config.php so the snippets the output handler writes into the
-// head (theme list, custom fonts, extra stylesheet) carry the same nonce.
-$cspNonce = poznoteCspScriptNonce(true);
-
-// Set security headers for public notes
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-{$cspNonce}' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src {$frameSrcDomains}; frame-ancestors 'self'; form-action 'self';");
+// Set security headers for public notes (scripts: lib/script-policy.php)
+header("Content-Security-Policy: default-src 'self'; " . poznoteScriptSrc() . "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src {$frameSrcDomains}; frame-ancestors 'self'; form-action 'self';");
 header("X-Content-Type-Options: nosniff");
 header("X-Frame-Options: SAMEORIGIN");
 
@@ -510,7 +504,7 @@ try {
                 <meta name="viewport" content="width=device-width, initial-scale=1">
                 <meta name="robots" content="noindex, nofollow">
                 <title><?php echo t_h('public.protection.title', [], 'Password Protected', $currentLang); ?></title>
-                <script nonce="<?php echo htmlspecialchars($cspNonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" src="<?php echo htmlspecialchars($passwordThemeInitHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"></script>
+                <script src="<?php echo htmlspecialchars($passwordThemeInitHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"></script>
                 <link rel="stylesheet" href="<?php echo htmlspecialchars($passwordVariablesStylesheetHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <link rel="stylesheet" href="<?php echo htmlspecialchars($passwordStylesheetHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
             </head>
@@ -825,7 +819,7 @@ $content = sanitizePublicNoteHtml($content, $currentLang);
 // public add-task UI cannot be part of the note body it processes. Inject it
 // here instead: this markup is fully static, built by this page and never
 // derived from user content.
-$publicTaskAddFormHtml = '<form class="task-input-form" action="javascript:void(0);">'
+$publicTaskAddFormHtml = '<form class="task-input-form">'
     . '<input type="text" class="task-input %INPUT_CLASS%" placeholder="' . t_h('tasklist.input_placeholder', [], 'Add a task...') . '" autocomplete="off" enterkeyhint="go" />'
     . '</form>';
 
@@ -908,9 +902,9 @@ if (poznoteMarkdownColoredEnabled($markdownColoredTheme)) {
     <meta name="robots" content="noindex, nofollow">
     <?php endif; ?>
     <title><?php echo htmlspecialchars($note['heading'] ?: t('untitled', [], 'Untitled', $currentLang)); ?></title>
-    <script nonce="<?php echo htmlspecialchars($cspNonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">window.ALLOWED_IFRAME_DOMAINS = <?php echo json_encode(poznoteAllowedIframeDomains()); ?>;</script>
+    <script<?php echo poznoteScriptNonceAttribute(); ?>>window.ALLOWED_IFRAME_DOMAINS = <?php echo json_encode(poznoteAllowedIframeDomains()); ?>;</script>
     <?php // A visitor cannot change the setting, so they are told what happened without the administrator's half of it (js/embeds.js). ?>
-    <script nonce="<?php echo htmlspecialchars($cspNonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">window.POZNOTE_EMBED_BLOCKED = <?php echo json_encode([
+    <script<?php echo poznoteScriptNonceAttribute(); ?>>window.POZNOTE_EMBED_BLOCKED = <?php echo json_encode([
         'title' => t('embeds.blocked.title', [], 'Embedded content blocked', $currentLang),
         'detail' => t('embeds.blocked.detail_public', [], 'This site does not allow embedded content from {{host}}.', $currentLang),
         'open' => t('attachments.page.open_in_new_tab', [], 'Open in new tab', $currentLang),
@@ -973,7 +967,7 @@ if (poznoteMarkdownColoredEnabled($markdownColoredTheme)) {
             ]
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     ?></script>
-    <script nonce="<?php echo htmlspecialchars($cspNonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+    <script<?php echo poznoteScriptNonceAttribute(); ?>>
         // Simple window.t for modal-alerts.js compatibility (used by window.confirm)
         (function() {
             try {
@@ -993,7 +987,7 @@ if (poznoteMarkdownColoredEnabled($markdownColoredTheme)) {
         })();
     </script>
     <script src="<?php echo poznoteAsset('js/public-note-theme-init.js'); ?>"></script>
-    <script nonce="<?php echo htmlspecialchars($cspNonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+    <script<?php echo poznoteScriptNonceAttribute(); ?>>
         (function () {
             try {
                 var isDesktop = window.innerWidth > 800;
@@ -1019,7 +1013,7 @@ if (poznoteMarkdownColoredEnabled($markdownColoredTheme)) {
     <script src="<?php echo poznoteAsset('js/syntax-highlight.js'); ?>"></script>
 </head>
 <body class="<?php echo htmlspecialchars($publicBodyClasses, ENT_QUOTES); ?>"<?php echo $publicBodyStyle !== '' ? ' style="' . htmlspecialchars($publicBodyStyle, ENT_QUOTES) . '"' : ''; ?> data-task-access-mode="<?php echo htmlspecialchars($taskAccessMode, ENT_QUOTES); ?>">
-    <script nonce="<?php echo htmlspecialchars($cspNonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+    <script<?php echo poznoteScriptNonceAttribute(); ?>>
         // The visitor's own choice for the code blocks wins over the owner's
         // default, like the theme (js/copy-code-on-focus.js writes it)
         (function () {

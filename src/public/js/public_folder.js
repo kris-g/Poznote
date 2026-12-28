@@ -395,6 +395,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     bindPublicFolderToggles();
 
+    var viewToggle = document.getElementById('viewToggle');
+    if (viewToggle) viewToggle.addEventListener('click', toggleView);
+    var themeToggle = document.querySelector('.theme-toggle');
+    if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+
     var filterInput = document.getElementById('folderFilterInput');
     var clearFilterBtn = document.getElementById('clearFilterBtn');
 

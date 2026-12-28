@@ -148,7 +148,7 @@ $search_combined_value = ($search_in_notes_value === '1' && $search_in_tags_valu
                         }
                     ?> value="<?php echo htmlspecialchars(($search ?: $tags_search) ?? '', ENT_QUOTES); ?>" />
                     <?php if ($search_scope_from_default && $searchAccountName === ''): ?>
-                    <script>
+                    <script<?php echo poznoteScriptNonceAttribute(); ?>>
                     // Scope stored by this browser (js/unified-search.js, which takes over
                     // later and reaches the same result): applied to the two scope icons and
                     // the placeholder before they paint, rather than changed under the eye.
@@ -973,7 +973,7 @@ $renderOtherAccounts($otherAccountProfiles);
 // (updateToggleAllFoldersButton()). Not in a fragment reloaded by fetch,
 // where inline scripts do not run and the JS does it as before.
 ?>
-<script>
+<script<?php echo poznoteScriptNonceAttribute(); ?>>
 (function () {
     try {
         var left = document.getElementById('left_col');
@@ -1039,7 +1039,7 @@ $renderOtherAccounts($otherAccountProfiles);
 // was closed, and nothing is marked then.
 if (!empty($landing_note_id) && empty($is_search_mode)):
 ?>
-<script>
+<script<?php echo poznoteScriptNonceAttribute(); ?>>
 (function () {
     var id = '<?php echo (int)$landing_note_id; ?>';
     if (window.innerWidth > 800) {

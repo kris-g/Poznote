@@ -416,10 +416,10 @@ $noteBaseUrl = '';
                 <i class="lucide lucide-chevron-<?php echo $hasFoldableFolders ? 'down' : 'up'; ?>"></i>
             </button>
         <?php endif; ?>
-        <button id="viewToggle" class="view-toggle public-folder-header-btn" onclick="toggleView()" title="<?php echo t_h('public_folder.view_kanban', [], 'View as Kanban'); ?>">
+        <button id="viewToggle" class="view-toggle public-folder-header-btn" title="<?php echo t_h('public_folder.view_kanban', [], 'View as Kanban'); ?>">
             <i class="lucide lucide-columns-2" id="viewIcon"></i>
         </button>
-        <button class="theme-toggle public-folder-header-btn" onclick="toggleTheme()">
+        <button class="theme-toggle public-folder-header-btn">
             <i class="lucide lucide-moon" id="themeIcon"></i>
         </button>
     </div>

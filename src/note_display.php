@@ -405,7 +405,7 @@
                     // loadState() + push() of the note on screen, without
                     // writing anything (the script still does). Not run when
                     // the note arrives by fetch, the script handles it then.
-                    echo '<script>(function(){try{'
+                    echo '<script' . poznoteScriptNonceAttribute() . '>(function(){try{'
                         . 'var id=' . json_encode((string)$row['id']) . ',h=[],i=-1,raw=JSON.parse(sessionStorage.getItem("poznote_note_history_state")||"null");'
                         . 'if(raw&&Array.isArray(raw.history)){h=raw.history.map(String).filter(function(n){return n&&n!=="-1"&&n!=="search";});'
                         . 'if(h.length){i=parseInt(raw.currentIndex,10);if(isNaN(i))i=h.length-1;i=Math.max(0,Math.min(i,h.length-1));}}'

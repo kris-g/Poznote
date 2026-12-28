@@ -30,6 +30,7 @@ function poznoteGetIndexJsGroups(): array {
     'head' => [
         // First: the other files find it as they start
         'js/startup-layout.js',
+        'js/element-handlers.js',
         'js/theme-manager.js',
         'js/request-errors.js',
         'js/modal-alerts.js',

@@ -500,7 +500,7 @@ $iconSidebarProfileStrings = [
 <?php if (function_exists('isSharedWorkspaceReadOnly') && isSharedWorkspaceReadOnly()): ?>
 <link rel="stylesheet" href="<?php echo $iconSidebarAsset('css/shared-workspace-readonly.css'); ?>">
 <?php endif; ?>
-<script>
+<script<?php echo poznoteScriptNonceAttribute(); ?>>
 window.PoznoteProfileI18n = <?php echo json_encode($iconSidebarProfileStrings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
 // False while the active account is not the login's own (a workspace shared
 // with it, an account granted to it): the scripts then leave out what only
@@ -515,6 +515,11 @@ window.PoznoteAccountSwitch = <?php echo json_encode($iconSidebarAccountSwitch, 
 <?php endif; ?>
 </script>
 <?php // Read by the logout dialog: changes made offline a logout would erase ?>
+<?php // Not deferred: the scripts of the page declare their handlers with it.
+      // index.php has it first in its own bundle. ?>
+<?php if ($iconSidebarCurrentPage !== 'index.php'): ?>
+<script src="<?php echo $iconSidebarAsset('js/element-handlers.js'); ?>"></script>
+<?php endif; ?>
 <script src="<?php echo $iconSidebarAsset('js/offline-store.js'); ?>" defer></script>
 <script src="<?php echo $iconSidebarAsset('js/profile.js'); ?>" defer></script>
 <?php // A note tapped on any page is shown on a phone, not left behind the list ?>
@@ -556,7 +561,7 @@ $iconSidebarDisplayProfileStrings['font_names'] = [
 ?>
 <script type="application/json" id="displayProfilesStrings"><?php echo json_encode($iconSidebarDisplayProfileStrings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?></script>
 <script src="<?php echo $iconSidebarAsset('js/display-profiles.js'); ?>" defer></script>
-<script>
+<script<?php echo poznoteScriptNonceAttribute(); ?>>
 window.PoznoteIconSidebarColorsConfig = <?php echo json_encode([
     'colors' => (object)poznoteGetIconSidebarColors(),
     // Both entries of the right-click menu write a setting of the account
@@ -582,7 +587,7 @@ window.PoznoteIconSidebarColorsConfig = <?php echo json_encode([
 <script src="<?php echo $iconSidebarAsset('js/color-palette.js'); ?>" defer></script>
 <script src="<?php echo $iconSidebarAsset('js/icon-sidebar-colors.js'); ?>" defer></script>
 <script src="<?php echo $iconSidebarAsset('js/page-title-workspace-menu.js'); ?>" defer></script>
-<script>
+<script<?php echo poznoteScriptNonceAttribute(); ?>>
 // Apply the collapsed state, and focus mode (discussion 1482), before the
 // rail paints; js/icon-sidebar-toggle.js owns both afterwards. Focus mode goes
 // on <html> so the notes column and the rows around the note's title, which come later in
@@ -651,7 +656,7 @@ try {
         : [];
     ?>
     <?php if ($iconSidebarThemeIcons): ?>
-    <script>
+    <script<?php echo poznoteScriptNonceAttribute(); ?>>
     (function () {
         var icons = <?php echo json_encode($iconSidebarThemeIcons, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         var icon = document.querySelector('#<?php echo $iconSidebarItem['id']; ?> i');
@@ -724,7 +729,7 @@ try {
         : [];
     ?>
     <?php if ($iconSidebarThemeIcons): ?>
-    <script>
+    <script<?php echo poznoteScriptNonceAttribute(); ?>>
     (function () {
         var icons = <?php echo json_encode($iconSidebarThemeIcons, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         var icon = document.querySelector('#<?php echo $iconSidebarItem['id']; ?> i');
