@@ -100,6 +100,10 @@ says nothing about those.
 
 ## Adding a route
 
+A route needs three things: its line in `src/lib/api-routes.php`, which says who
+may call it (without one it answers 404), its handler in the router, and its
+entry here. `tests/api-routes.test.php` checks the first two on every push.
+
 `routeTable()` in `isolation.test.php` is checked against the router at run
 time. Add a route to the API without saying what isolation means for it and
 the suite fails, naming it. The classifications are `OWNED` (takes one of the
