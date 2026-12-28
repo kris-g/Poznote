@@ -608,6 +608,30 @@ function checkShareTokens(IsolationContext $ctx): void
         assertStatusIn([400, 401, 403, 404], $response, 'a task from a different note than the token');
     });
 
+    // The token opens its owner's database on the routes that validate it. On
+    // the account's own routes it must not, however the URL is dressed up.
+    $note = rawurlencode($ctx->fixtures['note']);
+    foreach (['token' => $token, 'folder_token' => $folderToken] as $param => $value) {
+        foreach ([
+            ['GET', '/notes', '/api/v1/public/'],
+            ['GET', "/notes/$note", '/api/v1/public/'],
+            ['GET', "/notes/$note", "/api/v1/notes/$note/attachments/1"],
+            ['GET', "/notes/$note/attachments/", ''],
+            ['PATCH', "/notes/$note", '/api/v1/public/'],
+            ['DELETE', "/notes/$note/attachments/" . rawurlencode($ctx->fixtures['attachment']), ''],
+        ] as [$method, $path, $x]) {
+            test("share token: $param on $method $path (x=$x) stays on the caller's account", function () use ($ctx, $method, $path, $param, $value, $x) {
+                // Not through 'query': http_build_query() would encode the slashes
+                $options = $method === 'PATCH' ? ['json' => ['tags' => 'planted']] : [];
+                $response = $ctx->stranger->api->request($method, "$path?$param=" . rawurlencode($value) . "&x=$x", $options);
+                if ($path !== '/notes') {
+                    assertStatusIn([403, 404], $response, "$method $path with a share token");
+                }
+                assertNoLeak($response, $ctx->fixtures, "$method $path with a share token");
+            });
+        }
+    }
+
     // Attachment downloads. A browser that once answered a Basic prompt keeps
     // sending those credentials, without X-User-ID, to every page of the
     // instance, public share pages included.
