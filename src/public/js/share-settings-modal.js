@@ -370,14 +370,12 @@ window.PoznoteShareSettings = (function() {
             actions: [
                 options.onToggle ? {
                     label: options.isDisabled ? config.txtRevokeEnable : config.txtRevokeDisable,
-                    icon: options.isDisabled ? 'lucide-eye' : 'lucide-eye-off',
                     className: 'btn-primary',
                     help: options.isDisabled ? config.txtRevokeEnableHelp : config.txtRevokeDisableHelp,
                     onClick: function() { options.onToggle(!options.isDisabled); }
                 } : null,
                 options.onDelete ? {
                     label: config.txtRevokeDelete,
-                    icon: 'lucide-trash-2',
                     className: 'btn-danger',
                     help: config.txtRevokeDeleteHelp,
                     onClick: function() { options.onDelete(); }
