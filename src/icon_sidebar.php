@@ -862,7 +862,6 @@ $iconSidebarOrderDividerRow = static function (): string {
             <h3 id="iconSidebarOrderModalTitle"><?php echo t_h('modals.icon_sidebar_order.title', [], 'Icon sidebar order'); ?></h3>
         </div>
         <div class="modal-body">
-            <p class="icon-sidebar-order-description"><?php echo t_h('modals.icon_sidebar_order.description', [], 'Drag the entries to change the order of the buttons in the icon sidebar. Separators draw a thin line between two groups of buttons. The account buttons at the bottom of the sidebar stay in place. Click an icon to change its color. You can also right-click any button directly in the sidebar.'); ?></p>
             <ul class="icon-sidebar-order-list" id="iconSidebarOrderList">
             <?php foreach ($iconSidebarOrderItems as $iconSidebarOrderItem): ?>
                 <?php if (!empty($iconSidebarOrderItem['divider'])): ?>
@@ -883,6 +882,8 @@ $iconSidebarOrderDividerRow = static function (): string {
             </button>
         </div>
         <div class="modal-buttons">
+            <button type="button" class="btn-cancel icon-sidebar-order-help" id="iconSidebarOrderHelpBtn" aria-label="<?php echo t_h('common.information', [], 'Information'); ?>" aria-describedby="iconSidebarOrderHelpText" aria-expanded="false"><i class="lucide lucide-help-circle" aria-hidden="true"></i></button>
+            <span class="icon-sidebar-order-help-text" id="iconSidebarOrderHelpText" role="tooltip"><?php echo t_h('modals.icon_sidebar_order.description', [], 'Drag the entries to change the order of the buttons in the icon sidebar. Separators draw a thin line between two groups of buttons. The account buttons at the bottom of the sidebar stay in place. Click an icon to change its color. You can also right-click any button directly in the sidebar.'); ?></span>
             <button type="button" class="btn-cancel" id="resetIconSidebarOrderBtn"><?php echo t_h('modals.icon_sidebar_order.reset', [], 'Reset order'); ?></button>
             <button type="button" class="btn-cancel" id="cancelIconSidebarOrderBtn"><?php echo t_h('common.cancel'); ?></button>
             <button type="button" class="btn-primary" id="saveIconSidebarOrderBtn"><?php echo t_h('common.save'); ?></button>
