@@ -118,3 +118,31 @@ test('the titles of a closed subfolder are not listed, one line leads to its sha
     $shown = poznotePublicFolderHideClosedNotes($notes, [2 => $named, 3 => $named], fn (int $id): bool => $id === 4, ['password' => 'Locked', 'login' => 'Login']);
     assertSame(['Public', 'Login'], array_column($shown, 'heading'), 'a waived password does not open a folder for named users');
 });
+
+test('a subfolder left out of a share takes all it holds with it, and only through that share', function () {
+    $con = new PDO('sqlite::memory:');
+    $con->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $con->exec('CREATE TABLE folders (id INTEGER PRIMARY KEY, parent_id INTEGER)');
+    $con->exec('CREATE TABLE entries (id INTEGER PRIMARY KEY, folder_id INTEGER)');
+    $con->exec('CREATE TABLE shared_notes (note_id INTEGER, access_mode TEXT, disabled INTEGER)');
+    // 1 > 2 (left out) > 3, 1 > 4, and 5 and 6 inside each other
+    $con->exec('INSERT INTO folders VALUES (1, NULL), (2, 1), (3, 2), (4, 1), (5, 6), (6, 5)');
+    $con->exec('INSERT INTO entries VALUES (10, 1), (20, 2), (30, 3), (40, 4), (41, 4)');
+    assertSame([], poznoteFoldersBlockedFromShare($con, 1), 'a database without the column');
+
+    $con->exec('ALTER TABLE folders ADD COLUMN share_blocked INTEGER DEFAULT 0');
+    $con->exec('UPDATE folders SET share_blocked = 1 WHERE id IN (2, 5)');
+    $con->exec('INSERT INTO shared_notes VALUES (41, NULL, 1)');
+    $blocked = poznoteFoldersBlockedFromShare($con, 1);
+    sort($blocked);
+    assertSame([2, 3], $blocked);
+    assertSame([], poznoteFoldersBlockedFromShare($con, 2), 'its own share is not concerned');
+    assertSame([5, 6], array_values(array_unique(poznoteFoldersBlockedFromShare($con, 6))), 'a loop ends');
+
+    $outcome = [];
+    foreach ([10, 20, 30, 40, 41] as $noteId) {
+        $outcome[$noteId] = poznoteNoteBlockedFromFolderShare($con, $noteId, 1);
+    }
+    assertSame([10 => false, 20 => true, 30 => true, 40 => false, 41 => true], $outcome, 'the last one was left out by itself');
+    assertSame(false, poznoteNoteBlockedFromFolderShare($con, 30, 2));
+});

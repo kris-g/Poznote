@@ -447,6 +447,12 @@ try {
             if (!in_array('tree_open', $existingColumns)) {
                 $con->exec("ALTER TABLE folders ADD COLUMN tree_open INTEGER DEFAULT NULL");
             }
+            // 1 when the owner left this subfolder out of the share of a
+            // folder above it (lib/share-access.php), as the marker row of
+            // shared_notes does for one note.
+            if (!in_array('share_blocked', $existingColumns)) {
+                $con->exec("ALTER TABLE folders ADD COLUMN share_blocked INTEGER DEFAULT 0");
+            }
             if (!in_array('kanban_enabled', $existingColumns)) {
                 $con->exec("ALTER TABLE folders ADD COLUMN kanban_enabled INTEGER DEFAULT 0");
             }

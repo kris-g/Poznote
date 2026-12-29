@@ -71,6 +71,7 @@ function runPublicShareTests(PublicShareContext $ctx): void
     checkFolderProtection($ctx);
     checkVisitorEmbeds($ctx);
     checkSharePages($ctx);
+    checkSubfolderLeftOut($ctx);
     checkShareSettings($ctx);
     checkVisitorQuota($ctx);
     checkRestoredBackups($ctx);
@@ -126,6 +127,68 @@ function checkFolderProtection(PublicShareContext $ctx): void
         $ctx->share('folders', $folder, ['allowed_users' => [$ctx->owner->id]]);
         assertSame(401, $ctx->write($ctx->visitor(), ['token' => $token], 'stolen')->status);
         assertSame('original', $ctx->content($note));
+    });
+}
+
+/** The Revoke button of a subfolder shared through the folder above it. */
+function checkSubfolderLeftOut(PublicShareContext $ctx): void
+{
+    test('subfolder left out of a share: every way in is closed, and opens again', function () use ($ctx) {
+        $outer = $ctx->folder('Outer');
+        $inner = $ctx->folder('Inner', $outer);
+        $deep = $ctx->folder('Deep', $inner);
+        $beside = $ctx->note('Note beside', 'beside', $outer);
+        $note = $ctx->note('Note left out', 'original', $deep);
+        $token = $ctx->share('folders', $outer, ['access_mode' => 'edit']);
+        $attachment = $ctx->ok($ctx->owner->api->post("/notes/$note/attachments", ['upload' => ['name' => 'a.txt', 'type' => 'text/plain', 'content' => 'attached']]), 'attach')->json;
+        $attachmentId = $attachment['attachment_id'] ?? $attachment['attachment']['id'] ?? $attachment['id'];
+        $visitor = $ctx->visitor();
+        $link = ['folder_token' => $token, 'note_id' => $note];
+        $file = fn (): int => $visitor->request('GET', "/api/v1/notes/$note/attachments/$attachmentId", ['query' => ['folder_token' => $token]])->status;
+        $page = fn (): Response => $visitor->request('GET', '/public_note.php', ['query' => ['id' => $note, 'folder_token' => $token]]);
+        $leaveOut = fn (int $folder, bool $out) => $ctx->ok($ctx->owner->api->request('PATCH', "/folders/$folder/share", ['json' => ['disabled' => $out]]), 'leave out');
+
+        assertSame(200, $file(), 'before');
+        assertContains('original', $page()->body);
+
+        $leaveOut($inner, true);
+        $list = $visitor->request('GET', "/folder/$token")->body;
+        assertContains('Note beside', $list);
+        assertNotContains('Note left out', $list);
+        assertNotContains('data-folder-id="' . $inner . '"', $list, 'nor its name');
+        assertNotContains('data-folder-id="' . $deep . '"', $list, 'nor those below');
+        assertNotContains('original', $page()->body);
+        assertSame(403, $ctx->write($visitor, $link, 'stolen')->status);
+        assertTrue($file() >= 400, 'its files');
+        assertSame('original', $ctx->content($note));
+        assertSame(200, $ctx->write($visitor, ['folder_token' => $token, 'note_id' => $beside], 'edited')->status, 'the rest of the share works');
+
+        $listed = array_column($ctx->ok($ctx->owner->api->get('/shared', ['query' => ['workspace' => $ctx->workspace]]), 'shares')->json['shared_folders'], null, 'folder_id');
+        assertSame([true, false], [$listed[$inner]['share_blocked'], $listed[$inner]['share_blocked_above']]);
+        assertSame([false, true], [$listed[$deep]['share_blocked'], $listed[$deep]['share_blocked_above']]);
+
+        $above = fn (int $folder): ?array => $ctx->ok($ctx->owner->api->get("/folders/$folder/share"), 'share status')->json['sharedViaFolder'];
+        assertSame($outer, $above($deep)['folderId'], 'which share it is under');
+        assertContains("/folder/$token#folder-$deep", $above($deep)['url']);
+
+        $innerToken = $ctx->share('folders', $inner);
+        assertContains('Note left out', $visitor->request('GET', "/folder/$innerToken")->body, 'a share of its own is not concerned');
+        $ctx->ok($ctx->owner->api->request('DELETE', "/folders/$inner/share"), 'unshare');
+
+        $leaveOut($inner, false);
+        assertContains('original', $page()->body, 'opened again');
+        assertSame(200, $ctx->write($visitor, $link, 'allowed')->status);
+    });
+
+    test('subfolder left out of a share: moving it elsewhere forgets it', function () use ($ctx) {
+        $outer = $ctx->folder('Outer');
+        $other = $ctx->folder('Other');
+        $inner = $ctx->folder('Inner', $outer);
+        $ctx->note('Moved along', 'x', $inner);
+        $token = $ctx->share('folders', $other);
+        $ctx->ok($ctx->owner->api->request('PATCH', "/folders/$inner/share", ['json' => ['disabled' => true]]), 'leave out');
+        $ctx->ok($ctx->owner->api->post("/folders/$inner/move", ['json' => ['new_parent_folder_id' => $other, 'parent_id' => $other, 'target_workspace' => $ctx->workspace, 'workspace' => $ctx->workspace]]), 'move');
+        assertContains('Moved along', $ctx->visitor()->request('GET', "/folder/$token")->body);
     });
 }
 

@@ -84,8 +84,7 @@ function poznotePublicNoteEmbedAccess(PDO $con, int $noteId, array $context): ?a
     $rootFolderId = (int)($context['root_folder_id'] ?? 0);
     if ($folderToken !== '' && $rootFolderId > 0 && $entry['folder_id'] !== null
         && poznoteFolderIsWithin($con, (int)$entry['folder_id'], $rootFolderId)) {
-        $blocked = $con->prepare('SELECT 1 FROM shared_notes WHERE note_id = ? AND access_mode IS NULL AND COALESCE(disabled, 0) = 1');
-        $blocked->execute([$noteId]);
+        $blocked = poznoteNoteBlockedFromFolderShare($con, $noteId, $rootFolderId);
         $cutoff = $context['age_cutoff'] ?? null;
         $tooOld = $cutoff !== null && (string)$entry['updated'] < (string)$cutoff;
         $gate = poznoteShareFolderGate($protected, $visitor + [
@@ -93,7 +92,7 @@ function poznotePublicNoteEmbedAccess(PDO $con, int $noteId, array $context): ?a
             'folder_token' => $folderToken,
             'folder_password' => (string)($context['folder_password'] ?? ''),
         ]);
-        if (!$blocked->fetchColumn() && !$tooOld && $gate === 'ok') {
+        if (!$blocked && !$tooOld && $gate === 'ok') {
             return ['folder_token' => $folderToken];
         }
     }

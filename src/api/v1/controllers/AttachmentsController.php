@@ -695,11 +695,9 @@ class AttachmentsController {
             return false;
         }
 
-        // A per-note block makes just this note (and its attachments)
-        // inaccessible through the folder share.
-        $stmt = $this->con->prepare('SELECT 1 FROM shared_notes WHERE note_id = ? AND access_mode IS NULL AND COALESCE(disabled, 0) = 1');
-        $stmt->execute([$noteId]);
-        if ($stmt->fetchColumn() !== false) {
+        // The owner left this note, or a subfolder around it, out of the
+        // folder share: its attachments go with it.
+        if (poznoteNoteBlockedFromFolderShare($this->con, $noteId, (int)$sharedFolder['folder_id'])) {
             return false;
         }
 

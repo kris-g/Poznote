@@ -174,6 +174,50 @@ function poznoteShareFolderGate(?array $protected, array $visitor): string {
 }
 
 /**
+ * The folders below a shared folder that its owner left out of the share (the
+ * Revoke button of a subfolder on the Shares page, folders.share_blocked),
+ * with everything they hold. A share of their own is not concerned: only the
+ * way in through $sharedFolderId is closed.
+ *
+ * @return int[]
+ */
+function poznoteFoldersBlockedFromShare(PDO $con, int $sharedFolderId): array {
+    // Another account's database may not have the column yet: nobody can have
+    // blocked anything there
+    $columns = array_column($con->query('PRAGMA table_info(folders)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('share_blocked', $columns, true)) {
+        return [];
+    }
+    // UNION, not UNION ALL: a tree that loops ends too
+    $stmt = $con->prepare(
+        'WITH RECURSIVE tree(id, blocked) AS (
+            SELECT id, 0 FROM folders WHERE id = ?
+            UNION
+            SELECT f.id, MAX(tree.blocked, COALESCE(f.share_blocked, 0))
+            FROM folders f INNER JOIN tree ON f.parent_id = tree.id
+        ) SELECT DISTINCT id FROM tree WHERE blocked = 1'
+    );
+    $stmt->execute([$sharedFolderId]);
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/**
+ * Whether the owner closed the way to this note through the share of
+ * $sharedFolderId: the note itself was left out of it, or a subfolder
+ * around it.
+ */
+function poznoteNoteBlockedFromFolderShare(PDO $con, int $noteId, int $sharedFolderId): bool {
+    $stmt = $con->prepare('SELECT 1 FROM shared_notes WHERE note_id = ? AND access_mode IS NULL AND COALESCE(disabled, 0) = 1');
+    $stmt->execute([$noteId]);
+    if ($stmt->fetchColumn()) {
+        return true;
+    }
+    $stmt = $con->prepare('SELECT folder_id FROM entries WHERE id = ?');
+    $stmt->execute([$noteId]);
+    return in_array((int)$stmt->fetchColumn(), poznoteFoldersBlockedFromShare($con, $sharedFolderId), true);
+}
+
+/**
  * Address of a note listed on the page of a shared folder.
  *
  * A note with a public link of its own used to be listed under that link,

@@ -49,5 +49,15 @@
 	data-txt-token-help="<?php echo t_h('public.token_help', [], "The custom link is the unique part you choose in the public URL. With project-2026, for example:\nNote:\nhttps://your-domain.example/project-2026\nFolder:\nhttps://your-domain.example/folder/project-2026"); ?>"
 	data-txt-token-update-failed="<?php echo t_h('public.token_update_failed', [], 'Failed to update token'); ?>"
 	data-txt-use-https="<?php echo t_h('index.folder_share_modal.use_https', [], 'HTTPS'); ?>"
+	data-txt-via-folder-title="<?php echo t_h('index.share_modal.shared_via_folder_title', [], 'Shared note'); ?>"
+	data-txt-via-folder-message="<?php echo t_h('index.share_modal.shared_via_folder_message', [], 'This note is already shared because it is located in the shared folder "{{folder}}".'); ?>"
+	data-txt-via-folder-message-generic="<?php echo t_h('index.share_modal.shared_via_folder_message_generic', [], 'This note is already shared because it is located in a shared folder.'); ?>"
+	data-txt-via-folder-create-question="<?php echo t_h('index.share_modal.shared_via_folder_create_question', [], 'Do you want to also create a share link specific to this note, in addition to the folder share?'); ?>"
+	data-txt-via-folder-edit-share="<?php echo t_h('index.share_modal.shared_via_folder_edit_folder_share', [], 'Edit folder share'); ?>"
+	data-txt-via-folder-view-shares="<?php echo t_h('index.share_modal.shared_via_folder_view_shares', [], 'View shares'); ?>"
+	data-txt-folder-via-folder-title="<?php echo t_h('index.share_modal.folder_via_folder_title', [], 'Shared folder'); ?>"
+	data-txt-folder-via-folder-message="<?php echo t_h('index.share_modal.folder_via_folder_message', [], 'This folder is already shared because it is located in the shared folder "{{folder}}".'); ?>"
+	data-txt-folder-via-folder-create-question="<?php echo t_h('index.share_modal.folder_via_folder_create_question', [], 'Do you want to also create a share link specific to this folder, in addition to the parent folder\'s share?'); ?>"
+	data-txt-create-url="<?php echo t_h('index.share_modal.create_url', [], 'Create URL'); ?>"
 	data-txt-users-loading="<?php echo t_h('public.users_loading', [], 'Loading users...'); ?>">
 </div>

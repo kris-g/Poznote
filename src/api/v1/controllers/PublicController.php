@@ -532,11 +532,9 @@ class PublicController {
             return null;
         }
 
-        // A per-note block makes just this note inaccessible through the
+        // The owner left this note, or a subfolder around it, out of the
         // folder share.
-        $stmtBlk = $this->con->prepare('SELECT 1 FROM shared_notes WHERE note_id = ? AND access_mode IS NULL AND COALESCE(disabled, 0) = 1');
-        $stmtBlk->execute([(int)$noteEntry['id']]);
-        if ($stmtBlk->fetchColumn()) {
+        if (poznoteNoteBlockedFromFolderShare($this->con, (int)$noteEntry['id'], (int)$sharedFolder['folder_id'])) {
             $this->sendError(403, 'Share disabled');
             return null;
         }

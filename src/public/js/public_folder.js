@@ -310,7 +310,26 @@ function bindPublicFolderToggles() {
     }
 
     loadPublicFolderExpandedState();
+    openPublicFolderFromHash();
     updatePublicFolderToggles();
+    window.addEventListener('hashchange', function() {
+        openPublicFolderFromHash();
+        updatePublicFolderToggles();
+    });
+}
+
+// "#folder-12", the link of one subfolder (Shares page): unfolded with the
+// ones around it, and brought to the top. Not remembered, the visitor did not
+// open it.
+function openPublicFolderFromHash() {
+    var match = /^#folder-(\d+)$/.exec(window.location.hash);
+    var target = match && document.querySelector('.public-folder-group[data-folder-id="' + match[1] + '"]');
+    if (!target) return;
+
+    for (var group = target; group; group = group.parentElement.closest('.public-folder-group')) {
+        group.classList.remove('is-collapsed');
+    }
+    target.scrollIntoView({ block: 'start' });
 }
 
 function applyFilter() {

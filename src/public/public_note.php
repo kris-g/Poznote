@@ -195,11 +195,9 @@ try {
             $noteEntry = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($noteEntry) {
-                // A per-note block (revoked from the shares page) makes just
-                // this note inaccessible through the folder share.
-                $stmtBlock = $con->prepare('SELECT 1 FROM shared_notes WHERE note_id = ? AND access_mode IS NULL AND COALESCE(disabled, 0) = 1');
-                $stmtBlock->execute([$noteEntry['id']]);
-                if ($stmtBlock->fetchColumn()) {
+                // Revoked from the Shares page, this note or a subfolder
+                // around it: inaccessible through the folder share.
+                if (poznoteNoteBlockedFromFolderShare($con, (int)$noteEntry['id'], (int)$rootFolderId)) {
                     renderPublicShareDisabledPage($currentLang);
                 }
 

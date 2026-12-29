@@ -427,7 +427,7 @@ class SystemController {
             }
 
             // 2. Get all folders to build hierarchy and identifies descendant shares
-            $folderQuery = "SELECT id, name, parent_id, workspace, icon, icon_color, created, display_order FROM folders";
+            $folderQuery = "SELECT id, name, parent_id, workspace, icon, icon_color, created, display_order, COALESCE(share_blocked, 0) AS share_blocked FROM folders";
             $fParams = [];
             if ($workspace) {
                 $folderQuery .= " WHERE workspace = ?";
@@ -622,6 +622,9 @@ class SystemController {
                 $note['shared_via_folder'] = false;
                 $note['shared_folder_has_password'] = false;
                 $note['shared_folder_disabled'] = false;
+                // A subfolder between the note and that share was left out of it
+                $note['shared_folder_blocked'] = false;
+                $crossedBlock = false;
                 $currId = $note['folder_id'] ?? null;
                 $maxDepth = 20;
                 $depth = 0;
@@ -633,6 +636,7 @@ class SystemController {
                         $note['shared_folder_token'] = $sharedFolderMap[$currId]['token'];
                         $note['shared_folder_has_password'] = $sharedFolderMap[$currId]['has_password'];
                         $note['shared_folder_disabled'] = !empty($sharedFolderMap[$currId]['disabled']);
+                        $note['shared_folder_blocked'] = $crossedBlock;
                         $note['shared_folder_url'] = $base . '/folder/' . rawurlencode($sharedFolderMap[$currId]['token']);
                         
                         // If no explicit token, build URL via folder token
@@ -641,6 +645,7 @@ class SystemController {
                         }
                         break;
                     }
+                    $crossedBlock = $crossedBlock || !empty($allFoldersPool[$currId]['share_blocked']);
                     $currId = $allFoldersPool[$currId]['parent_id'];
                     $depth++;
                 }
@@ -650,6 +655,7 @@ class SystemController {
             foreach ($allFoldersPool as $fid => $folder) {
                 $directEntry = $sharedFolderEntries[$fid] ?? null;
                 $viaEntry = null;
+                $blockedAbove = false;
 
                 $currentFolder = $folder;
                 $maxDepth = 20;
@@ -664,6 +670,7 @@ class SystemController {
                         break;
                     }
                     $currentFolder = $allFoldersPool[$parentId];
+                    $blockedAbove = $blockedAbove || !empty($currentFolder['share_blocked']);
                     $depth++;
                 }
 
@@ -687,6 +694,10 @@ class SystemController {
                     'allowed_users' => !empty($entry['allowed_users']) ? json_decode($entry['allowed_users'], true) : null,
                     'access_mode' => ($entry['access_mode'] ?? 'read_only') === 'edit' ? 'edit' : 'read_only',
                     'disabled' => (int)($entry['disabled'] ?? 0),
+                    // Left out of the share of the folder above: itself, or
+                    // through a folder in between. Its own share ignores it.
+                    'share_blocked' => !$directEntry && !empty($folder['share_blocked']),
+                    'share_blocked_above' => !$directEntry && $blockedAbove,
                     'folder_name' => $folder['name'],
                     'tree_position' => $treePositions['folders'][(int)$fid] ?? null,
                     'note_count' => (int)$countStmt->fetchColumn(),
@@ -760,18 +771,22 @@ class SystemController {
                 // column (it is migrated when THEY connect), hence the guard.
                 $snDisabledFilter = '';
                 $sfDisabledFilter = '';
+                $snAccess = "'read_only'";
+                $sfAccess = "'read_only'";
                 try {
                     $snCols = array_column($ownerCon->query('PRAGMA table_info(shared_notes)')->fetchAll(PDO::FETCH_ASSOC), 'name');
                     if (in_array('disabled', $snCols)) $snDisabledFilter = ' AND COALESCE(sn.disabled, 0) = 0';
+                    if (in_array('access_mode', $snCols)) $snAccess = 'sn.access_mode';
                     $sfCols = array_column($ownerCon->query('PRAGMA table_info(shared_folders)')->fetchAll(PDO::FETCH_ASSOC), 'name');
                     if (in_array('disabled', $sfCols)) $sfDisabledFilter = ' AND COALESCE(sf.disabled, 0) = 0';
+                    if (in_array('access_mode', $sfCols)) $sfAccess = 'sf.access_mode';
                 } catch (Exception $e) {
                     error_log('SystemController: listSharedWithMe() failed: ' . $e->getMessage());
                 }
 
                 // Check shared_notes
                 $stmt = $ownerCon->prepare(
-                    "SELECT sn.note_id, sn.token, sn.indexable, sn.allowed_users,
+                    "SELECT sn.note_id, sn.token, sn.indexable, sn.allowed_users, $snAccess AS access_mode,
                             e.heading, e.folder_id, e.type, e.workspace, e.icon, e.icon_color
                      FROM shared_notes sn
                      INNER JOIN entries e ON sn.note_id = e.id
@@ -790,6 +805,7 @@ class SystemController {
                         'token'        => $row['token'],
                         'heading'      => $row['heading'] ?: '',
                         'note_type'    => $row['type'] ?? 'markdown',
+                        'access_mode'  => $row['access_mode'] ?? 'read_only',
                         'folder_id'    => $row['folder_id'],
                         'workspace'    => $row['workspace'] ?? '',
                         'owner_id'     => $ownerId,
@@ -802,7 +818,7 @@ class SystemController {
 
                 // Check shared_folders
                 $stmt2 = $ownerCon->prepare(
-                    "SELECT sf.folder_id, sf.token, sf.indexable, sf.allowed_users,
+                    "SELECT sf.folder_id, sf.token, sf.indexable, sf.allowed_users, $sfAccess AS access_mode,
                             f.name as folder_name, f.workspace, f.icon, f.icon_color
                      FROM shared_folders sf
                      INNER JOIN folders f ON sf.folder_id = f.id
@@ -819,6 +835,7 @@ class SystemController {
                         'folder_id'    => (int)$row['folder_id'],
                         'token'        => $row['token'],
                         'folder_name'  => $row['folder_name'] ?: '',
+                        'access_mode'  => ($row['access_mode'] ?? '') === 'edit' ? 'edit' : 'read_only',
                         'workspace'    => $row['workspace'] ?? '',
                         'owner_id'     => $ownerId,
                         'owner_name'   => $user['username'],

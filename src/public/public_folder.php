@@ -204,6 +204,10 @@ try {
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $allFoldersPool[$row['id']] = $row;
     }
+    // Subfolders the owner left out of this share, with all they hold
+    foreach (poznoteFoldersBlockedFromShare($con, (int)$folder_id) as $blockedFolderId) {
+        unset($allFoldersPool[$blockedFolderId]);
+    }
     $allFoldersPool = poznoteFoldersWithLatestUpdate($con, $allFoldersPool, $publicSortMode);
 
     // Function to get all descendant IDs for a given folder. $seen keeps a

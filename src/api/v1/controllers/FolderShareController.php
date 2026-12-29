@@ -43,7 +43,7 @@ class FolderShareController {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if (!$row) {
-                echo json_encode(['success' => true, 'public' => false]);
+                echo json_encode(['success' => true, 'public' => false, 'sharedViaFolder' => $this->shareAbove((int)$folderId)]);
                 return;
             }
             
@@ -259,6 +259,21 @@ class FolderShareController {
                 return;
             }
             
+            // A subfolder without a share of its own is reached through the
+            // share of a folder above it: `disabled` then leaves this one
+            // subfolder out of that share, which is not touched.
+            if (array_key_exists('disabled', $input)) {
+                $stmt = $this->con->prepare('SELECT 1 FROM shared_folders WHERE folder_id = ?');
+                $stmt->execute([$folderId]);
+                if (!$stmt->fetchColumn()) {
+                    $blocked = !empty($input['disabled']) ? 1 : 0;
+                    $stmt = $this->con->prepare('UPDATE folders SET share_blocked = ? WHERE id = ?');
+                    $stmt->execute([$blocked, $folderId]);
+                    echo json_encode(['success' => true, 'disabled' => $blocked]);
+                    return;
+                }
+            }
+
             $updates = [];
             $params = [];
             
@@ -495,6 +510,37 @@ class FolderShareController {
     /**
      * Build public URLs from token
      */
+    /**
+     * The share this folder is reached through when it has none of its own:
+     * that of the nearest shared folder above it, or null. `url` opens its
+     * page on this folder.
+     */
+    private function shareAbove(int $folderId): ?array {
+        $stmt = $this->con->prepare(
+            'WITH RECURSIVE folder_path(id, parent_id, depth) AS (
+                SELECT id, parent_id, 0 FROM folders WHERE id = ?
+                UNION ALL
+                SELECT parent.id, parent.parent_id, folder_path.depth + 1
+                FROM folders parent
+                INNER JOIN folder_path ON folder_path.parent_id = parent.id
+                WHERE folder_path.depth < ' . POZNOTE_FOLDER_CLIMB_MAX_DEPTH . '
+            )
+            SELECT f.id, f.name, sf.token
+            FROM folder_path
+            INNER JOIN shared_folders sf ON sf.folder_id = folder_path.id
+            INNER JOIN folders f ON f.id = folder_path.id
+            ORDER BY folder_path.depth ASC
+            LIMIT 1'
+        );
+        $stmt->execute([$folderId]);
+        $above = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $above ? [
+            'folderId' => (int)$above['id'],
+            'folderName' => (string)$above['name'],
+            'url' => $this->buildUrls($above['token'])['path'] . '#folder-' . $folderId,
+        ] : null;
+    }
+
     private function buildUrls($token) {
         $host = getExternalHostWithPort();
         $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
