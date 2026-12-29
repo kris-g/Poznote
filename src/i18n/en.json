@@ -2604,10 +2604,6 @@
   "public": {
     "filter_placeholder": "Filter by name or link...",
     "no_filter_results": "No items match your search.",
-    "sort_label": "Sort shares",
-    "sort_name": "Sort by name",
-    "sort_updated": "Sort by last edit",
-    "sort_shared": "Sort by share date",
     "no_shares": "No shares yet.",
     "no_shares_hint": "Sharing gives a note or a folder a link that opens in any browser, without a Poznote account.",
     "no_shares_note": "To share a note, open it and click {{icon}} in its toolbar, or choose \"{{share}}\" in its menu in the sidebar.",

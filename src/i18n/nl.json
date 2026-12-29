@@ -2604,10 +2604,6 @@
   "public": {
     "filter_placeholder": "Filteren op naam of link...",
     "no_filter_results": "Geen items gevonden voor je zoekopdracht.",
-    "sort_label": "Gedeelde items sorteren",
-    "sort_name": "Sorteren op naam",
-    "sort_updated": "Sorteren op laatste wijziging",
-    "sort_shared": "Sorteren op datum van delen",
     "no_shares": "Nog niets gedeeld.",
     "no_shares_hint": "Als je een notitie of map deelt, krijgt die een link die in elke browser opent, zonder Poznote-account.",
     "no_shares_note": "Om een notitie te delen, open je die en klik je op {{icon}} in de werkbalk, of kies je \"{{share}}\" in het menu van de notitie in de zijbalk.",

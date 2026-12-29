@@ -2604,10 +2604,6 @@
   "public": {
     "filter_placeholder": "Filtra pel nom o l'enllaç...",
     "no_filter_results": "Cap element no coincideix amb la cerca.",
-    "sort_label": "Ordena els elements compartits",
-    "sort_name": "Ordena per nom",
-    "sort_updated": "Ordena per última edició",
-    "sort_shared": "Ordena per data de compartició",
     "no_shares": "Encara no hi ha cap compartició.",
     "no_shares_hint": "Compartir una nota o una carpeta li dona un enllaç que s'obre en qualsevol navegador, sense cap compte de Poznote.",
     "no_shares_note": "Per compartir una nota, obriu-la i feu clic a {{icon}} a la seva barra d'eines, o trieu «{{share}}» al seu menú de la barra lateral.",

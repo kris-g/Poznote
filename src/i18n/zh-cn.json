@@ -2968,10 +2968,6 @@
   "public": {
     "filter_placeholder": "按名称或 Token 过滤...",
     "no_filter_results": "没有与您的搜索匹配的项目。",
-    "sort_label": "排序共享项",
-    "sort_name": "按名称排序",
-    "sort_updated": "按最后编辑时间排序",
-    "sort_shared": "按共享日期排序",
     "no_shares": "暂无共享。",
     "no_shares_hint": "共享笔记或文件夹会生成一个链接，无需 Poznote 账户即可在任何浏览器中打开。",
     "no_shares_note": "要共享笔记，请打开笔记并点击其工具栏中的 {{icon}}，或在侧边栏的笔记菜单中选择“{{share}}”。",

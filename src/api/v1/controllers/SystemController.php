@@ -12,6 +12,7 @@
  */
 
 require_once dirname(__DIR__, 3) . '/share_passwords.php';
+require_once dirname(__DIR__, 3) . '/lib/note-sort.php';
 require_once dirname(__DIR__, 3) . '/lib/whats-new.php';
 
 class SystemController {
@@ -426,7 +427,7 @@ class SystemController {
             }
 
             // 2. Get all folders to build hierarchy and identifies descendant shares
-            $folderQuery = "SELECT id, name, parent_id, workspace, icon, icon_color FROM folders";
+            $folderQuery = "SELECT id, name, parent_id, workspace, icon, icon_color, created, display_order FROM folders";
             $fParams = [];
             if ($workspace) {
                 $folderQuery .= " WHERE workspace = ?";
@@ -482,7 +483,9 @@ class SystemController {
                 e.folder_id,
                 e.type,
                 e.workspace,
+                e.created as note_created,
                 e.updated,
+                e.display_order,
                 e.icon,
                 e.icon_color
                         FROM shared_notes sn
@@ -521,7 +524,9 @@ class SystemController {
                     e.folder_id,
                     e.type,
                     e.workspace,
+                    e.created as note_created,
                     e.updated,
+                    e.display_order,
                     e.icon,
                     e.icon_color
                 FROM entries e
@@ -557,6 +562,23 @@ class SystemController {
                 return strcmp($b['shared_date'], $a['shared_date']);
             });
 
+            // Place of each item in the sidebar's tree (tree_position), the
+            // order the Shares page lists them in
+            $treeSortMode = poznoteNormalizeNoteSort(getSetting('note_list_sort', POZNOTE_NOTE_SORT_DEFAULT));
+            $treePositions = poznoteTreePositions(
+                poznoteFoldersWithLatestUpdate($this->con, $allFoldersPool, $treeSortMode),
+                array_map(static fn(array $note): array => [
+                    'id' => $note['note_id'],
+                    'folder_id' => $note['folder_id'],
+                    'heading' => $note['heading'],
+                    'created' => $note['note_created'],
+                    'updated' => $note['updated'],
+                    'display_order' => $note['display_order'],
+                ], $shared_notes),
+                $treeSortMode,
+                poznoteTreeNotesBeforeFolders($treeSortMode, getSetting('notes_without_folders_after_folders', '1'))
+            );
+
             // Build URLs and path for each shared note
             $host = getExternalHostWithPort();
             $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
@@ -573,6 +595,9 @@ class SystemController {
             $base = poznoteServiceTokenInstanceBaseUrl() ?? $base;
             
             foreach ($shared_notes as &$note) {
+                $note['tree_position'] = $treePositions['notes'][(int)$note['note_id']] ?? null;
+                unset($note['note_created'], $note['display_order']);
+
                 $token = $note['token'];
                 if ($token) {
                     $note['url'] = $base . '/' . rawurlencode($token);
@@ -663,6 +688,7 @@ class SystemController {
                     'access_mode' => ($entry['access_mode'] ?? 'read_only') === 'edit' ? 'edit' : 'read_only',
                     'disabled' => (int)($entry['disabled'] ?? 0),
                     'folder_name' => $folder['name'],
+                    'tree_position' => $treePositions['folders'][(int)$fid] ?? null,
                     'note_count' => (int)$countStmt->fetchColumn(),
                     'is_direct' => (bool)$directEntry,
                     'folder_path' => getFolderPath($fid, $this->con),

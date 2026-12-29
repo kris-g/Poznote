@@ -2971,10 +2971,6 @@
   "public": {
     "filter_placeholder": "Filtrer par nom ou token...",
     "no_filter_results": "Aucun élément ne correspond à votre recherche.",
-    "sort_label": "Trier les partages",
-    "sort_name": "Trier par nom",
-    "sort_updated": "Trier par dernière modification",
-    "sort_shared": "Trier par date de partage",
     "no_shares": "Aucun partage pour le moment.",
     "no_shares_hint": "Partager une note ou un dossier lui donne un lien qui s'ouvre dans n'importe quel navigateur, sans compte Poznote.",
     "no_shares_note": "Pour partager une note, ouvrez-la et cliquez sur {{icon}} dans sa barre d'outils, ou choisissez « {{share}} » dans son menu dans la barre latérale.",

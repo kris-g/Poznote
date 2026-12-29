@@ -105,29 +105,6 @@
     var currentHierarchyBranchMeta = {};
     var currentCollapsibleFolderIds = [];
     var collapsedFolderIds = loadCollapsedFolderIds();
-    var SORT_STORAGE_KEY = 'poznote.shared.sort';
-    var SORT_MODES = ['name', 'updated', 'shared'];
-    var sortMode = loadSortMode();
-
-    function loadSortMode() {
-        try {
-            var stored = window.localStorage ? window.localStorage.getItem(SORT_STORAGE_KEY) : null;
-            return SORT_MODES.indexOf(stored) !== -1 ? stored : 'name';
-        } catch (error) {
-            return 'name';
-        }
-    }
-
-    function saveSortMode() {
-        try {
-            if (window.localStorage) {
-                window.localStorage.setItem(SORT_STORAGE_KEY, sortMode);
-            }
-        } catch (error) {
-            // Ignore storage failures and keep the UI functional.
-            console.debug('shared-page: saveSortMode() failed:', error);
-        }
-    }
 
     function loadCollapsedFolderIds() {
         try {
@@ -436,126 +413,72 @@
         });
     }
 
-    function getItemSortName(item) {
-        if (item._type === 'folder') {
-            return (item.folder_path || item.folder_name || '').toLowerCase();
-        }
-        return (item.heading || item.folder_name || config.txtUntitled).toLowerCase();
+    // Order of the sidebar's tree: the server gives each folder and note its
+    // place in it (tree_position). Shares received from other users are not in
+    // that tree, they come by name.
+    function compareTreePosition(a, b) {
+        return a.tree_position - b.tree_position;
     }
 
-    function getItemSortDate(item) {
-        if (sortMode === 'updated') {
-            return item.updated || '';
-        }
-        return item.shared_date || item.created || '';
+    function compareNames(a, b) {
+        var nameA = (a.heading || a.folder_name || config.txtUntitled).toLowerCase();
+        var nameB = (b.heading || b.folder_name || config.txtUntitled).toLowerCase();
+        return nameA.localeCompare(nameB);
     }
 
-    // Dates come newest first; an item without the date goes after the others,
-    // and ties fall back on the name.
-    function compareItems(a, b) {
-        if (sortMode !== 'name') {
-            var dateA = getItemSortDate(a);
-            var dateB = getItemSortDate(b);
-            if (dateA !== dateB) {
-                return dateA < dateB ? 1 : -1;
-            }
-        }
-        return getItemSortName(a).localeCompare(getItemSortName(b));
-    }
-
+    // Shares received from other users first, then the tree: an item goes under
+    // its folder when that folder is listed too, at the root otherwise.
     function buildAllViewSequence(items) {
-        var folders = [];
-        var notes = [];
-        var standaloneNotes = [];
-        var notesByFolderId = {};
-        var foldersByParentId = {};
-        var foldersById = {};
-        var orderedItems = [];
+        var received = [];
+        var treeItems = [];
+        var listedFolders = {};
+        var itemsByParent = {};
+        var roots = [];
 
         items.forEach(function(item) {
-            if (item && item._type === 'note') {
-                delete item._renderAsChildOfFolderId;
-                delete item._hierarchyDepth;
+            if (item._type !== 'note' && item._type !== 'folder') {
+                received.push(item);
+                return;
             }
-
-            if (item && item._type === 'folder') {
-                delete item._hierarchyDepth;
-            }
-
+            delete item._renderAsChildOfFolderId;
+            delete item._hierarchyDepth;
+            treeItems.push(item);
             if (item._type === 'folder') {
-                folders.push(item);
+                listedFolders[String(item.folder_id)] = true;
+            }
+        });
+
+        received.sort(compareNames);
+        treeItems.sort(compareTreePosition);
+
+        treeItems.forEach(function(item) {
+            var parentId = item._type === 'folder' ? item.parent_id : item.folder_id;
+            if (parentId == null || !listedFolders[String(parentId)]) {
+                roots.push(item);
                 return;
             }
+            (itemsByParent[String(parentId)] = itemsByParent[String(parentId)] || []).push(item);
+        });
 
-            if (item._type === 'note') {
-                notes.push(item);
-                return;
-            }
+        var orderedItems = received;
 
+        function appendBranch(item, depth) {
             orderedItems.push(item);
-        });
-
-        orderedItems.sort(compareItems);
-        folders.sort(compareItems);
-        notes.sort(compareItems);
-
-        notes.forEach(function(note) {
-            var folderId = note.folder_id != null ? String(note.folder_id) : '';
-            if (!folderId) {
-                standaloneNotes.push(note);
+            if (item._type === 'note') {
+                if (depth > 0) {
+                    item._renderAsChildOfFolderId = item.folder_id;
+                    item._hierarchyDepth = depth;
+                }
                 return;
             }
-
-            if (!notesByFolderId[folderId]) {
-                notesByFolderId[folderId] = [];
-            }
-            notesByFolderId[folderId].push(note);
-        });
-
-        folders.forEach(function(folder) {
-            var folderKey = String(folder.folder_id);
-            var parentKey = folder.parent_id != null ? String(folder.parent_id) : '';
-            foldersById[folderKey] = folder;
-            if (!foldersByParentId[parentKey]) {
-                foldersByParentId[parentKey] = [];
-            }
-            foldersByParentId[parentKey].push(folder);
-        });
-
-        function appendFolderBranch(folder, depth) {
-            var folderKey = String(folder.folder_id);
-            folder._hierarchyDepth = depth;
-            orderedItems.push(folder);
-
-            (notesByFolderId[folderKey] || []).forEach(function(note) {
-                note._renderAsChildOfFolderId = folder.folder_id;
-                note._hierarchyDepth = depth + 1;
-                orderedItems.push(note);
-            });
-            delete notesByFolderId[folderKey];
-
-            (foldersByParentId[folderKey] || []).forEach(function(childFolder) {
-                appendFolderBranch(childFolder, depth + 1);
+            item._hierarchyDepth = depth;
+            (itemsByParent[String(item.folder_id)] || []).forEach(function(child) {
+                appendBranch(child, depth + 1);
             });
         }
 
-        folders.forEach(function(folder) {
-            var parentKey = folder.parent_id != null ? String(folder.parent_id) : '';
-            if (!parentKey || !foldersById[parentKey]) {
-                appendFolderBranch(folder, 0);
-            }
-        });
-
-        Object.keys(notesByFolderId).forEach(function(folderKey) {
-            standaloneNotes = standaloneNotes.concat(notesByFolderId[folderKey]);
-        });
-
-        standaloneNotes.sort(compareItems);
-
-        standaloneNotes.forEach(function(note) {
-            delete note._renderAsChildOfFolderId;
-            delete note._hierarchyDepth;
-            orderedItems.push(note);
+        roots.forEach(function(item) {
+            appendBranch(item, 0);
         });
 
         return orderedItems;
@@ -1823,21 +1746,6 @@
                     collapseAllFolders();
                 }
                 blurAfterPointerActivation(toggleAllFoldersBtn, event);
-            });
-        }
-
-        var sortSelect = document.getElementById('sharedSortSelect');
-        if (sortSelect) {
-            sortSelect.value = sortMode;
-            // Shown as an icon button opening the sort choices, texts
-            // centred; the select keeps the choice and the labels
-            if (window.poznoteSelectMenu) {
-                window.poznoteSelectMenu.attach(sortSelect, { icon: 'lucide-arrow-up-down' });
-            }
-            sortSelect.addEventListener('change', function() {
-                sortMode = this.value;
-                saveSortMode();
-                renderItems();
             });
         }
 

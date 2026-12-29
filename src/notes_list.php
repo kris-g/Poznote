@@ -945,7 +945,13 @@ foreach($regularFolders as $folderId => $folderData) {
 
 // Display uncategorized notes (notes without folder) at the END if NOT sorting by date (i.e., alphabetical sort)
 if (isset($uncategorized_notes) && !empty($uncategorized_notes) && empty($folder_filter) && !$displayUncategorizedFirst) {
-    foreach ($uncategorized_notes as $row1) {
+    // Same comparator as the notes inside a folder ("Note 9" before "Note 10")
+    $sortedUncategorized = $uncategorized_notes;
+    usort($sortedUncategorized, function($a, $b) use ($note_list_sort_type) {
+        return poznoteCompareNotes($note_list_sort_type, $a, $b);
+    });
+
+    foreach ($sortedUncategorized as $row1) {
         $isSelected = ((isset($note) && $row1["id"] == $note) || ($selected_linked_note_id > 0 && $selected_linked_note_id == $row1["id"])) ? 'selected-note' : '';
         
         // Generate note link

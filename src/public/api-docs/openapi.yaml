@@ -3618,7 +3618,9 @@ paths:
     get:
       tags: [Share]
       summary: List all shared notes and folders
-      description: Does not require the X-User-ID header
+      description: >
+        Does not require the X-User-ID header. Each item has a tree_position,
+        its place in the notes tree of the sidebar.
       parameters:
         - name: workspace
           in: query

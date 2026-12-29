@@ -2971,10 +2971,6 @@
   "public": {
     "filter_placeholder": "Nach Name oder Token filtern...",
     "no_filter_results": "Keine Einträge entsprechen Ihrer Suche.",
-    "sort_label": "Freigaben sortieren",
-    "sort_name": "Nach Name sortieren",
-    "sort_updated": "Nach letzter Änderung sortieren",
-    "sort_shared": "Nach Freigabedatum sortieren",
     "no_shares": "Noch keine Freigaben.",
     "no_shares_hint": "Beim Teilen erhält eine Notiz oder ein Ordner einen Link, der sich in jedem Browser ohne Poznote-Konto öffnen lässt.",
     "no_shares_note": "Um eine Notiz zu teilen, öffnen Sie sie und klicken Sie auf {{icon}} in ihrer Symbolleiste, oder wählen Sie „{{share}}“ in ihrem Menü in der Seitenleiste.",

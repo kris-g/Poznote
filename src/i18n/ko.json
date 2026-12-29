@@ -2604,10 +2604,6 @@
   "public": {
     "filter_placeholder": "이름이나 링크로 필터링...",
     "no_filter_results": "검색어와 일치하는 항목이 없습니다.",
-    "sort_label": "공유 정렬",
-    "sort_name": "이름순 정렬",
-    "sort_updated": "마지막 편집순 정렬",
-    "sort_shared": "공유 날짜순 정렬",
     "no_shares": "아직 공유가 없습니다.",
     "no_shares_hint": "노트나 폴더를 공유하면 Poznote 계정 없이도 어떤 브라우저에서나 열 수 있는 링크가 만들어집니다.",
     "no_shares_note": "노트를 공유하려면 노트를 열고 도구 모음에서 {{icon}} 버튼을 클릭하거나, 사이드바의 노트 메뉴에서 \"{{share}}\" 항목을 선택하세요.",

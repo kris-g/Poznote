@@ -556,8 +556,8 @@ function poznoteCssManifest(): array
         'shared' => [
             'css/lucide.css',
             '@components',
-            // The lists of choices of the Shares and Offline filter rows
-            // (js/select-menu.js)
+            // The list of choices of the Offline filter row (js/select-menu.js)
+            // and the "..." menu of a row on the Shares page
             'css/components/row-actions-menu.css',
             '@modals',
             'css/shared/base.css',

@@ -2604,10 +2604,6 @@
   "public": {
     "filter_placeholder": "名前またはリンクで絞り込み...",
     "no_filter_results": "検索に一致する項目はありません。",
-    "sort_label": "共有の並べ替え",
-    "sort_name": "名前で並べ替え",
-    "sort_updated": "最終編集日で並べ替え",
-    "sort_shared": "共有日で並べ替え",
     "no_shares": "共有はまだありません。",
     "no_shares_hint": "ノートやフォルダーを共有すると、Poznoteのアカウントがなくても、どのブラウザーでも開けるリンクが作成されます。",
     "no_shares_note": "ノートを共有するには、ノートを開いてツールバーの {{icon}} をクリックするか、サイドバーのノートのメニューで「{{share}}」を選びます。",

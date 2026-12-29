@@ -2084,7 +2084,7 @@ curl -X DELETE -u 'username:password' -H "X-User-ID: 1" \
 GET /shared
 ```
 
-Get list of all shared notes and folders. Does not require the `X-User-ID` header.
+Get list of all shared notes and folders. Does not require the `X-User-ID` header. Each item has a `tree_position`, its place in the notes tree of the sidebar: sort both lists on it to show the shares in the same order.
 
 **Query Parameters:**
 

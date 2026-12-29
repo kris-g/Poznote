@@ -178,8 +178,8 @@ usort($shared_folders, function($a, $b) {
 
 		
 		<div class="shared-filter-bar initially-hidden" id="sharedFilterBar">
-			<?php // As on offline_notes.php: the magnifier of the filter (js/search-toggle.js), the
-			// sort, then the expand/collapse chevron ?>
+			<?php // As on offline_notes.php: the magnifier of the filter (js/search-toggle.js), then
+			// the expand/collapse chevron. No sort: the list follows the order of the sidebar ?>
 			<div class="filter-type-buttons pz-search-row">
 				<?php echo poznoteRenderSearchToggle('sharedFilterWrapper', t('public.filter_placeholder', [], 'Filter by name or token...'), 'pz-toolbar-btn'); ?>
 				<div class="filter-input-wrapper pz-search-collapsible is-search-collapsed" id="sharedFilterWrapper">
@@ -193,12 +193,6 @@ usort($shared_folders, function($a, $b) {
 						<i class="lucide lucide-x"></i>
 					</button>
 				</div>
-				<?php // Right of the magnifier: an icon button opening the sort choices (js/select-menu.js), the select itself out of sight ?>
-				<select id="sharedSortSelect" aria-label="<?php echo t_h('public.sort_label', [], 'Sort shares'); ?>">
-					<option value="name"><?php echo t_h('public.sort_name', [], 'Sort by name'); ?></option>
-					<option value="updated"><?php echo t_h('public.sort_updated', [], 'Sort by last edit'); ?></option>
-					<option value="shared"><?php echo t_h('public.sort_shared', [], 'Sort by share date'); ?></option>
-				</select>
 				<?php // Its chevron alone, its label in the tooltip (js/shared-page.js) ?>
 				<div class="shared-filter-tree-actions initially-hidden" id="sharedTreeToolbar">
 					<button type="button" id="toggleAllFoldersBtn" class="pz-toolbar-btn" title="<?php echo t_h('public.expand_all', [], 'Expand all'); ?>" aria-label="<?php echo t_h('public.expand_all', [], 'Expand all'); ?>">
@@ -244,9 +238,8 @@ usort($shared_folders, function($a, $b) {
 	<script src="<?php echo poznoteAsset('js/icon-sidebar-toggle.js'); ?>"></script>
 	<script src="<?php echo poznoteAsset('js/pwa-helpers.js'); ?>"></script>
 	<script src="<?php echo poznoteAsset('js/share-settings-modal.js'); ?>"></script>
-	<?php // The sort: an icon button and its list of choices ?>
+	<?php // The "..." menu of each row on a phone ?>
 	<script src="<?php echo poznoteAsset('js/row-actions-menu.js'); ?>"></script>
-	<script src="<?php echo poznoteAsset('js/select-menu.js'); ?>"></script>
 	<script src="js/shared-page.js?v=<?php echo @filemtime('js/shared-page.js') ?: time(); ?>"></script>
 	<script src="<?php echo poznoteAsset('js/search-toggle.js'); ?>"></script>
 </body>
