@@ -22,17 +22,20 @@
     top: calc(100% + 8px);
     left: 50%;
     transform: translateX(-50%);
-    min-width: 260px;
-    max-width: 320px;
-    padding: 10px 12px;
+    /* As wide as its longest line, the example address of a folder */
+    width: max-content;
+    max-width: min(400px, calc(100vw - 32px));
+    box-sizing: border-box;
+    padding: 12px 14px;
     border-radius: var(--pz-radius-lg);
     background: rgba(20, 20, 20, 0.94);
     color: var(--pz-text-inverse);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    font-size: 0.95rem;
+    font-size: 13px;
     font-weight: var(--pz-weight-normal);
     letter-spacing: normal;
     line-height: 1.45;
+    text-align: left;
     text-transform: none;
     white-space: normal;
     box-shadow: 0 8px 24px rgba(var(--pz-shadow-rgb), 0.18);
@@ -48,6 +51,23 @@
 .shared-header-help:focus-visible .shared-header-help-tooltip {
     opacity: 1;
     visibility: visible;
+}
+
+.shared-header-help-line,
+.shared-header-help-url {
+    display: block;
+}
+
+.shared-header-help-url + .shared-header-help-line,
+.shared-header-help-line + .shared-header-help-line {
+    margin-top: 10px;
+}
+
+.shared-header-help-url {
+    margin-top: 2px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    opacity: 0.8;
 }
 
 body .shared-edit-token-modal.share-settings-modal .shared-edit-token-modal-title h3 {
@@ -157,8 +177,28 @@ body .shared-edit-token-modal.share-settings-modal .shared-edit-token-label-with
 body .shared-edit-token-modal.share-settings-modal .shared-edit-token-label-with-help .shared-header-help-tooltip {
     left: 0;
     transform: none;
-    min-width: 240px;
-    max-width: min(320px, calc(100vw - 64px));
+    max-width: min(400px, calc(100vw - 64px));
+}
+
+/* On a phone the bubble starts at the edge of the label, not at the icon: it
+   would run out of the dialog. */
+@media (max-width: 680px) {
+    body .shared-edit-token-modal.share-settings-modal .shared-edit-token-label-with-help {
+        position: relative;
+    }
+
+    body .shared-edit-token-modal.share-settings-modal .shared-edit-token-label-with-help .shared-header-help {
+        position: static;
+    }
+
+    body .shared-edit-token-modal.share-settings-modal .shared-edit-token-label-with-help .shared-header-help-tooltip {
+        max-width: calc(100vw - 66px);
+    }
+
+    body .shared-edit-token-modal.share-settings-modal .shared-header-help-url {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
 body .shared-edit-token-modal.share-settings-modal .shared-edit-token-field-value {

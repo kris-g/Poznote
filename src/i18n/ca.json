@@ -2680,7 +2680,7 @@
     "via_folder": "Compartida a través d'una carpeta",
     "note_shared_through_folder": "Nota compartida a través d'una carpeta pare",
     "folder_shared_through_parent": "Carpeta compartida a través de la carpeta pare",
-    "token_help": "L'enllaç personalitzat és la part única que trieu a l'URL públic. Per exemple, amb projecte-2026 s'obté https://el-vostre-domini.example/projecte-2026 per a una nota o https://el-vostre-domini.example/folder/projecte-2026 per a una carpeta.",
+    "token_help": "L'enllaç personalitzat és la part única que trieu a l'URL públic. Per exemple, amb projecte-2026:\nNota:\nhttps://el-vostre-domini.example/projecte-2026\nCarpeta:\nhttps://el-vostre-domini.example/folder/projecte-2026",
     "protection": {
       "title": "Protegit amb contrasenya",
       "note_heading": "Protegida amb contrasenya",

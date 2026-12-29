@@ -2683,7 +2683,7 @@
     "via_folder": "Опубликовано через папку",
     "note_shared_through_folder": "Заметка опубликована через родительскую папку",
     "folder_shared_through_parent": "Папка опубликована через родительскую папку",
-    "token_help": "Пользовательская ссылка — это уникальная часть публичного URL, которую вы выбираете. Например, если использовать proekt-2026, URL заметки может быть https://vash-domen.primer/proekt-2026, а URL папки — https://vash-domen.primer/folder/proekt-2026.",
+    "token_help": "Пользовательская ссылка — это уникальная часть публичного URL, которую вы выбираете. Например, для proekt-2026:\nЗаметка:\nhttps://vash-domen.primer/proekt-2026\nПапка:\nhttps://vash-domen.primer/folder/proekt-2026",
     "protection": {
       "title": "Защита паролем",
       "note_heading": "Защищено паролем",

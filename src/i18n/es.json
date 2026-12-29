@@ -3047,7 +3047,7 @@
     "via_folder": "Compartido mediante carpeta",
     "note_shared_through_folder": "Nota compartida mediante una carpeta padre",
     "folder_shared_through_parent": "Carpeta compartida mediante carpeta padre",
-    "token_help": "El enlace personalizado es la parte única que eliges en la URL pública. Por ejemplo, si usas proyecto-2026, la URL de una nota puede ser https://tu-dominio.ejemplo/proyecto-2026 y la de una carpeta https://tu-dominio.ejemplo/folder/proyecto-2026.",
+    "token_help": "El enlace personalizado es la parte única que eliges en la URL pública. Por ejemplo, con proyecto-2026:\nNota:\nhttps://tu-dominio.ejemplo/proyecto-2026\nCarpeta:\nhttps://tu-dominio.ejemplo/folder/proyecto-2026",
     "protection": {
       "title": "Protegido con contraseña",
       "note_heading": "Protegido con contraseña",

@@ -3047,7 +3047,7 @@
     "via_folder": "Partagé via le dossier",
     "note_shared_through_folder": "Note partagée via un dossier parent",
     "folder_shared_through_parent": "Dossier partagé via le dossier parent",
-    "token_help": "Le lien personnalisé est la partie unique que vous choisissez dans l'URL publique. Par exemple, avec projet-2026, l'URL d'une note peut devenir https://votre-domaine.exemple/projet-2026, et celle d'un dossier https://votre-domaine.exemple/folder/projet-2026.",
+    "token_help": "Le lien personnalisé est la partie unique que vous choisissez dans l'URL publique. Par exemple, avec projet-2026 :\nNote :\nhttps://votre-domaine.exemple/projet-2026\nDossier :\nhttps://votre-domaine.exemple/folder/projet-2026",
     "protection": {
       "title": "Protégé par mot de passe",
       "note_heading": "Protégé par mot de passe",

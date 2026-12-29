@@ -50,7 +50,7 @@
             txtTableName: body.getAttribute('data-txt-table-name') || 'Name',
             txtTableToken: body.getAttribute('data-txt-table-token') || 'Token',
 
-            txtTokenHelp: body.getAttribute('data-txt-token-help') || 'The token is the unique part you choose in the public link. For example, using project-2026 gives https://your-domain.example/project-2026 for a note, or https://your-domain.example/folder/project-2026 for a folder.',
+            txtTokenHelp: body.getAttribute('data-txt-token-help') || 'The custom link is the unique part you choose in the public URL. With project-2026, for example:\nNote:\nhttps://your-domain.example/project-2026\nFolder:\nhttps://your-domain.example/folder/project-2026',
             txtTableActions: body.getAttribute('data-txt-table-actions') || 'Actions',
 
             txtCancel: body.getAttribute('data-txt-cancel') || 'Cancel',
@@ -914,7 +914,7 @@
 
         var tokenHelpTooltip = document.createElement('span');
         tokenHelpTooltip.className = 'shared-header-help-tooltip';
-        tokenHelpTooltip.textContent = config.txtTokenHelp;
+        shareSettings.fillTokenHelp(tokenHelpTooltip, config.txtTokenHelp);
         tokenHelp.appendChild(tokenHelpTooltip);
 
         headerUrl.appendChild(tokenHelp);

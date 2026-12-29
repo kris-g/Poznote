@@ -136,7 +136,7 @@ if (empty($token) && (empty($folderToken) || empty($noteIdParam))) {
             'badge' => '400',
             'title' => t_h('public.errors.token_or_folder_auth_missing', [], 'Token or folder authorization missing', $currentLang),
             'message' => t_h('public.errors.link_incomplete_message', [], 'This link is incomplete, so the shared content cannot be identified. Check the link you received, or ask the person who shared it for a new one.', $currentLang),
-            'hint' => t_h('public.token_help', [], 'The token is the unique part you choose in the public link. For example, using project-2026 gives https://your-domain.example/project-2026 for a note, or https://your-domain.example/folder/project-2026 for a folder.', $currentLang),
+            'hint' => t_h('public.token_help', [], "The custom link is the unique part you choose in the public URL. With project-2026, for example:\nNote:\nhttps://your-domain.example/project-2026\nFolder:\nhttps://your-domain.example/folder/project-2026", $currentLang),
             'actions' => [
                 [
                     'href' => '/index.php',

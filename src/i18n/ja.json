@@ -2680,7 +2680,7 @@
     "via_folder": "フォルダー経由で共有",
     "note_shared_through_folder": "親フォルダー経由で共有されているノート",
     "folder_shared_through_parent": "親フォルダー経由で共有されているフォルダー",
-    "token_help": "カスタムリンクは、公開URLのうち自分で決める部分です。たとえばproject-2026にすると、ノートならhttps://your-domain.example/project-2026、フォルダーならhttps://your-domain.example/folder/project-2026になります。",
+    "token_help": "カスタムリンクは、公開URLのうち自分で決める部分です。たとえばproject-2026にすると、次のようになります。\nノート:\nhttps://your-domain.example/project-2026\nフォルダー:\nhttps://your-domain.example/folder/project-2026",
     "protection": {
       "title": "パスワードで保護されています",
       "note_heading": "パスワードで保護されています",

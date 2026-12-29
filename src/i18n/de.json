@@ -3047,7 +3047,7 @@
     "via_folder": "Über Ordner geteilt",
     "note_shared_through_folder": "Notiz über einen übergeordneten Ordner geteilt",
     "folder_shared_through_parent": "Ordner über übergeordneten Ordner geteilt",
-    "token_help": "Der benutzerdefinierte Link ist der eindeutige Teil, den Sie in der öffentlichen URL wählen. Wenn Sie zum Beispiel projekt-2026 verwenden, wird daraus für eine Notiz https://ihre-domain.beispiel/projekt-2026 und für einen Ordner https://ihre-domain.beispiel/folder/projekt-2026.",
+    "token_help": "Der benutzerdefinierte Link ist der eindeutige Teil, den Sie in der öffentlichen URL wählen. Zum Beispiel mit projekt-2026:\nNotiz:\nhttps://ihre-domain.beispiel/projekt-2026\nOrdner:\nhttps://ihre-domain.beispiel/folder/projekt-2026",
     "protection": {
       "title": "Passwortgeschützt",
       "note_heading": "Passwortgeschützt",

@@ -149,7 +149,7 @@ usort($shared_folders, function($a, $b) {
       data-txt-no-filter-results="<?php echo t_h('public.no_filter_results', [], 'No notes match your search.'); ?>"
 	data-txt-table-name="<?php echo t_h('public.table.name', [], 'Name'); ?>"
 	data-txt-table-token="<?php echo t_h('public.table.token', [], 'Token'); ?>"
-	data-txt-token-help="<?php echo t_h('public.token_help', [], 'The token is the unique part you choose in the public link. For example, using project-2026 gives https://your-domain.example/project-2026 for a note, or https://your-domain.example/folder/project-2026 for a folder.'); ?>"
+	data-txt-token-help="<?php echo t_h('public.token_help', [], "The custom link is the unique part you choose in the public URL. With project-2026, for example:\nNote:\nhttps://your-domain.example/project-2026\nFolder:\nhttps://your-domain.example/folder/project-2026"); ?>"
 	data-txt-table-actions="<?php echo t_h('public.table.actions', [], 'Actions'); ?>"
       data-txt-cancel="<?php echo t_h('common.cancel', [], 'Cancel'); ?>"
       data-txt-via-folder="<?php echo t_h('public.via_folder', [], 'Shared via folder'); ?>"

@@ -50,7 +50,7 @@ window.PoznoteShareSettings = (function() {
             txtTaskFull: el.getAttribute('data-txt-task-full') || 'Full edit',
             txtTaskPermissions: el.getAttribute('data-txt-task-permissions') || 'Permissions',
             txtTaskReadOnly: el.getAttribute('data-txt-task-read-only') || 'Read only',
-            txtTokenHelp: el.getAttribute('data-txt-token-help') || 'The token is the unique part you choose in the public link. For example, using project-2026 gives https://your-domain.example/project-2026 for a note, or https://your-domain.example/folder/project-2026 for a folder.',
+            txtTokenHelp: el.getAttribute('data-txt-token-help') || 'The custom link is the unique part you choose in the public URL. With project-2026, for example:\nNote:\nhttps://your-domain.example/project-2026\nFolder:\nhttps://your-domain.example/folder/project-2026',
             txtTokenUpdateFailed: el.getAttribute('data-txt-token-update-failed') || 'Failed to update token',
             txtUseHttps: el.getAttribute('data-txt-use-https') || 'HTTPS',
             txtUsersLoading: el.getAttribute('data-txt-users-loading') || 'Loading users...'
@@ -89,6 +89,17 @@ window.PoznoteShareSettings = (function() {
             document.body.appendChild(toast);
         }
         setTimeout(function() { if (toast.parentNode) toast.remove(); }, 5000);
+    }
+
+    // The help of the custom link: a sentence, then an example address for a
+    // note and one for a folder, each on a line that is never cut.
+    function fillTokenHelp(tooltip, text) {
+        String(text || '').split('\n').forEach(function(line) {
+            var row = document.createElement('span');
+            row.className = /^https?:\/\//.test(line) ? 'shared-header-help-url' : 'shared-header-help-line';
+            row.textContent = line;
+            tooltip.appendChild(row);
+        });
     }
 
     function buildNotePublicUrl(token) {
@@ -506,7 +517,7 @@ window.PoznoteShareSettings = (function() {
 
         var tokenHelpTooltip = document.createElement('span');
         tokenHelpTooltip.className = 'shared-header-help-tooltip';
-        tokenHelpTooltip.textContent = config.txtTokenHelp;
+        fillTokenHelp(tokenHelpTooltip, config.txtTokenHelp);
         tokenHelp.appendChild(tokenHelpTooltip);
 
         tokenLabel.appendChild(tokenLabelText);
@@ -1066,6 +1077,7 @@ window.PoznoteShareSettings = (function() {
         showErrorToast: showErrorToast,
         showCopyToast: showCopyToast,
         copyTextToClipboard: copyTextToClipboard,
+        fillTokenHelp: fillTokenHelp,
         normalizePublicUrl: normalizePublicUrl,
         buildNotePublicUrl: buildNotePublicUrl,
         buildFolderPublicUrl: buildFolderPublicUrl

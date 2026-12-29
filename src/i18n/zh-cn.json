@@ -3044,7 +3044,7 @@
     "via_folder": "通过文件夹共享",
     "note_shared_through_folder": "笔记通过父文件夹共享",
     "folder_shared_through_parent": "文件夹通过父文件夹共享",
-    "token_help": "自定义链接是你在公开 URL 中选择的唯一部分。例如，使用 project-2026 时，笔记链接可以是 https://your-domain.example/project-2026，文件夹链接可以是 https://your-domain.example/folder/project-2026。",
+    "token_help": "自定义链接是你在公开 URL 中选择的唯一部分。例如，使用 project-2026 时：\n笔记：\nhttps://your-domain.example/project-2026\n文件夹：\nhttps://your-domain.example/folder/project-2026",
     "protection": {
       "title": "受密码保护",
       "note_heading": "受密码保护",

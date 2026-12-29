@@ -3047,7 +3047,7 @@
     "via_folder": "Compartilhado via pasta",
     "note_shared_through_folder": "Nota compartilhada via uma pasta pai",
     "folder_shared_through_parent": "Pasta compartilhada via pasta pai",
-    "token_help": "O link personalizado é a parte única que você escolhe na URL pública. Por exemplo, usando projeto-2026, a URL de uma nota pode ficar https://seu-dominio.exemplo/projeto-2026 e a de uma pasta https://seu-dominio.exemplo/folder/projeto-2026.",
+    "token_help": "O link personalizado é a parte única que você escolhe na URL pública. Por exemplo, com projeto-2026:\nNota:\nhttps://seu-dominio.exemplo/projeto-2026\nPasta:\nhttps://seu-dominio.exemplo/folder/projeto-2026",
     "protection": {
       "title": "Protegido por senha",
       "note_heading": "Protegido por senha",

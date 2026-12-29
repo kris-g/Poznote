@@ -2680,7 +2680,7 @@
     "via_folder": "Shared via folder",
     "note_shared_through_folder": "Note shared through a parent folder",
     "folder_shared_through_parent": "Folder shared through parent folder",
-    "token_help": "The custom link is the unique part you choose in the public URL. For example, using project-2026 gives https://your-domain.example/project-2026 for a note, or https://your-domain.example/folder/project-2026 for a folder.",
+    "token_help": "The custom link is the unique part you choose in the public URL. With project-2026, for example:\nNote:\nhttps://your-domain.example/project-2026\nFolder:\nhttps://your-domain.example/folder/project-2026",
     "protection": {
       "title": "Password Protected",
       "note_heading": "Password Protected",

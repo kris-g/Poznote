@@ -2680,7 +2680,7 @@
     "via_folder": "폴더를 통해 공유됨",
     "note_shared_through_folder": "상위 폴더를 통해 공유된 노트",
     "folder_shared_through_parent": "상위 폴더를 통해 공유된 폴더",
-    "token_help": "사용자 지정 링크는 공개 URL에서 직접 정하는 고유한 부분입니다. 예를 들어 project-2026을 사용하면 노트 URL은 https://your-domain.example/project-2026 이며, 폴더 URL은 https://your-domain.example/folder/project-2026 입니다.",
+    "token_help": "사용자 지정 링크는 공개 URL에서 직접 정하는 고유한 부분입니다. 예를 들어 project-2026을 사용하면 다음과 같습니다.\n노트:\nhttps://your-domain.example/project-2026\n폴더:\nhttps://your-domain.example/folder/project-2026",
     "protection": {
       "title": "비밀번호로 보호됨",
       "note_heading": "비밀번호로 보호됨",

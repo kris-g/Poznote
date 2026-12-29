@@ -2680,7 +2680,7 @@
     "via_folder": "Gedeeld via map",
     "note_shared_through_folder": "Notitie gedeeld via de bovenliggende map",
     "folder_shared_through_parent": "Map gedeeld via de bovenliggende map",
-    "token_help": "De aangepaste link is het unieke deel dat je kiest in de openbare URL. Met project-2026 krijg je bijvoorbeeld https://your-domain.example/project-2026 voor een notitie, of https://your-domain.example/folder/project-2026 voor een map.",
+    "token_help": "De aangepaste link is het unieke deel dat je kiest in de openbare URL. Bijvoorbeeld met project-2026:\nNotitie:\nhttps://your-domain.example/project-2026\nMap:\nhttps://your-domain.example/folder/project-2026",
     "protection": {
       "title": "Met wachtwoord beveiligd",
       "note_heading": "Met wachtwoord beveiligd",
