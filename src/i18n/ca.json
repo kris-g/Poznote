@@ -2710,6 +2710,7 @@
       "share_disabled_title": "Aquesta compartició és inaccessible",
       "share_disabled_message": "El propietari ha fet inaccessible aquesta compartició. Poseu-vos en contacte amb el propietari o l'administrador si hi necessiteu tornar a accedir.",
       "registry_admin_hint": "Heu iniciat la sessió com a administrador. Si el propietari encara té aquesta compartició al seu compte, el registre d'enllaços compartits està desincronitzat: torneu a generar la base de dades principal des de Paràmetres > Eines d'administració.",
+      "embed_not_allowed": "Un visitant no pot incrustar una altra nota en aquesta. Traieu la nota incrustada i torneu a desar.",
       "password_too_short": "La contrasenya ha de tenir almenys {{count}} caràcters."
     },
     "edit": {

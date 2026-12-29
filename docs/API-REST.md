@@ -2026,6 +2026,7 @@ Create a public share link for a note.
 | `password` | string | Optional password protection. At least 8 characters, otherwise `400` with `"error_code": "share_password_too_short"`. Sending back the password already stored is always accepted, so shares created before this rule keep their password |
 | `custom_token` | string | Custom URL token (slug) |
 | `access_mode` | string | Access mode. Tasklists: `read_only`, `check_only`, `full` (default `full`). Markdown notes: `read_only`, `edit` (default `read_only`; `edit` lets visitors modify the note text) |
+| `allowed_users` | array | User IDs with access: only the owner and these accounts, signed in, open the share. Left out, a share already restricted stays so; an empty list opens it to anyone. Anything but a list of user ids is a `400` |
 
 ```bash
 curl -X POST -u 'username:password' -H "X-User-ID: 1" \
@@ -2054,7 +2055,7 @@ Update share settings on an existing share.
 | `password` | string | Password protection (empty to remove). At least 8 characters, otherwise `400` with `"error_code": "share_password_too_short"`. Sending back the password already stored is always accepted, so shares created before this rule keep their password |
 | `custom_token` | string | Custom URL token |
 | `access_mode` | string | Access mode. Tasklists: `read_only`, `check_only`, `full` (default `full`). Markdown notes: `read_only`, `edit` (default `read_only`; `edit` lets visitors modify the note text) |
-| `allowed_users` | array | User IDs with access |
+| `allowed_users` | array | User IDs with access (an empty list opens the share to anyone). Anything but a list of user ids is a `400` |
 | `disabled` | boolean | Keep the share and its settings but stop the public link from resolving. On a note that has no share of its own and is only reachable through a shared folder, this blocks that one note; the folder share and its other notes are untouched |
 | `password_exempt` | boolean | Open this note without the password of the shared folder it sits in. Only the password is waived: a folder share restricted to specific users still asks the visitor to log in, and the folder's own page keeps asking for the password. The exemption is dropped when the note is moved to another folder |
 
@@ -2217,6 +2218,7 @@ Share a folder. All notes in the folder will also be shared.
 | `indexable` | integer | Allow indexing (`0` or `1`) |
 | `password` | string | Optional password protection. At least 8 characters, otherwise `400` with `"error_code": "share_password_too_short"`. Sending back the password already stored is always accepted, so shares created before this rule keep their password |
 | `custom_token` | string | Custom URL slug |
+| `allowed_users` | array | User IDs with access: only the owner and these accounts, signed in, open the share. Left out, a share already restricted stays so; an empty list opens it to anyone. Anything but a list of user ids is a `400` |
 
 ```bash
 curl -X POST -u 'username:password' -H "X-User-ID: 1" \
@@ -2250,7 +2252,7 @@ PATCH /folders/{id}/share
 | `indexable` | integer | Allow indexing |
 | `password` | string | Password protection (empty to remove). At least 8 characters, otherwise `400` with `"error_code": "share_password_too_short"`. Sending back the password already stored is always accepted, so shares created before this rule keep their password |
 | `custom_token` | string | Custom token |
-| `allowed_users` | array | User IDs with access |
+| `allowed_users` | array | User IDs with access (an empty list opens the share to anyone). Anything but a list of user ids is a `400` |
 
 ```bash
 curl -X PATCH -u 'username:password' -H "X-User-ID: 1" \
@@ -4413,7 +4415,7 @@ curl -X DELETE \
 PATCH /public/notes/content
 ```
 
-Replace the text content of a publicly shared Markdown note. Only allowed when the share's `access_mode` is `edit`. The submitted content is sanitized server-side, and the write is subject to the owner's storage quota, the share password (if any) and the share's allowed users restriction (if any).
+Replace the text content of a publicly shared Markdown note. Only allowed when the share's `access_mode` is `edit`. The submitted content is sanitized server-side, and the write is subject to the owner's storage quota, the share password (if any) and the share's allowed users restriction (if any), those of the shared folder the note sits in included. A visitor cannot embed another note in the text (`403`), except a note of the folder share they came through; embeds already in the note are kept.
 
 **Query Parameters:**
 

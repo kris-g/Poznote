@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $s3RestoreTemp = tempnam(sys_get_temp_dir(), 'pozs3restore_');
                 try {
                     S3BackupService::makeClient()->getObjectToFile($s3RestoreKey, $s3RestoreTemp);
-                    $result = restoreCompleteBackup(['tmp_name' => $s3RestoreTemp, 'name' => basename($s3RestoreKey)], true);
+                    $result = restoreCompleteBackup(['tmp_name' => $s3RestoreTemp, 'name' => basename($s3RestoreKey)], true, false);
                     if ($result['success']) {
                         require_once __DIR__ . '/../ActivityLog.php';
                         logActivity(ACTIVITY_BACKUP_RESTORED, [
@@ -459,7 +459,7 @@ $localRestoreContentOpen = $restoreImportPart === 'restore-local';
             <?php if ($directCopyRestoreSubmitted): ?>
                 <?php
                 if (file_exists($cliBackupPath)) {
-                    $result = restoreCompleteBackup(['tmp_name' => $cliBackupPath, 'name' => 'cli_backup.zip'], true);
+                    $result = restoreCompleteBackup(['tmp_name' => $cliBackupPath, 'name' => 'cli_backup.zip'], true, false);
                     if ($result['success']) {
                         echo "<div class='alert alert-success'>" . t_h('restore_import.direct_copy.completed_successfully_prefix') . " " . nl2br(htmlspecialchars($result['message'])) . "</div>";
                         // Clean up the file after successful restore

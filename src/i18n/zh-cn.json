@@ -3074,6 +3074,7 @@
       "share_disabled_title": "此分享不可访问",
       "share_disabled_message": "所有者已将此分享设为不可访问。如果您需要再次访问，请联系所有者或管理员。",
       "registry_admin_hint": "您当前以管理员身份登录。如果所有者的账户中仍然存在此分享，说明共享链接登记表已不同步：请在“设置 > 管理工具”中重建主数据库。",
+      "embed_not_allowed": "访客不能在此笔记中嵌入其他笔记。请移除嵌入的笔记，然后重新保存。",
       "password_too_short": "密码至少需要 {{count}} 个字符。"
     },
     "edit": {

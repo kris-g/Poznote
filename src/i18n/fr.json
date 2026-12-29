@@ -3077,6 +3077,7 @@
       "share_disabled_title": "Ce partage est inaccessible",
       "share_disabled_message": "Le propriétaire a rendu ce partage inaccessible. Contactez le propriétaire ou l'administrateur si vous avez de nouveau besoin d'y accéder.",
       "registry_admin_hint": "Vous êtes connecté en tant qu'administrateur. Si le propriétaire voit toujours ce partage dans son compte, le registre des liens partagés est désynchronisé : reconstruisez la base master depuis Paramètres > Outils d'administration.",
+      "embed_not_allowed": "Un visiteur ne peut pas intégrer une autre note dans celle-ci. Retirez la note intégrée, puis enregistrez à nouveau.",
       "password_too_short": "Le mot de passe doit contenir au moins {{count}} caractères."
     },
     "edit": {

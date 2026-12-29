@@ -39,6 +39,7 @@ const GROUPS = [
     'replay' => 'every route, with another account\'s identifiers',
     'accounts' => 'every route, as oneself and posing as the owner',
     'guards' => 'share tokens, file names, app passwords, odd paths',
+    'shares' => 'what the visitor of a public link can reach with it',
     'member' => 'every route, from a workspace shared by the owner',
     'member-pages' => 'every page, from a workspace shared by the owner',
     'read-only' => 'every write, from a workspace shared for reading',
@@ -96,6 +97,7 @@ register_shutdown_function(function () use ($factory) {
 
 require_once __DIR__ . '/isolation.test.php';
 require_once __DIR__ . '/shared-workspace.test.php';
+require_once __DIR__ . '/public-shares.test.php';
 
 $started = microtime(true);
 
@@ -108,6 +110,8 @@ if (in_array($group, ['replay', 'accounts', 'guards'], true)) {
         'accounts' => runAccountTests($context),
         'guards' => runGuardTests($context),
     };
+} elseif ($group === 'shares') {
+    runPublicShareTests(new PublicShareContext($baseUrl, $admin, $factory->createAccount('iso-sharer')));
 } elseif ($group === 'read-only') {
     runReadOnlyMemberTests($baseUrl, $factory);
 } else {

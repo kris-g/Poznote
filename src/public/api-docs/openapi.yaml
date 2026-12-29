@@ -3560,6 +3560,12 @@ paths:
                   type: string
                   enum: [read_only, check_only, full]
                   description: Access mode (tasklist notes only)
+                allowed_users:
+                  type: array
+                  nullable: true
+                  items:
+                    type: integer
+                  description: User IDs with access. Left out, an existing restriction is kept; an empty list opens the share to anyone
       responses:
         '200':
           description: Share link created
@@ -3852,6 +3858,12 @@ paths:
                   type: integer
                 password:
                   type: string
+                allowed_users:
+                  type: array
+                  nullable: true
+                  items:
+                    type: integer
+                  description: User IDs with access. Left out, an existing restriction is kept; an empty list opens the share to anyone
       responses:
         '201':
           description: Folder share link created

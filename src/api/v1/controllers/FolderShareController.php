@@ -122,12 +122,20 @@ class FolderShareController {
             
             $theme = isset($input['theme']) ? trim($input['theme']) : null;
             $indexable = isset($input['indexable']) ? (int)$input['indexable'] : 0;
+            // Like the password: kept as it is when the request does not name it
+            $allowedUsersProvided = array_key_exists('allowed_users', $input);
+            $allowedUsers = poznoteShareAllowedUsersInput($input['allowed_users'] ?? null);
+            if (isset($allowedUsers['error'])) {
+                http_response_code($allowedUsers['status']);
+                echo json_encode(['success' => false, 'error' => $allowedUsers['error']]);
+                return;
+            }
             $passwordProvided = array_key_exists('password', $input);
             $password = $passwordProvided ? trim($input['password'] ?? '') : '';
             $accessModeProvided = array_key_exists('access_mode', $input);
 
             // Check if share already exists
-            $stmt = $this->con->prepare('SELECT id, token, password, password_encrypted, access_mode FROM shared_folders WHERE folder_id = ? LIMIT 1');
+            $stmt = $this->con->prepare('SELECT id, token, password, password_encrypted, allowed_users, access_mode FROM shared_folders WHERE folder_id = ? LIMIT 1');
             $stmt->execute([$folderId]);
             $existingShare = $stmt->fetch(PDO::FETCH_ASSOC);
             $existsRow = $existingShare['id'] ?? null;
@@ -137,11 +145,14 @@ class FolderShareController {
                 return;
             }
             $hashedPassword = $passwordProvided
-                ? ($password !== '' ? password_hash($password, PASSWORD_DEFAULT) : null)
+                ? poznoteSharePasswordHash($password, [$existingShare['password'] ?? null])
                 : ($existingShare['password'] ?? null);
             $encryptedPassword = $passwordProvided
                 ? poznoteEncryptSharePassword($password)
                 : ($existingShare['password_encrypted'] ?? null);
+            $allowedUsersStored = $allowedUsersProvided
+                ? ($allowedUsers['ids'] !== [] ? json_encode($allowedUsers['ids']) : null)
+                : ($existingShare['allowed_users'] ?? null);
             $accessMode = $accessModeProvided
                 ? $this->sanitizeAccessMode($input['access_mode'])
                 : $this->sanitizeAccessMode($existingShare['access_mode'] ?? 'read_only');
@@ -152,15 +163,15 @@ class FolderShareController {
             }
 
             if ($existsRow) {
-                $stmt = $this->con->prepare('UPDATE shared_folders SET token = ?, theme = ?, indexable = ?, password = ?, password_encrypted = ?, access_mode = ?, created = CURRENT_TIMESTAMP WHERE folder_id = ?');
-                $stmt->execute([$token, $theme, $indexable, $hashedPassword, $encryptedPassword, $accessMode, $folderId]);
+                $stmt = $this->con->prepare('UPDATE shared_folders SET token = ?, theme = ?, indexable = ?, password = ?, password_encrypted = ?, access_mode = ?, allowed_users = ?, created = CURRENT_TIMESTAMP WHERE folder_id = ?');
+                $stmt->execute([$token, $theme, $indexable, $hashedPassword, $encryptedPassword, $accessMode, $allowedUsersStored, $folderId]);
 
                 if ($oldToken && $oldToken !== $token) {
                     unregisterSharedLink($oldToken);
                 }
             } else {
-                $stmt = $this->con->prepare('INSERT INTO shared_folders (folder_id, token, theme, indexable, password, password_encrypted, access_mode) VALUES (?, ?, ?, ?, ?, ?, ?)');
-                $stmt->execute([$folderId, $token, $theme, $indexable, $hashedPassword, $encryptedPassword, $accessMode]);
+                $stmt = $this->con->prepare('INSERT INTO shared_folders (folder_id, token, theme, indexable, password, password_encrypted, access_mode, allowed_users) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+                $stmt->execute([$folderId, $token, $theme, $indexable, $hashedPassword, $encryptedPassword, $accessMode, $allowedUsersStored]);
             }
             
             registerSharedLink($token, $_SESSION['user_id'], 'folder', (int)$folderId);
@@ -178,6 +189,7 @@ class FolderShareController {
                 'url_query' => $urls['query'],
                 'hasPassword' => !empty($hashedPassword),
                 'passwordValue' => poznoteDecryptSharePassword($encryptedPassword),
+                'allowed_users' => poznoteShareAllowedUserIds($allowedUsersStored) ?: null,
                 'workspace' => $folderWorkspace,
                 'accessMode' => $accessMode,
                 'shared_notes_count' => 0
@@ -284,12 +296,13 @@ class FolderShareController {
                 $password = trim($input['password'] ?? '');
                 $stmtHashes = $this->con->prepare('SELECT password FROM shared_folders WHERE folder_id = ? AND password IS NOT NULL');
                 $stmtHashes->execute([$folderId]);
-                if (!poznoteSharePasswordAccepted($password, $stmtHashes->fetchAll(PDO::FETCH_COLUMN))) {
+                $storedHashes = $stmtHashes->fetchAll(PDO::FETCH_COLUMN);
+                if (!poznoteSharePasswordAccepted($password, $storedHashes)) {
                     http_response_code(400);
                     echo json_encode(poznoteSharePasswordTooShortResponse());
                     return;
                 }
-                $hashedPassword = $password !== '' ? password_hash($password, PASSWORD_DEFAULT) : null;
+                $hashedPassword = poznoteSharePasswordHash($password, $storedHashes);
                 $encryptedPassword = poznoteEncryptSharePassword($password);
                 $updates[] = 'password = ?';
                 $params[] = $hashedPassword;
@@ -303,22 +316,14 @@ class FolderShareController {
             }
 
             if (array_key_exists('allowed_users', $input)) {
-                $allowedUsersValue = $input['allowed_users'];
-                if (is_array($allowedUsersValue) && !empty($allowedUsersValue)) {
-                    // Clearing the restriction stays allowed under tenant isolation;
-                    // only naming other accounts is refused.
-                    if (function_exists('poznoteCanTargetOtherUsers') && !poznoteCanTargetOtherUsers()) {
-                        http_response_code(403);
-                        echo json_encode(['success' => false, 'error' => 'Sharing with specific users is disabled on this instance']);
-                        return;
-                    }
-                    $sanitized = array_values(array_unique(array_map('intval', $allowedUsersValue)));
-                    $updates[] = 'allowed_users = ?';
-                    $params[] = json_encode($sanitized);
-                } else {
-                    $updates[] = 'allowed_users = ?';
-                    $params[] = null;
+                $allowedUsers = poznoteShareAllowedUsersInput($input['allowed_users']);
+                if (isset($allowedUsers['error'])) {
+                    http_response_code($allowedUsers['status']);
+                    echo json_encode(['success' => false, 'error' => $allowedUsers['error']]);
+                    return;
                 }
+                $updates[] = 'allowed_users = ?';
+                $params[] = $allowedUsers['ids'] !== [] ? json_encode($allowedUsers['ids']) : null;
             }
 
             // Revoke-as-disable: the share row (token, settings) is kept but the
@@ -372,10 +377,7 @@ class FolderShareController {
                 $response['accessMode'] = $this->sanitizeAccessMode($input['access_mode']);
             }
             if (array_key_exists('allowed_users', $input)) {
-                $au = $input['allowed_users'];
-                $response['allowed_users'] = (is_array($au) && !empty($au))
-                    ? array_values(array_unique(array_map('intval', $au)))
-                    : null;
+                $response['allowed_users'] = ($allowedUsers['ids'] ?? []) ?: null;
             }
             if (array_key_exists('disabled', $input)) {
                 $response['disabled'] = !empty($input['disabled']) ? 1 : 0;
@@ -478,7 +480,7 @@ class FolderShareController {
                 SELECT id
                 FROM folders
                 WHERE id = ?
-                UNION ALL
+                UNION
                 SELECT child.id
                 FROM folders child
                 INNER JOIN folder_tree parent_tree ON child.parent_id = parent_tree.id

@@ -3077,6 +3077,7 @@
       "share_disabled_title": "Este compartilhamento está inacessível",
       "share_disabled_message": "O proprietário tornou este compartilhamento inacessível. Entre em contato com o proprietário ou com o administrador se precisar de acesso novamente.",
       "registry_admin_hint": "Você está conectado como administrador. Se o proprietário ainda vê este compartilhamento em sua conta, o registro de links compartilhados está dessincronizado: reconstrua o banco de dados principal em Configurações > Ferramentas de administração.",
+      "embed_not_allowed": "Um visitante não pode incorporar outra nota nesta. Remova a nota incorporada e salve novamente.",
       "password_too_short": "A palavra-passe deve ter pelo menos {{count}} caracteres."
     },
     "edit": {

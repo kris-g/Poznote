@@ -3077,6 +3077,7 @@
       "share_disabled_title": "Diese Freigabe ist unzugänglich",
       "share_disabled_message": "Der Besitzer hat diese Freigabe unzugänglich gemacht. Wenden Sie sich an den Besitzer oder den Administrator, wenn Sie wieder Zugriff benötigen.",
       "registry_admin_hint": "Sie sind als Administrator angemeldet. Wenn der Besitzer diese Freigabe in seinem Konto noch sieht, ist das Verzeichnis der Freigabelinks nicht mehr synchron: Bauen Sie die Hauptdatenbank unter Einstellungen > Admin-Werkzeuge neu auf.",
+      "embed_not_allowed": "Besucher können keine andere Notiz in diese einbetten. Entfernen Sie die eingebettete Notiz und speichern Sie erneut.",
       "password_too_short": "Das Passwort muss mindestens {{count}} Zeichen lang sein."
     },
     "edit": {

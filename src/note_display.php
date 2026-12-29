@@ -33,6 +33,7 @@
                             SELECT parent.id, parent.parent_id, folder_path.depth + 1
                             FROM folders parent
                             INNER JOIN folder_path ON folder_path.parent_id = parent.id
+                            WHERE folder_path.depth < 64
                         )
                         SELECT fo.name
                         FROM folder_path

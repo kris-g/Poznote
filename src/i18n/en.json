@@ -2710,6 +2710,7 @@
       "share_disabled_title": "This share is inaccessible",
       "share_disabled_message": "The owner has made this share inaccessible. Contact the owner or the administrator if you need access again.",
       "registry_admin_hint": "You are signed in as an administrator. If the owner still lists this share in their account, the shared links registry is out of sync: rebuild the master database from Settings > Admin Tools.",
+      "embed_not_allowed": "A visitor cannot embed another note in this one. Remove the embedded note, then save again.",
       "password_too_short": "The password must be at least {{count}} characters."
     },
     "edit": {

@@ -3077,6 +3077,7 @@
       "share_disabled_title": "Este recurso compartido está inaccesible",
       "share_disabled_message": "El propietario ha hecho inaccesible este recurso compartido. Contacta con el propietario o con el administrador si necesitas acceder de nuevo.",
       "registry_admin_hint": "Has iniciado sesión como administrador. Si el propietario sigue viendo este recurso compartido en su cuenta, el registro de enlaces compartidos está desincronizado: reconstruye la base de datos principal desde Configuración > Herramientas de administración.",
+      "embed_not_allowed": "Un visitante no puede insertar otra nota en esta. Quite la nota insertada y vuelva a guardar.",
       "password_too_short": "La contraseña debe tener al menos {{count}} caracteres."
     },
     "edit": {
