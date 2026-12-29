@@ -11,15 +11,12 @@ window.PoznoteShareSettings = (function() {
         return {
             currentUserId: parseInt(el.getAttribute('data-current-user-id') || '0', 10),
             txtRevokeModalTitle: el.getAttribute('data-txt-revoke-modal-title') || 'Revoke share',
-            txtRevokeModalText: el.getAttribute('data-txt-revoke-modal-text') || 'You can permanently delete this share, or keep it and make it inaccessible until you enable it again.',
-            txtRevokeModalTextDisabled: el.getAttribute('data-txt-revoke-modal-text-disabled') || 'This share is currently inaccessible. You can make it accessible again, or permanently delete it.',
+            txtRevokeModalText: el.getAttribute('data-txt-revoke-modal-text') || '“Make inaccessible” pauses the link, without deleting it.\n“Revoke” deletes the link for good.\nYour note or folder is never deleted.',
+            txtRevokeModalTextDisabled: el.getAttribute('data-txt-revoke-modal-text-disabled') || 'The link does not work at the moment.\n“Make accessible again” turns it back on.\n“Revoke” deletes the link for good.\nYour note or folder is never deleted.',
             txtOk: el.getAttribute('data-txt-ok') || 'OK',
             txtRevokeDelete: el.getAttribute('data-txt-revoke-delete') || 'Revoke',
             txtRevokeDisable: el.getAttribute('data-txt-revoke-disable') || 'Make inaccessible',
             txtRevokeEnable: el.getAttribute('data-txt-revoke-enable') || 'Make accessible again',
-            txtRevokeDeleteHelp: el.getAttribute('data-txt-revoke-delete-help') || '',
-            txtRevokeDisableHelp: el.getAttribute('data-txt-revoke-disable-help') || '',
-            txtRevokeEnableHelp: el.getAttribute('data-txt-revoke-enable-help') || '',
             txtRevoke: el.getAttribute('data-txt-revoke') || 'Revoke',
             txtShareDisabledBadge: el.getAttribute('data-txt-share-disabled-badge') || 'Inaccessible',
             hideProtocolToggle: el.getAttribute('data-hide-protocol-toggle') === '1',
@@ -265,10 +262,9 @@ window.PoznoteShareSettings = (function() {
     // Shared layout of the small decision dialogs of a share (revoke, the
     // padlock of a note that inherits a folder password): a title, a line of
     // explanation, one button per action and a closing button last.
-    // options: { title, text, actions: [{ label, icon, className, onClick, help }],
+    // options: { title, text, actions: [{ label, icon, className, onClick }],
     //            closeLabel, closeClassName, wide }
-    // `help` puts a "?" icon at the end of the button, which explains on hover
-    // what the action does; a click on the icon does not run the action.
+    // A line break in the text starts a new line.
     // `inline` lays the buttons on one line (closing button first) when they
     // fit, and falls back to one per line when they do not.
     // `wide` widens the dialog so that long action labels (the ones naming
@@ -315,20 +311,7 @@ window.PoznoteShareSettings = (function() {
                 btn.innerHTML = '<i class="lucide ' + action.icon + '" style="margin-right: 6px;"></i>';
             }
             btn.appendChild(document.createTextNode(action.label || ''));
-            if (action.help) {
-                var help = document.createElement('span');
-                help.className = 'shared-revoke-modal-help';
-                help.setAttribute('data-tooltip', action.help);
-                help.setAttribute('aria-hidden', 'true');
-                help.innerHTML = '<i class="lucide lucide-help-circle"></i>';
-                btn.classList.add('has-help');
-                btn.setAttribute('aria-description', action.help);
-                btn.appendChild(help);
-            }
-            btn.addEventListener('click', function(event) {
-                if (event.target && event.target.closest && event.target.closest('.shared-revoke-modal-help')) {
-                    return;
-                }
+            btn.addEventListener('click', function() {
                 closeModal();
                 if (action.onClick) action.onClick();
             });
@@ -381,13 +364,11 @@ window.PoznoteShareSettings = (function() {
                 options.onToggle ? {
                     label: options.isDisabled ? config.txtRevokeEnable : config.txtRevokeDisable,
                     className: 'btn-primary',
-                    help: options.isDisabled ? config.txtRevokeEnableHelp : config.txtRevokeDisableHelp,
                     onClick: function() { options.onToggle(!options.isDisabled); }
                 } : null,
                 options.onDelete ? {
                     label: config.txtRevokeDelete,
                     className: 'btn-danger',
-                    help: config.txtRevokeDeleteHelp,
                     onClick: function() { options.onDelete(); }
                 } : null
             ],

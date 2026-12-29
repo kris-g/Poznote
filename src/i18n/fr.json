@@ -2986,7 +2986,7 @@
     "restricted_badge": "Restreint",
     "restricted_help": "Quand le partage est restreint, seuls les utilisateurs listés peuvent y accéder après s'être connectés.",
     "disabled_badge": "Inaccessible",
-    "disabled_help": "Ce partage est inaccessible : le lien ne fonctionne plus tant que vous ne le rendez pas à nouveau accessible.",
+    "disabled_help": "Ce partage est inaccessible : le lien ne fonctionne plus. Cliquez pour le rendre à nouveau accessible.",
     "password_inherited_help": "Le dossier partagé a un mot de passe. Cliquez pour rendre cette note accessible sans mot de passe.",
     "password_exempt_help": "Cette note est accessible sans mot de passe, alors que son dossier partagé est protégé. Cliquez pour la protéger de nouveau.",
     "access_switch_help": "{{access}}. Cliquez pour passer à « {{next}} ».",
@@ -2999,8 +2999,8 @@
     "back_to_notes": "Retour aux notes",
     "revoke_modal": {
       "title": "Révoquer le partage",
-      "text": "Vous pouvez supprimer définitivement ce partage, ou le conserver et le rendre inaccessible jusqu'à sa réactivation.",
-      "text_disabled": "Ce partage est actuellement inaccessible. Vous pouvez le rendre à nouveau accessible, ou le supprimer définitivement.",
+      "text": "« {{disable}} » met le lien en pause, sans le supprimer.\n« {{delete}} » supprime le lien définitivement.\nVotre note ou votre dossier n'est jamais supprimé.",
+      "text_disabled": "Le lien ne fonctionne pas pour le moment.\n« {{enable}} » le réactive.\n« {{delete}} » supprime le lien définitivement.\nVotre note ou votre dossier n'est jamais supprimé.",
       "text_via_folder": "Cette note est partagée via un dossier. Vous pouvez rendre uniquement cette note inaccessible ; le partage du dossier et ses autres notes ne sont pas affectés.",
       "text_via_folder_disabled": "Cette note est actuellement inaccessible. Vous pouvez la rendre à nouveau accessible via le partage de son dossier.",
       "text_via_folder_parent_disabled": "Cette note est inaccessible car le partage de son dossier a été rendu inaccessible. Rendez le partage du dossier à nouveau accessible pour restaurer l'accès.",
@@ -3008,11 +3008,8 @@
       "text_subfolder_disabled": "Ce dossier est actuellement inaccessible, avec tout ce qu’il contient. Vous pouvez le rendre à nouveau accessible via le partage du dossier parent.",
       "text_subfolder_parent_disabled": "Ce dossier est inaccessible car le partage d’un dossier parent a été rendu inaccessible. Rendez ce partage à nouveau accessible pour restaurer l’accès.",
       "delete": "Révoquer",
-      "delete_help": "Seul le lien public est supprimé, pas le contenu : votre note ou votre dossier reste tel quel. Le lien cesse définitivement de fonctionner et ses réglages (jeton, mot de passe, permissions) sont perdus. Partager à nouveau plus tard crée un nouveau lien.",
       "disable": "Rendre inaccessible",
-      "disable_help": "Le lien public cesse de fonctionner pour l'instant. Votre note ou votre dossier n'est pas touché, et le lien garde son adresse et ses réglages : vous pourrez le rendre à nouveau accessible plus tard.",
-      "enable": "Rendre à nouveau accessible",
-      "enable_help": "Le lien public fonctionne à nouveau, à la même adresse et avec les mêmes réglages."
+      "enable": "Rendre à nouveau accessible"
     },
     "password_modal": {
       "title": "Mot de passe",

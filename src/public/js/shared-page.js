@@ -44,8 +44,7 @@
             txtPasswordModalTextOwnNote: body.getAttribute('data-txt-password-modal-text-own-note') || 'The share link of this note is protected by a password of its own. You can remove it: the link then opens without asking for anything.',
             txtPasswordModalTextOwnNoteFolder: body.getAttribute('data-txt-password-modal-text-own-note-folder') || 'This note asks for two passwords: the one of its own share link, and the one of the shared folder it is in. You can remove either one, or both; the folder’s password stays in place for its other notes.',
             txtPasswordModalTextOwnFolder: body.getAttribute('data-txt-password-modal-text-own-folder') || 'This folder share is protected by a password. You can remove it: the link, and the notes it holds, then open without asking for anything.',
-            txtShareDisabledBadge: body.getAttribute('data-txt-share-disabled-badge') || 'Inaccessible',
-            txtShareDisabledHelp: body.getAttribute('data-txt-share-disabled-help') || 'This share is inaccessible: the link no longer works until you make it accessible again.',
+            txtShareDisabledHelp: body.getAttribute('data-txt-share-disabled-help') || 'This share is inaccessible: the link no longer works. Click to make it accessible again.',
 
             txtNoteSharedThroughFolder: body.getAttribute('data-txt-note-shared-through-folder') || 'Note shared through a parent folder',
             txtFolderSharedThroughParent: body.getAttribute('data-txt-folder-shared-through-parent') || 'Folder shared through parent folder',
@@ -1200,6 +1199,18 @@
         return mode === 'read_only' ? writable : 'read_only';
     }
 
+    // Whether this row's link is closed to everyone for now. A note: its own
+    // share, or its own block when it is reached through a folder, is disabled,
+    // or that folder's share is. A folder: its share, or the one above it that
+    // it follows, is disabled, or the subfolder was left out of that one.
+    function isShareInaccessible(item) {
+        if (item._type === 'folder') {
+            return !!(item.disabled || item.share_blocked || item.share_blocked_above);
+        }
+        return !!item.disabled
+            || (!item.share_id && !!item.shared_via_folder && !!(item.shared_folder_disabled || item.shared_folder_blocked));
+    }
+
     function followsParentFolderAccess(item) {
         return (item._type === 'folder' && !item.is_direct)
             || (item._type === 'note' && !item.share_id && !!item.shared_via_folder);
@@ -1222,6 +1233,21 @@
             });
     }
 
+    function createAccessToggle(icon, help, onClick) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'shared-access-toggle';
+        button.title = help;
+        button.setAttribute('aria-label', help);
+        button.appendChild(icon);
+        button.addEventListener('click', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            onClick(button);
+        });
+        return button;
+    }
+
     function renderAccessRight(item) {
         var slot = createAccessSlot('right');
         var mode = getItemAccessMode(item);
@@ -1230,6 +1256,18 @@
 
         var icon = document.createElement('i');
         icon.className = 'lucide ' + look.icon + ' shared-access-icon';
+
+        // Nobody can open it, so what a visitor could do says nothing. A click
+        // opens the window of the Revoke button, which makes it accessible
+        // again or says which share above it has to be.
+        if (isShareInaccessible(item)) {
+            icon.className = 'lucide lucide-eye-off shared-access-icon';
+            slot.appendChild(createAccessToggle(icon, config.txtShareDisabledHelp, function(button) {
+                var revokeBtn = button.closest('.shared-note-item').querySelector('.btn-revoke');
+                if (revokeBtn) revokeBtn.click();
+            }));
+            return slot;
+        }
 
         var nextMode = getNextAccessMode(item, mode);
         if (!nextMode) {
@@ -1246,18 +1284,9 @@
         var help = (item._type === 'folder' ? config.txtAccessSwitchFolderHelp : config.txtAccessSwitchHelp)
             .replace('{{access}}', look.label)
             .replace('{{next}}', ACCESS_LOOKS[nextMode].label);
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'shared-access-toggle';
-        button.title = help;
-        button.setAttribute('aria-label', help);
-        button.appendChild(icon);
-        button.addEventListener('click', function(event) {
-            event.preventDefault();
-            event.stopPropagation();
+        slot.appendChild(createAccessToggle(icon, help, function(button) {
             switchItemAccess(item, nextMode, button);
-        });
-        slot.appendChild(button);
+        }));
         return slot;
     }
 
@@ -1514,17 +1543,6 @@
         return !!sharedItem && (sharedItem._type === 'shared_with_me_note' || sharedItem._type === 'shared_with_me_folder');
     }
 
-    function appendDisabledIndicator(container) {
-        var disabledIcon = document.createElement('i');
-        disabledIcon.className = 'lucide lucide-eye-off shared-disabled-icon';
-        disabledIcon.style.marginLeft = '6px';
-        disabledIcon.style.fontSize = '14px';
-        disabledIcon.style.opacity = '1';
-        disabledIcon.title = config.txtShareDisabledHelp || config.txtShareDisabledBadge;
-        disabledIcon.setAttribute('aria-label', config.txtShareDisabledHelp || config.txtShareDisabledBadge);
-        container.appendChild(disabledIcon);
-    }
-
     function appendRestrictedIndicator(container) {
         var restrictedIcon = document.createElement('i');
         restrictedIcon.className = 'lucide lucide-shield shared-restricted-icon';
@@ -1575,13 +1593,8 @@
             appendRestrictedIndicator(nameContainer);
         }
 
-        // A note is flagged inaccessible when its own share (or its own
-        // per-note block, for notes reached through a folder) is disabled,
-        // or when the folder share it depends on is disabled as a whole.
-        var noteShareDisabled = !!note.disabled
-            || (!note.share_id && note.shared_via_folder && !!(note.shared_folder_disabled || note.shared_folder_blocked));
+        var noteShareDisabled = isShareInaccessible(note);
         if (noteShareDisabled) {
-            appendDisabledIndicator(nameContainer);
             item.classList.add('is-share-disabled');
         }
 
@@ -1655,21 +1668,11 @@
             // The revoke action only ever targets THIS note: its own share,
             // or, for a note reached through a folder share, a per-note block
             // that leaves the folder share and its other notes untouched.
-            // The button's look follows the note's EFFECTIVE accessibility
-            // (own block or disabled folder share), like the name badge; the
-            // modal and its toggle still act on the note's own state only.
+            // The modal and its toggle act on the note's own state only.
             var revokeBtn = document.createElement('button');
-            if (noteShareDisabled) {
-                revokeBtn.className = 'btn btn-sm btn-share-disabled';
-                revokeBtn.innerHTML = '<i class="lucide lucide-eye-off"></i>';
-                revokeBtn.title = config.txtShareDisabledBadge;
-                // In the phone menu the entry names the action, not the state
-                revokeBtn.dataset.menuLabel = config.txtRevoke;
-            } else {
-                revokeBtn.className = 'btn btn-sm btn-danger';
-                revokeBtn.innerHTML = '<i class="lucide lucide-ban"></i>';
-                revokeBtn.title = config.txtRevoke;
-            }
+            revokeBtn.className = 'btn btn-sm btn-danger btn-revoke';
+            revokeBtn.innerHTML = '<i class="lucide lucide-ban"></i>';
+            revokeBtn.title = config.txtRevoke;
             (function(noteRef, isDisabled) {
                 revokeBtn.addEventListener('click', function() {
                     // Already inaccessible through its disabled folder share,
@@ -1778,11 +1781,8 @@
             appendRestrictedIndicator(nameContainer);
         }
 
-        // Its own share, or the one above it that it follows, is disabled, or
-        // this subfolder was left out of that one
-        var folderShareDisabled = !!(folder.disabled || folder.share_blocked || folder.share_blocked_above);
+        var folderShareDisabled = isShareInaccessible(folder);
         if (folderShareDisabled) {
-            appendDisabledIndicator(nameContainer);
             item.classList.add('is-share-disabled');
         }
 
@@ -1840,17 +1840,9 @@
         // On a subfolder that follows the share above it, only ever about
         // this subfolder, as on a note reached through a folder
         var revokeBtn = document.createElement('button');
-        if (folderShareDisabled) {
-            revokeBtn.className = 'btn btn-sm btn-share-disabled btn-revoke';
-            revokeBtn.innerHTML = '<i class="lucide lucide-eye-off"></i>';
-            revokeBtn.title = config.txtShareDisabledBadge;
-            // In the phone menu the entry names the action, not the state
-            revokeBtn.dataset.menuLabel = config.txtRevoke;
-        } else {
-            revokeBtn.className = 'btn btn-sm btn-danger btn-revoke';
-            revokeBtn.innerHTML = '<i class="lucide lucide-ban"></i>';
-            revokeBtn.title = config.txtRevoke;
-        }
+        revokeBtn.className = 'btn btn-sm btn-danger btn-revoke';
+        revokeBtn.innerHTML = '<i class="lucide lucide-ban"></i>';
+        revokeBtn.title = config.txtRevoke;
         (function(fId, isDisabled) {
             revokeBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
